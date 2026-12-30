@@ -1,0 +1,33 @@
+[package]
+name = "tangd"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[features]
+fault-injection = []
+
+[dependencies]
+tang-protocol.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+libc.workspace = true
+sha2.workspace = true
+uuid.workspace = true
+regex = "1"
+base64 = "0.21"
+walkdir = "2"
+url = "2"
+rusqlite = { version = "0.38", features = ["bundled"] }
+unicode-normalization = "0.1"
+flate2 = "1"
+tar = "0.4"
+curl = { version = "0.4", default-features = false }
+libloading = "0.9"
+png = "0.18"
+
+[build-dependencies]
+cc = "1"
+pkg-config = "0.3"

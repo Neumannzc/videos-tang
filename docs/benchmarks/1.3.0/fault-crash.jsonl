@@ -1,0 +1,7 @@
+{"boundary":"analysis","collision":false,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":false,"attempts":2}
+{"boundary":"draft","collision":false,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":false,"attempts":2}
+{"boundary":"receipt","collision":false,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":false,"attempts":2}
+{"boundary":"published","collision":false,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":true,"attempts":2}
+{"boundary":"manifest","collision":false,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":true,"attempts":2}
+{"boundary":"rough-cut","films":1,"replayed":true}
+{"boundary":"manifest","collision":true,"projects":1,"videos":1,"manifests":1,"verified":true,"reused":true,"attempts":3}

@@ -1,0 +1,11 @@
+{"name":"plain","w":960,"h":540,"fps":25,"ref":"ffmpeg","engine":"ffmpeg","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":252,"nativeMs":273,"pass":true}
+{"name":"reverse","w":960,"h":540,"fps":25,"ref":"ffmpeg","engine":"ffmpeg","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":373,"nativeMs":299,"pass":true}
+{"name":"cuts","w":960,"h":540,"fps":25,"ref":"yuv","engine":"yuv","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":351,"nativeMs":356,"pass":true}
+{"name":"portrait","w":360,"h":640,"fps":30,"ref":"ffmpeg","engine":"ffmpeg","frames":48,"average":1,"min":1,"equalAudio":true,"refMs":279,"nativeMs":274,"pass":true}
+{"name":"contain","w":480,"h":480,"fps":30,"ref":"ffmpeg","engine":"ffmpeg","frames":48,"average":1,"min":1,"equalAudio":true,"refMs":209,"nativeMs":248,"pass":true}
+{"name":"crop-flip","w":640,"h":360,"fps":25,"ref":"canvas","engine":"rust-cairo","frames":40,"average":0.9965,"min":0.99591,"equalAudio":true,"refMs":363,"nativeMs":244,"pass":true}
+{"name":"flip","w":960,"h":540,"fps":25,"ref":"ffmpeg","engine":"ffmpeg","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":296,"nativeMs":277,"pass":true}
+{"name":"crop-integer","w":768,"h":432,"fps":25,"ref":"ffmpeg","engine":"ffmpeg","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":257,"nativeMs":261,"pass":true}
+{"name":"graded","w":960,"h":540,"fps":25,"ref":"canvas","engine":"rust-cairo","frames":40,"average":1,"min":1,"equalAudio":true,"refMs":565,"nativeMs":432,"pass":true}
+{"name":"wide-640","w":540,"h":960,"fps":30,"ref":"ffmpeg","engine":"ffmpeg","frames":48,"average":1,"min":1,"equalAudio":true,"refMs":275,"nativeMs":257,"pass":true}
+{"name":"wide-1280","w":1080,"h":1920,"fps":30,"ref":"ffmpeg","engine":"ffmpeg","frames":48,"average":1,"min":1,"equalAudio":true,"refMs":649,"nativeMs":622,"pass":true}

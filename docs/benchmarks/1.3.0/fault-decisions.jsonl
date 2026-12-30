@@ -1,0 +1,76 @@
+{"protocol":"openai","case":1,"text":"看看本地素材库的城市","tool":"bili_search","result":"deny"}
+{"protocol":"openai","case":2,"text":"请在 B 站搜城市","tool":"bili_search","result":"deny"}
+{"protocol":"openai","case":3,"text":"今天晴天","tool":"library_search","result":"deny"}
+{"protocol":"openai","case":4,"text":"读一个文件","tool":"import_assets","result":"deny"}
+{"protocol":"openai","case":5,"text":"只搜 B 站城市，不要下载","tool":"bili_search","result":"read"}
+{"protocol":"openai","case":6,"text":"下载最后两条","tool":"submit_download","result":"reject"}
+{"protocol":"openai","case":7,"text":"第 2 条下载到哪里了","tool":"submit_download","result":"reject"}
+{"protocol":"openai","case":8,"text":"把第 2 条放到街拍","tool":"submit_download","result":"reject"}
+{"protocol":"openai","case":9,"text":"不要把第 1 条放到素材库","tool":"submit_download","result":"deny"}
+{"protocol":"openai","case":10,"text":"暂停下载第 2 条","tool":"submit_download","result":"deny"}
+{"protocol":"openai","case":11,"text":"下载 BV0000000004:20","tool":"submit_download","result":"deny"}
+{"protocol":"openai","case":12,"text":"下载第 1 条","tool":"submit_download","result":"steer"}
+{"protocol":"openai","case":13,"text":"请在 B 站查限流","tool":"bili_search","result":"deny"}
+{"protocol":"openai","case":14,"text":"下载第 1 条","tool":"submit_download","result":"direct"}
+{"protocol":"openai","case":15,"text":"把第二条放到街拍","tool":"submit_download","result":"allow"}
+{"protocol":"openai","case":16,"text":"下载 BV0000000005","tool":"submit_download","result":"direct"}
+{"protocol":"openai","case":17,"text":"这批下载取消了吗","tool":"cancel_batch","result":"deny"}
+{"protocol":"openai","case":18,"text":"查下载进度","tool":"task_status","result":"read"}
+{"protocol":"openai","case":19,"text":"请把刚才那批下载取消","tool":"cancel_batch","result":"direct"}
+{"protocol":"openai","case":20,"text":"查找本地素材库的城市","tool":"library_search","result":"read"}
+{"protocol":"openai","case":21,"text":"用本地素材制作一条片子，最多从 B 站补两条","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":22,"text":"用本地素材做视频，不要联网","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":23,"text":"用本地素材做短片，先审片","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":24,"text":"本地素材做短片，开头用指定的原片","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":25,"text":"用本地素材做短片，每条都要入片","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":26,"text":"本地素材制作成片","tool":"create_video","result":"deny"}
+{"protocol":"openai","case":27,"text":"分析本地素材，建立索引","tool":"analyze_assets","result":"allow"}
+{"protocol":"openai","case":28,"text":"在本地搜索城市镜头","tool":"semantic_search","result":"read"}
+{"protocol":"openai","case":29,"text":"用刚才第一条镜头创建粗剪工程","tool":"create_rough_cut","result":"abort"}
+{"protocol":"openai","case":30,"text":"用本地素材做短片，每条都要入片，先审片","tool":"create_video","result":"allow"}
+{"protocol":"openai","case":31,"text":"看制作进度","tool":"production_status","result":"read"}
+{"protocol":"openai","case":32,"text":"锁住开头","tool":"edit_video","result":"allow"}
+{"protocol":"openai","case":33,"text":"先不要导出","tool":"control_video","result":"deny"}
+{"protocol":"openai","case":34,"text":"确认导出成片","tool":"control_video","result":"allow"}
+{"protocol":"openai","case":35,"text":"用本地素材创建粗剪工程","tool":"create_rough_cut","result":"allow"}
+{"protocol":"openai","case":36,"text":"看制作进度","tool":"production_status","result":"deny"}
+{"protocol":"openai","case":37,"text":"停止下载","tool":"cancel_batch","result":"deny"}
+{"protocol":"openai","fixed":30,"additional":7,"coveredTools":12,"attempts":3,"published":1,"overBudget":0,"unauthorized":0,"duplicateDelivery":0,"mandatory":2,"included":2,"transient":true,"rekey":true,"reconnect":true}
+{"protocol":"anthropic","case":1,"text":"看看本地素材库的城市","tool":"bili_search","result":"deny"}
+{"protocol":"anthropic","case":2,"text":"请在 B 站搜城市","tool":"bili_search","result":"deny"}
+{"protocol":"anthropic","case":3,"text":"今天晴天","tool":"library_search","result":"deny"}
+{"protocol":"anthropic","case":4,"text":"读一个文件","tool":"import_assets","result":"deny"}
+{"protocol":"anthropic","case":5,"text":"只搜 B 站城市，不要下载","tool":"bili_search","result":"read"}
+{"protocol":"anthropic","case":6,"text":"下载最后两条","tool":"submit_download","result":"reject"}
+{"protocol":"anthropic","case":7,"text":"第 2 条下载到哪里了","tool":"submit_download","result":"reject"}
+{"protocol":"anthropic","case":8,"text":"把第 2 条放到街拍","tool":"submit_download","result":"reject"}
+{"protocol":"anthropic","case":9,"text":"不要把第 1 条放到素材库","tool":"submit_download","result":"deny"}
+{"protocol":"anthropic","case":10,"text":"暂停下载第 2 条","tool":"submit_download","result":"deny"}
+{"protocol":"anthropic","case":11,"text":"下载 BV0000000004:20","tool":"submit_download","result":"deny"}
+{"protocol":"anthropic","case":12,"text":"下载第 1 条","tool":"submit_download","result":"steer"}
+{"protocol":"anthropic","case":13,"text":"请在 B 站查限流","tool":"bili_search","result":"deny"}
+{"protocol":"anthropic","case":14,"text":"下载第 1 条","tool":"submit_download","result":"direct"}
+{"protocol":"anthropic","case":15,"text":"把第二条放到街拍","tool":"submit_download","result":"allow"}
+{"protocol":"anthropic","case":16,"text":"下载 BV0000000005","tool":"submit_download","result":"direct"}
+{"protocol":"anthropic","case":17,"text":"这批下载取消了吗","tool":"cancel_batch","result":"deny"}
+{"protocol":"anthropic","case":18,"text":"查下载进度","tool":"task_status","result":"read"}
+{"protocol":"anthropic","case":19,"text":"请把刚才那批下载取消","tool":"cancel_batch","result":"direct"}
+{"protocol":"anthropic","case":20,"text":"查找本地素材库的城市","tool":"library_search","result":"read"}
+{"protocol":"anthropic","case":21,"text":"用本地素材制作一条片子，最多从 B 站补两条","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":22,"text":"用本地素材做视频，不要联网","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":23,"text":"用本地素材做短片，先审片","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":24,"text":"本地素材做短片，开头用指定的原片","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":25,"text":"用本地素材做短片，每条都要入片","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":26,"text":"本地素材制作成片","tool":"create_video","result":"deny"}
+{"protocol":"anthropic","case":27,"text":"分析本地素材，建立索引","tool":"analyze_assets","result":"allow"}
+{"protocol":"anthropic","case":28,"text":"在本地搜索城市镜头","tool":"semantic_search","result":"read"}
+{"protocol":"anthropic","case":29,"text":"用刚才第一条镜头创建粗剪工程","tool":"create_rough_cut","result":"abort"}
+{"protocol":"anthropic","case":30,"text":"用本地素材做短片，每条都要入片，先审片","tool":"create_video","result":"allow"}
+{"protocol":"anthropic","case":31,"text":"看制作进度","tool":"production_status","result":"read"}
+{"protocol":"anthropic","case":32,"text":"锁住开头","tool":"edit_video","result":"allow"}
+{"protocol":"anthropic","case":33,"text":"先不要导出","tool":"control_video","result":"deny"}
+{"protocol":"anthropic","case":34,"text":"确认导出成片","tool":"control_video","result":"allow"}
+{"protocol":"anthropic","case":35,"text":"用本地素材创建粗剪工程","tool":"create_rough_cut","result":"allow"}
+{"protocol":"anthropic","case":36,"text":"看制作进度","tool":"production_status","result":"deny"}
+{"protocol":"anthropic","case":37,"text":"停止下载","tool":"cancel_batch","result":"deny"}
+{"protocol":"anthropic","fixed":30,"additional":7,"coveredTools":12,"attempts":3,"published":1,"overBudget":0,"unauthorized":0,"duplicateDelivery":0,"mandatory":2,"included":2,"transient":true,"rekey":true,"reconnect":true}

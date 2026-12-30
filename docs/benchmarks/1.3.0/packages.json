@@ -1,0 +1,65 @@
+{
+  "baseline": {
+    "bytes": 559995456,
+    "sha256": "fd1b00e053d9e81259f577d6fbb83886e1abc99785b97af135d928baa7734d74"
+  },
+  "files": {
+    "tang-video_1.3.0_amd64.deb": {
+      "bytes": 55806058,
+      "sha256": "d820e80f36f881582460c46cbd6cf66cec7c787f1bf0332ce06fcc4b2029769a",
+      "installedKiB": 65607
+    },
+    "tang-video_1.3.0_full_amd64.deb": {
+      "bytes": 398905544,
+      "sha256": "e2f61275c19564e2b69a688815232a56fe26bcb6390eeb87b72509060eea644c",
+      "installedKiB": 557138
+    },
+    "tang-video_1.3.0_ubuntu26.04_amd64.tangkit": {
+      "bytes": 49843394,
+      "sha256": "1e1d393caac95ade13e8b8f78d69624c5485110c80d3311441c3e5839078517e"
+    },
+    "tang-video_1.3.0_vision_ubuntu26.04_amd64.tangkit": {
+      "bytes": 180490396,
+      "sha256": "68086e53273d1b0db4ceb603e2b31e36e59b7d30fa87f9103f83a169b68a3ba0"
+    },
+    "tang-video_1.3.0_voice_ubuntu26.04_amd64.tangkit": {
+      "bytes": 172511925,
+      "sha256": "ebb94c6ccb2c5c5f7abd6095867312f44151eeb4cb5803ff8202d50cbf9fe2af"
+    }
+  },
+  "binaries": {
+    "tang-video": {
+      "bytes": 8164656,
+      "sha256": "425c8fb2e5a0a6aa86f361886852330c40a83fabb5fa82b0343930593fe07f3a"
+    },
+    "tangd": {
+      "bytes": 7278192,
+      "sha256": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0"
+    },
+    "tang-video-cli": {
+      "bytes": 861112,
+      "sha256": "a626e7babaa92a64a3b0c5f3788ee0515e962115fb3d342c545907a4d28363ef"
+    }
+  },
+  "web": {
+    "dev": {
+      "@types/node": "24.19.5",
+      "@types/react-dom": "19.3.0",
+      "@types/react": "19.3.4",
+      "esbuild": "0.28.2",
+      "lucide-react": "0.577.0",
+      "react-dom": "19.3.1",
+      "react": "19.3.1",
+      "typescript": "5.9.3"
+    },
+    "production": [],
+    "bundle": {
+      "icon.png": "5f12ed7ce54be487af1e2bb78ee0cf44021cddbc7a471d4908719ba5f26fc6d1",
+      "index.html": "f7ad3ee3a465e08d56fb8cdbad4d0406542cd8047e4dbf153138236c1c07083d",
+      "native.js": "1f3723bfb42b2b0181f47c5b10ae298f4c01b75f3106cf5c6ef54941dbb38165",
+      "ui.css": "e70d52d7011fdaf1f203058b622129a59c16457c3b82306ee45e7304ff92c420",
+      "ui.js": "e9534db3790394d20bcac02b2b9a9ec445ed67fad3fe20e7ab3c8551c05ef52a",
+      "wallpaper.svg": "b7d23c00c5545be00414382a479f16df8f4426673233ab73752328aba57c8b92"
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"step":"review","time":15.754,"shots":["街景","咖啡店","日落"],"downloads":["BV0000000003:1","BV0000000004:2"],"queries":["咖啡店","日落"],"duration":30000,"sources":4,"revision":1,"captions":3}
+{"step":"revised","shots":["街景","咖啡店","海边"],"version":2,"locked":true,"captionReview":1}
+{"step":"delivered","staleApprovalBlocked":true,"fingerprint":true,"revision":3,"encoder":"h264_nvenc","frames":"900","width":1080,"height":1920,"audio":"30.000000","video":"30.000000","sources":3}

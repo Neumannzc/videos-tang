@@ -1,0 +1,19 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=棠剪
+Name[zh_CN]=棠剪
+GenericName=Local Video Workspace
+GenericName[zh_CN]=视频工作台
+Comment=Collect, organize and edit your video materials
+Comment[zh_CN]=收集、整理与剪辑本地视频素材
+Exec=/opt/tang-video/tang-video %F
+TryExec=/opt/tang-video/tang-video
+Icon=tang-video
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+StartupWMClass=tang-video
+StartupNotify=true
+MimeType=video/mp4;video/x-matroska;video/webm;video/quicktime;video/x-msvideo;
+Keywords=video;clip;edit;Agent;ffmpeg;
+Keywords[zh_CN]=剪辑;视频;素材;下载;棠剪;智能剪辑;

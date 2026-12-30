@@ -1,0 +1,281 @@
+<div id="tang-film-desk" lang="zh-CN" aria-label="视频工作台交互示意">
+<style>
+#tang-film-desk{--ink:light-dark(#20262c,#f3f6fb);--soft:light-dark(#5d6874,#b6bfca);--paper:light-dark(#fff,#25282e);--bar:light-dark(#f5f6f8,#303339);--line:light-dark(#e0e4e8,#484e53);--cta:light-dark(#116bde,#1268d5);--tint:light-dark(#e4f0ff,#364e6a);--deep:light-dark(#105eb6,#bedfff);--skyA:light-dark(#6fb9dc,#213d76);--skyB:light-dark(#ffe0b5,#d08386);--far:light-dark(#78a3b2,#555983);--mid:light-dark(#408194,#3d4e76);--near:light-dark(#1e5666,#202d52);--front:light-dark(#103648,#101c34);--pool:light-dark(#518c9c,#2d4674);--high:light-dark(#fff3ca,#ffd8bd);--label:#fff;--r:16px;--size:44px;font:13px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;container-type:inline-size;position:relative;color:var(--ink);isolation:isolate;overflow:hidden;border-radius:14px;background:var(--pool)}
+#tang-film-desk *{box-sizing:border-box}
+#tang-film-desk [hidden]{display:none!important}
+#tang-film-desk button{font:inherit;color:inherit;border:0;background:transparent;padding:0;cursor:pointer;transition:transform .18s,background .18s;line-height:1.4}
+#tang-film-desk button:focus-visible{outline:3px solid #39a3ff;outline-offset:2px}
+#tang-film-desk button:active{transform:scale(.97)}
+#tang-film-desk svg{display:block}
+#tang-film-desk .scenery{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#tang-film-desk .t-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#tang-film-desk .push{margin-left:auto}
+#tang-film-desk .menubar{height:35px;display:flex;align-items:center;background:color-mix(in srgb,var(--paper) 66%,transparent);backdrop-filter:blur(24px);padding:0 17px;gap:19px;font-size:12px;white-space:nowrap}
+#tang-film-desk .menubar button:hover{text-decoration:underline}
+#tang-film-desk strong{font-weight:600}
+#tang-film-desk .menubar .t-row{gap:7px}
+#tang-film-desk .demo{font-size:11px;opacity:.8;letter-spacing:.09em}
+#tang-film-desk .stage{display:flex;align-items:center;min-height:445px;position:relative;justify-content:center;padding:38px 13% 30px 5%}
+#tang-film-desk .panel{width:min(100%,690px);box-shadow:0 28px 65px #0b223f45,0 3px 11px #0b223f23,0 0 0 1px #1b334524;background:var(--paper);border-radius:var(--r);overflow:hidden;position:relative;z-index:2}
+#tang-film-desk .frame{background:var(--bar);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:7px;padding:0 14px;height:42px;border-bottom:1px solid var(--line);touch-action:none;cursor:move;user-select:none}
+#tang-film-desk .frame strong{font-size:13px}
+#tang-film-desk .frame small{text-align:right;color:var(--soft);font-size:11px}
+#tang-film-desk .lights{display:flex}
+#tang-film-desk .lights button{width:21px;height:30px;display:grid;place-items:center}
+#tang-film-desk .lights b{display:grid;place-content:center;border-radius:50%;font-size:11px;width:12px;height:12px;box-shadow:inset 0 0 0 1px #0001;color:transparent}
+#tang-film-desk .lights:hover b{color:#381d17}
+#tang-film-desk .inner{padding:20px 24px 22px;min-height:318px;display:flex;flex-direction:column;gap:15px;justify-content:center}
+#tang-film-desk .say{padding:9px 14px;max-width:94%;align-self:flex-end;background:var(--tint);border-radius:16px 16px 3px 16px}
+#tang-film-desk .avatar{display:grid;place-items:center;width:25px;height:25px;background:linear-gradient(155deg,#8684ff,#5542c9);color:#fff;font-size:16px;font-weight:600;border-radius:9px}
+#tang-film-desk .answer{display:flex;gap:9px;align-items:center}
+#tang-film-desk .answer span:last-child{flex:1}
+#tang-film-desk .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+#tang-film-desk .still{display:block;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:9px;background:#6ea5cc}
+#tang-film-desk .still svg{width:100%;height:100%}
+#tang-film-desk .still span{position:absolute;right:6px;bottom:5px;border-radius:4px;color:#fff;background:#0b1729be;line-height:1.6;font-size:10px;padding:0 5px;font-variant-numeric:tabular-nums}
+#tang-film-desk .desc{display:flex;align-items:center;justify-content:space-between;margin-top:9px;gap:4px;flex-wrap:wrap}
+#tang-film-desk .desc strong{display:block;font-size:13px}
+#tang-film-desk .hint{color:var(--soft);font-size:11.5px}
+#tang-film-desk .action{font-size:12px;line-height:1.4;border-radius:8px;padding:7px 12px;background:var(--bar);box-shadow:inset 0 0 0 1px var(--line);font-weight:500}
+#tang-film-desk .action.accent{background:var(--cta);color:#fff;box-shadow:none}
+#tang-film-desk .action.small{padding:6px 9px;color:var(--deep);box-shadow:none;background:var(--tint);font-size:11.5px}
+#tang-film-desk .action:hover{filter:brightness(.94)}
+#tang-film-desk .quick{border-top:1px solid var(--line);padding-top:13px;margin-top:3px}
+#tang-film-desk .quick .hint{margin-right:auto}
+#tang-film-desk .quick .action{border-radius:20px}
+#tang-film-desk .tabs{display:flex;padding:3px;background:var(--bar);border-radius:10px;gap:2px}
+#tang-film-desk .tabs button{font-size:12px;padding:5px 11px;color:var(--soft);border-radius:8px}
+#tang-film-desk .tabs button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #0002;color:var(--ink);font-weight:600}
+#tang-film-desk .entry{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+#tang-film-desk .entry:last-child{border:0}
+#tang-film-desk .entry .still{width:86px;flex:none}
+#tang-film-desk .t-title{font-size:16px;font-weight:600}
+#tang-film-desk .wide{flex:1;min-width:0;overflow-wrap:anywhere}
+#tang-film-desk .deskicons{position:absolute;right:1.6%;top:39px;width:85px;display:grid;gap:20px}
+#tang-film-desk .deskicons button{display:flex;align-items:center;flex-direction:column;gap:4px;padding:6px 2px;color:#fff;font-size:12px;text-shadow:0 1px 3px #00132e,0 1px 5px #00214899;font-weight:500;border-radius:8px}
+#tang-film-desk .deskicons button:hover{background:#ffffff24}
+#tang-film-desk .deskicons svg{filter:drop-shadow(0 3px 3px #10234c44);width:51px;height:42px}
+#tang-film-desk .dock{width:fit-content;max-width:100%;margin:0 auto 15px;display:flex;gap:5px;padding:8px 12px 6px;align-items:flex-end;background:color-mix(in srgb,var(--paper) 72%,transparent);border:1px solid #ffffff62;backdrop-filter:blur(20px) saturate(1.4);border-radius:23px;box-shadow:0 7px 25px #09122d26}
+#tang-film-desk .dock button{position:relative;width:76px;display:grid;justify-items:center;gap:4px;font-size:11.5px;font-weight:500}
+#tang-film-desk .dock button[aria-pressed=true]{font-weight:700;color:var(--deep)}
+#tang-film-desk .dock button[aria-pressed=true] .app{outline:2px solid var(--deep);outline-offset:2px}
+#tang-film-desk .app{width:var(--size);height:var(--size);border-radius:24%;box-shadow:0 3px 5px #07121e2a,inset 0 1px 2px #fffa;display:grid;place-content:center;transition:transform .18s;color:white}
+#tang-film-desk .app svg{width:calc(var(--size) * .78);height:calc(var(--size) * .78)}
+#tang-film-desk .dock button:hover .app{transform:translateY(-4px) scale(1.06)}
+#tang-film-desk .stage.max{padding:12px}
+#tang-film-desk .max .panel{width:100%;align-self:stretch;display:flex;flex-direction:column}
+#tang-film-desk .max .inner{flex:1}
+#tang-film-desk .edit{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:22px}
+#tang-film-desk .params{display:grid;gap:10px}
+#tang-film-desk .params label{display:grid;gap:5px}
+#tang-film-desk input[type=range]{accent-color:var(--cta);width:100%;margin:0}
+#tang-film-desk .timeline{display:flex;position:relative;height:37px;overflow:hidden;border-radius:5px;margin-top:10px}
+#tang-film-desk .timeline svg{width:12.5%;height:100%;flex:none}
+#tang-film-desk .selection{position:absolute;height:100%;border:2px solid #ffd058;border-inline-width:5px;border-radius:4px;box-shadow:0 0 0 900px #0006}
+@container(max-width:820px){
+ #tang-film-desk .deskicons{width:74px;right:.8%}
+ #tang-film-desk .stage{padding:24px 12% 24px 3%}
+ #tang-film-desk .inner{padding:17px}
+ #tang-film-desk .grid{gap:11px}
+ #tang-film-desk .desc strong{font-size:12px}
+}
+@container(max-width:700px){
+ #tang-film-desk .deskicons{display:none}
+ #tang-film-desk .stage.empty .deskicons{display:grid;right:6%}
+ #tang-film-desk .stage{padding:24px 3%}
+ #tang-film-desk .menubar{gap:14px;padding:0 13px}
+ #tang-film-desk .frame small{display:none}
+}
+@container(max-width:570px){
+ #tang-film-desk .grid{grid-template-columns:1fr;gap:11px}
+ #tang-film-desk .tile{display:flex;align-items:center;gap:10px}
+ #tang-film-desk .tile .still{width:30%;flex:none;min-width:68px;max-width:110px}
+ #tang-film-desk .desc{margin:0;flex:1}
+ #tang-film-desk .quick .hint{width:100%}
+ #tang-film-desk .inner{gap:13px;padding:16px 13px;min-height:340px}
+ #tang-film-desk .edit{grid-template-columns:1fr;gap:14px}
+ #tang-film-desk .frame{padding:0 8px}
+ #tang-film-desk .dock{padding:8px 6px 5px;gap:2px}
+ #tang-film-desk .dock button{width:min(22cqw,74px);font-size:11px}
+ #tang-film-desk .entry .still{width:22%}
+ #tang-film-desk .entry{gap:8px}
+ #tang-film-desk .menubar{gap:10px;font-size:11.5px}
+ #tang-film-desk .demo{font-size:10px}
+ #tang-film-desk .t-title{font-size:14px}
+ #tang-film-desk .hint{font-size:11px}
+ #tang-film-desk .quick .action{font-size:11.5px}
+}
+@media(prefers-reduced-motion:reduce){#tang-film-desk *{transition:none!important}}
+</style>
+<svg class="scenery" preserveAspectRatio="none" viewBox="0 0 1000 575" aria-hidden="true">
+<defs>
+<linearGradient id="tfsky" x2="0" y2="1"><stop stop-color="var(--skyA)"/><stop offset=".89" stop-color="var(--skyB)"/></linearGradient>
+<linearGradient id="tfwater" x2=".1" y2="1"><stop stop-color="var(--skyB)"/><stop offset=".4" stop-color="var(--pool)"/><stop offset="1" stop-color="var(--near)"/></linearGradient>
+<radialGradient id="tfglow"><stop stop-color="var(--high)"/><stop offset="1" stop-color="var(--high)" stop-opacity="0"/></radialGradient>
+<linearGradient id="tfFolder" x2="0" y2="1"><stop stop-color="#8be4ff"/><stop offset="1" stop-color="#209fea"/></linearGradient>
+<linearGradient id="tfGold" x2="0" y2="1"><stop stop-color="#ffdf87"/><stop offset="1" stop-color="#ef8c37"/></linearGradient>
+<g id="tfpine" fill="currentColor"><path d="M0 0l-4 16 2-1-6 12 4-1-6 12 5-2-8 15 6-2-10 16 15-3v12h4V62l15 3-10-16 6 2-8-15 5 2-6-12 4 1-6-12 2 1Z"/></g>
+<symbol id="tffolder" viewBox="0 0 60 47"><path fill="currentColor" d="M2 10Q2 5 7 5H23L29 10H53Q58 10 58 15V38Q58 44 53 44H7Q2 44 2 38Z"/><rect x="5" y="13" height="25" width="50" rx="4" fill="#e5fbff"/><rect x="2" y="16" width="56" height="28" rx="5" fill="var(--ft)" stroke="#ffffff66"/></symbol>
+</defs>
+<path fill="url(#tfsky)" d="M0 0H1000V370H0Z"/>
+<circle cx="790" cy="199" r="250" fill="url(#tfglow)"/><circle cx="790" cy="199" r="57" fill="var(--high)"/>
+<path d="M0 183L38 174 50 180 104 156 183 226 286 171 447 289 675 208 734 248 785 228 810 239 874 176 889 185 965 147 1000 168V338H0Z" fill="var(--far)"/>
+<path d="M0 199L62 228 129 214 199 253 358 284 551 257 638 291 775 274 890 243 972 198 1000 213V348H0Z" fill="var(--mid)"/>
+<path d="M0 251Q158 297 272 308T551 317Q685 318 818 300T1000 244V353H0Z" fill="var(--near)"/>
+<path d="M0 331H1000V575H0Z" fill="url(#tfwater)"/>
+<g fill="none" stroke="var(--high)" stroke-linecap="round" opacity=".6"><path d="M770 342h76m-91 5h43m-8 6h23m-40 6h42m-67 11h69m5 9h35m-72 2h24m-16 17h24m-56 15h52m-22 15h24M182 383h51m-100 12h22m-34 14h93m-53 11h36m519 39h40m22 12h37"/></g>
+<path fill="var(--near)" d="M0 289Q118 345 219 361L0 363M1000 280Q926 304 916 342L862 359H1000Z"/>
+<path fill="var(--front)" d="M0 363Q68 374 145 446T411 558L687 564Q772 521 875 473T1000 413V575H0Z"/>
+<g id="tftrees" color="var(--front)"></g>
+</svg>
+<header class="menubar">
+<div class="t-row"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 7q0-4 4-4h12q4 0 4 4v10q0 4-4 4H6q-4 0-4-4Zm7 0v10l8-5Z"/></svg><strong>视频工作台</strong></div>
+<button data-go="jobs">任务</button><button data-go="settings">设置</button><span class="push demo">交互示意</span>
+</header>
+<div class="stage">
+<div class="deskicons">
+<button data-go="raw"><svg viewBox="0 0 60 47" aria-hidden="true" style="color:#178cce;--ft:url(#tfFolder)"><use href="#tffolder"/></svg>原始素材</button>
+<button data-go="clips"><svg viewBox="0 0 60 47" aria-hidden="true" style="color:#e48423;--ft:url(#tfGold)"><use href="#tffolder"/></svg>个人素材</button>
+</div>
+<div class="panel">
+<div class="frame">
+<div class="lights"><button data-go="close" aria-label="关闭窗口"><b style="background:#ff6159">×</b></button><button data-go="hide" aria-label="最小化"><b style="background:#ffbd2e">−</b></button><button data-go="max" aria-label="最大化或恢复"><b style="background:#2ac841">+</b></button></div>
+<strong id="tf-title">Agent 对话</strong><small>视频工作台</small>
+</div>
+<div class="inner" aria-live="polite"></div>
+</div>
+</div>
+<nav class="dock" aria-label="功能切换">
+<button data-go="agent" aria-pressed="true"><span class="app" style="background:linear-gradient(145deg,#ae95ff,#714ff2 62%,#5341cf)"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="white" d="M4 16C4 7 12 4 18 4s14 3 14 12c0 8-7 12-15 12h-2L7 32l1-8q-4-3-4-8Z"/><path fill="#8660e3" d="M18 7q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9Z"/></svg></span>Agent 对话</button>
+<button data-go="jobs"><span class="app" style="background:linear-gradient(155deg,#60e9d0,#0baf92 70%,#07847d)"><svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v18m-8-8 8 8 8-8M5 23v3q0 4 4 4h18q4 0 4-4v-3"/></svg></span>素材下载</button>
+<button data-go="library"><span class="app" style="background:linear-gradient(155deg,#70d6ff,#197dff 68%,#135ada)"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="4" width="23" height="24" rx="4" fill="#b8ebff" transform="rotate(12 18 18)"/><rect x="3" y="9" width="27" height="22" rx="4" fill="#fff"/><circle cx="11" cy="16" r="3" fill="#ffb531"/><path d="M5 27l7-6 4 3 6-8 6 8v4H5Z" fill="#3c96e8"/></svg></span>素材库</button>
+<button data-go="editor"><span class="app" style="background:linear-gradient(160deg,#ffaf66,#ff5c53 52%,#e43769)"><svg viewBox="0 0 36 36" aria-hidden="true"><g fill="none" stroke="white" stroke-width="3" stroke-linecap="round"><circle cx="9" cy="10" r="4.5"/><circle cx="9" cy="26" r="4.5"/><path d="M12 13l17 15m-17-5L29 8"/></g></svg></span>视频处理</button>
+</nav>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('tang-film-desk');
+const find=s=>root.querySelector(s);
+const pane=find('.inner'), frame=find('.frame'), panel=find('.panel'), stage=find('.stage');
+const shots=['海角灯塔','山谷列车','日落飞行'];
+const lengths=['01:42','00:58','02:16'];
+const names={agent:'Agent 对话',jobs:'素材下载',raw:'素材库',clips:'素材库',editor:'视频处理 · 棠剪',settings:'设置'};
+const arts=[
+ '<path fill="#fdf7e4" d="M0 41q17-14 42-13 8-14 28-6 18-8 36 6l40 12ZM220 49q24-9 45-9 9-14 28-9l27-16v34Z"/><path fill="#3e889f" d="M0 91l18 2 41-19 39 13 27 18H0"/><path fill="#1f8dac" d="M0 102h320v78H0Z"/><path fill="#15576c" d="M111 180l24-24 49-9 40-44 96-15v92Z"/><path fill="#71a463" d="M134 155l24-20 23-27 43-15 42 1 54-15v32l-60 1-33 18-24 2-25 17Z"/><path fill="#fff3d8" d="M210 101l6-54h15l5 54Z"/><path fill="#d75038" d="M214 61h18l2 15h-22Zm-3-17h25v5h-25Zm0-11 12-9 12 9Z"/><path fill="#25495e" d="M215 34h16v10h-16zm5 51h6v16h-6Z"/><path fill="#ffdd7a" d="M218 35h10v8h-10Z"/><path fill="#f5e3bb" d="M248 90V77h25v13Z"/><path fill="#c6553c" d="M243 77l9-10h19l7 10Z"/><path stroke="#e5fffa" stroke-width="2" d="M7 115h45m16 11h60m-100 8h45m63-15h22M71 152h57m-110 8h23"/><path fill="none" stroke="#244458" stroke-width="2" d="M100 53q6-2 10 4 3-7 10-8m10-12q6-2 10 4 3-7 10-8"/>',
+ '<circle cx="175" cy="51" r="25" fill="#ffecbb"/><path fill="#81948e" d="M0 30 48 39 116 91 164 81 204 98 302 56 320 72v108H0Z"/><path fill="#486e68" d="M0 5 39 17 64 58 122 83 141 119 259 68 289 33 320 24v156H0Z"/><path fill="#205248" d="M0 27l39 31 42 22 54 63 44-16 63-29 78-47v129H0Z"/><path fill="#bfb18b" d="M0 95h320v54h-17q-22-74-45-2l-9 33h-10v-35q-24-75-48 0v35h-12v-35q-24-75-48 0v35h-12v-35q-24-75-48 0v35H59v-35q-24-75-47 0H0Z"/><path fill="#453e36" d="M0 91h320v6H0Z"/><path fill="#d24b29" d="M53 89V70h146q11 0 18 19Z"/><path stroke="#fdf1cb" stroke-width="3" d="M53 85h162"/>'+Array.from({length:14},(_,i)=>'<rect x="'+(57+i*11)+'" y="74" rx="1" width="7" height="6" fill="#263b44"/>').join('')+'<path fill="#142f2a" d="M0 92l55 35 51 53H0ZM320 72l-53 34-56 74h109Z"/>',
+ '<circle cx="232" cy="72" r="42" fill="#ffdf99"/><path fill="#d07755" d="M0 128l50-34 52 21 39-7 43 31 54-34 27 13 55-33v95H0Z"/><path fill="#894657" d="M0 130l42 12 53-14 92 26 82-31 51 5v52H0Z"/><path fill="#48304b" d="M0 129l79 31 35-6 86 15 120-34v45H0Z"/>'+[[101,53,1],[175,90,.44],[278,44,.29],[39,73,.26]].map(([x,y,k])=>'<g transform="translate('+x+' '+y+') scale('+k+')"><path fill="#a32b37" d="M-8 46C-10 34-36 17-36-5a36 34 0 0 1 72 0C36 17 10 34 8 46Z"/><path fill="#ffb73e" d="M-6 46C-8 29-23 15-23-8q0-31 23-31t23 31C23 15 8 29 6 46Z"/><path fill="#e44e29" d="M-2 46Q-17-32 0-39 17-32 2 46Z"/><path fill="#462b3a" d="M-6 49H6L4 58h-8Z"/></g>').join('')
+];
+let forest='';
+for(let i=0;i<98;i++){
+ const side=i%2, off=(i*79)%225, scale=(1-off/250)*(.48+((i*47)%33)/29);
+ forest+='<use href="#tfpine" transform="translate('+(side?1000-off:off)+' '+((side?415:367)+off*.74-60*scale)+') scale('+scale+')"/>';
+}
+find('#tftrees').innerHTML=forest;
+const preview=i=>'<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+shots[i]+'"><rect width="320" height="180" fill="'+['#77c3ea','#f5cf8d','#f59156'][i]+'"/>'+arts[i]+'</svg>';
+const thumb=(i,d)=>'<div class="still">'+preview(i)+'<span>'+d+'</span></div>';
+const button=(act,txt,cls='')=>'<button class="action '+cls+'" data-go="'+act+'">'+txt+'</button>';
+const step=(i,t)=>'<div class="entry">'+thumb(i,lengths[i])+'<div class="wide"><strong>'+shots[i]+'</strong><div class="hint">'+t+'</div></div>'+button('edit'+i,'去剪辑','small')+'</div>';
+const initial=()=>({page:'agent',lib:'raw',owned:[2],clips:[],idx:2,start:3,end:8,hidden:false,max:false});
+let state=initial();
+const persist=()=>window.openai?.setWidgetState?.({modelContent:null,privateContent:{filmDemo:state}})?.catch(()=>{});
+const num=i=>Number.isInteger(i)&&i>=0&&i<=2;
+const validTime=(a,b)=>Number.isInteger(a)&&Number.isInteger(b)&&a>=0&&b>a&&b<=30;
+function restore(value){
+ const s=value?.privateContent?.filmDemo;
+ if(!s||!Object.hasOwn(names,s.page)||!['raw','clips'].includes(s.lib)||!Array.isArray(s.owned)||!s.owned.includes(2)||!s.owned.every(num)||!s.owned.includes(s.idx)||!validTime(s.start,s.end)||!Array.isArray(s.clips)||!s.clips.every(c=>c&&num(c.i)&&s.owned.includes(c.i)&&validTime(c.a,c.b)))return;
+ state={...initial(),page:s.page,lib:s.lib,idx:s.idx,owned:[...new Set(s.owned)],start:s.start,end:s.end,clips:s.clips.slice(0,3).map(({i,a,b})=>({i,a,b})),hidden:!!s.hidden,max:!!s.max};
+}
+const tile=(i,clip)=>{
+ const downloaded=state.owned.includes(i);
+ const caption=clip?'片段 · '+clip.a+'–'+clip.b+' 秒':downloaded?'已入库 · B 站':'B 站 · 旅行';
+ return '<div class="tile">'+thumb(i,clip?(clip.b-clip.a)+' 秒':lengths[i])+'<div class="desc"><div><strong>'+shots[i]+'</strong><span class="hint">'+caption+'</span></div>'+button((clip?'recut':downloaded?'edit':'get')+i,clip?'重剪':downloaded?'去剪辑':'下载入库','small')+'</div></div>';
+};
+function draw(){
+ const {page,owned,clips,idx,start,end}=state;
+ panel.hidden=state.hidden;
+ stage.classList.toggle('empty',state.hidden);
+ stage.classList.toggle('max',state.max&&!state.hidden);
+ find('#tf-title').textContent=names[page];
+ find('.frame small').textContent=page==='agent'?'MiniMax 订阅':'视频工作台';
+ for(const btn of root.querySelectorAll('.dock button'))btn.setAttribute('aria-pressed',String(!state.hidden&&btn.dataset.go===(['raw','clips'].includes(page)?'library':page)));
+ const tab=(a,label)=>'<button data-go="'+a+'" aria-pressed="'+(page===a)+'">'+label+'</button>';
+ if(page==='agent'){
+  pane.innerHTML='<div class="say">去 B 站找 3 条适合做片头的旅行空镜，先给我看看。</div><div class="answer"><span class="avatar">✦</span><span>'+(owned.length===3?'3 条都在原始素材库了，可以直接选一条剪辑。':'找到了 3 条旅行空镜，其中 '+owned.length+' 条已在原始素材库。')+'</span></div><div class="grid">'+shots.map((_,i)=>tile(i)).join('')+'</div><div class="t-row quick"><span class="hint">DeepSeek V4.1 Flash</span>'+button('raw','查看素材库')+(owned.length<3?button('all','下载剩下的 '+(3-owned.length)+' 条','accent'):button('jobs','查看任务','accent'))+'</div>';
+ }else if(page==='jobs'){
+  const pending=[0,1,2].filter(i=>!owned.includes(i));
+  pane.innerHTML='<div class="t-title">素材下载</div><div class="hint">示例作品链接 · 原始素材库</div><div class="t-row"><div class="wide">'+(pending.length?'B 站 / '+shots[pending[0]]+' · P1':'示例链接已全部入库')+'</div>'+(pending.length?button('get'+pending[0],'开始下载','accent'):button('raw','打开素材库','accent'))+'</div><div>'+owned.map(i=>step(i,'已完成 · 原始素材')).join('')+'</div>';
+ }else if(page==='raw'||page==='clips'){
+  const raw=page==='raw';
+  const items=raw?owned.map(i=>tile(i)):clips.map(c=>tile(c.i,c));
+  pane.innerHTML='<div class="t-row"><div class="tabs">'+tab('raw','原始素材 '+owned.length)+tab('clips','个人素材 '+clips.length)+'</div><span class="hint push">'+(raw?'videos-materials':'person-materials')+'</span></div>'+(items.length?'<div class="grid">'+items.join('')+'</div>':'<div class="hint">还没有保存片段。可以从原片截取一段。</div>')+'<div class="t-row quick">'+(raw?button('agent','让 Agent 找素材')+button('jobs','链接下载'):button('raw','查看原片')+button('editor','打开棠剪','accent'))+'</div>';
+ }else if(page==='editor'){
+  pane.innerHTML='<div class="t-row"><strong>'+shots[idx]+'</strong><span class="hint">原片 · '+lengths[idx]+'</span>'+button('raw','更换原片','small push')+'</div><div class="edit"><div>'+thumb(idx,'00:00 – 00:30')+'<div class="timeline" aria-hidden="true">'+preview(idx).repeat(8)+'<div class="selection"></div></div></div><div class="params"><label><span>入点　<output id="tf-a">'+start+'</output> 秒</span><input type="range" min="0" max="29" value="'+start+'" data-time="start"></label><label><span>出点　<output id="tf-b">'+end+'</output> 秒</span><input type="range" min="1" max="30" value="'+end+'" data-time="end"></label><div class="hint">个人素材 / 空镜 / 旅行</div>'+button('save','保存片段','accent')+'</div></div>';
+  showTimes();
+ }else if(page==='settings'){
+  pane.innerHTML='<div class="t-title">工作台设置</div><div><div class="entry"><strong>Pi 对话</strong><span class="wide hint">MiniMax · DeepSeek V4.1 Flash</span>'+button('agent','去对话','small')+'</div><div class="entry"><strong>平台接入</strong><span class="wide">B 站</span><span class="hint">示例已启用</span></div><div class="entry"><strong>原始素材</strong><span class="hint wide">videos-materials</span>'+button('raw','查看','small')+'</div><div class="entry"><strong>个人素材</strong><span class="hint wide">person-materials</span>'+button('clips','查看','small')+'</div></div>';
+ }
+}
+function showTimes(){
+ const {start,end}=state;
+ find('#tf-a').value=start;find('#tf-b').value=end;
+ find('.selection').style.cssText='left:'+start/30*100+'%;width:'+(end-start)/30*100+'%';
+ find('[data-go="save"]').textContent='保存 '+(end-start)+' 秒片段';
+}
+root.addEventListener('input',event=>{
+ const t=event.target.dataset.time;
+ if(!t)return;
+ const v=event.target.valueAsNumber;
+ state[t]=t==='start'?Math.min(v,state.end-1):Math.max(v,state.start+1);
+ event.target.value=state[t];showTimes();
+});
+root.addEventListener('change',()=>persist());
+function go(act){
+ let page=state.page;
+ const id=Number(act.slice(-1));
+ if(act==='max'){state.max=!state.max;panel.style.transform='';}
+ else if(act==='hide'||act==='close'){state.hidden=true;if(act==='close'){state.max=false;panel.style.transform='';}}
+ else{
+  state.hidden=false;
+  if(Object.hasOwn(names,act))page=act;
+  else if(act==='library')page=state.lib;
+  else if(act==='all'){state.owned=[0,1,2];}
+  else if(act.startsWith('get')&&num(id)){state.owned=[...new Set([id,...state.owned])];}
+  else if((act.startsWith('edit')||act.startsWith('recut'))&&num(id)){
+   const prior=act.startsWith('recut')?state.clips.find(c=>c.i===id):null;
+   state.idx=id;state.start=prior?.a??3;state.end=prior?.b??8;page='editor';
+  }else if(act==='save'){
+   state.clips=[{i:state.idx,a:state.start,b:state.end},...state.clips.filter(c=>c.i!==state.idx)];page='clips';
+  }
+  if(page==='clips'||page==='raw')state.lib=page;
+  if(page!==state.page){panel.style.transform='';state.max=false;}
+  state.page=page;
+ }
+ draw();persist();
+}
+root.addEventListener('click',e=>{const btn=e.target.closest('button[data-go]');if(btn)go(btn.dataset.go)});
+let drag;
+frame.addEventListener('dblclick',e=>{if(!e.target.closest('button'))go('max')});
+frame.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button')||state.max||e.button!==0)return;
+ const box=panel.getBoundingClientRect(),bounds=stage.getBoundingClientRect();
+ const m=new DOMMatrix(getComputedStyle(panel).transform==='none'?undefined:getComputedStyle(panel).transform);
+ drag={x:e.clientX,y:e.clientY,left:bounds.left-box.left+4,right:bounds.right-box.right-4,top:bounds.top-box.top+4,bottom:bounds.bottom-box.bottom-4,a:m.e,b:m.f};
+ frame.setPointerCapture(e.pointerId);
+});
+frame.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ const d=drag;
+ panel.style.transform='translate('+(d.a+Math.max(d.left,Math.min(d.right,e.clientX-d.x)))+'px,'+(d.b+Math.max(d.top,Math.min(d.bottom,e.clientY-d.y)))+'px)';
+});
+frame.addEventListener('lostpointercapture',()=>{drag=null});
+window.addEventListener('resize',()=>{panel.style.transform='';drag=null});
+restore(window.openai?.widgetState);draw();
+window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState){restore(e.detail.globals.widgetState);draw()}});
+if(globalThis.Tweak){
+ const opts={radius:16,size:44};
+ const tweak=new Tweak({container:root,onChange:()=>{root.style.setProperty('--r',opts.radius+'px');root.style.setProperty('--size',opts.size+'px')}});
+ tweak.addSlider(opts,'radius',{label:'窗口圆角',min:4,max:24,unit:'px'});
+ tweak.addSlider(opts,'size',{label:'Dock 图标',min:36,max:54,unit:'px'});
+}
+})();
+</script>

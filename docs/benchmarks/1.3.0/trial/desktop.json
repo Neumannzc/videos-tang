@@ -1,0 +1,89 @@
+{
+  "desktop": "425c8fb2e5a0a6aa86f361886852330c40a83fabb5fa82b0343930593fe07f3a",
+  "engine": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+  "cli": "a626e7babaa92a64a3b0c5f3788ee0515e962115fb3d342c545907a4d28363ef",
+  "server": "83e9fb9dc312deff07f9fc13b8d1d1bba6c0f4831e0120f48ce020832ab2b006",
+  "model": "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a",
+  "inputs": [
+    "ff9642ac3b571a34dc5c408159d720658a94861d15340883087c98fc11059a5e",
+    "46acfc2a3f0c58a6b2f8e98bf0d81202fc60014f75837756487d8d7f124330d1",
+    "463ac0346438c3d137b3be77b69877b3a6ee4255fba1104bbec7975b22d532ae",
+    "632779ccb8a27ce3c5f5a84a981f7a478b973eca38ef483b91e44a33416d720f",
+    "6773ab3a032c7d08c3d659cb6c54abf14d1bddd494d36442d8581fb785917f5b",
+    "ed9c589f35ef89858811b2b98cfc6e58a16b033d745be44af695752f95d38886"
+  ],
+  "selected": [
+    4,
+    2,
+    5
+  ],
+  "history": [
+    {
+      "roles": [
+        "user",
+        "tool",
+        "assistant"
+      ],
+      "prompt": "列出本项目的所有本地素材。",
+      "approval": null
+    },
+    {
+      "roles": [
+        "user",
+        "tool"
+      ],
+      "prompt": "用本项目最近 6 条本地素材做一条 3 秒的 1:1 方形短片。按画面选 3 个镜头，依次是抬头看向上方的猫、草地上翻开的书、一杯带拉花的咖啡。保留原声，只用本地素材，先审片。",
+      "approval": "确认制作审片"
+    },
+    {
+      "roles": [
+        "user",
+        "tool"
+      ],
+      "prompt": "确认导出当前版本的成片。",
+      "approval": "导出成片"
+    }
+  ],
+  "calls": [
+    "library_search",
+    "create_video",
+    "control_video"
+  ],
+  "beforeMake": 0,
+  "beforeExport": 0,
+  "outputs": 1,
+  "revision": 1,
+  "automaticClicks": true,
+  "pendingCards": 2,
+  "localizedReview": true,
+  "video": "551b625a7985c4a05dbfce758ebd3cb7347ee160a352cd4b89a0d06b57e1d59f",
+  "sources": "31de93e42239fae2aea6ea99566dde431df9af505d2cb72d023e87613421f75a",
+  "clips": [
+    {
+      "index": 4,
+      "mae": 2.944,
+      "envelope": 0.9999
+    },
+    {
+      "index": 2,
+      "mae": 2.367,
+      "envelope": 1.0
+    },
+    {
+      "index": 5,
+      "mae": 2.602,
+      "envelope": 1.0
+    }
+  ],
+  "scripts": {
+    "试用本机Agent.sh": "c303346e086510e0ea42b9576cdab6766dd7831e21148777bae8685eb1763261",
+    "tests/native/agent_demo.py": "a78ac5d5fcba1ec498c3bf8e4ce5751cb63ee876b35301698b76882a52b3a3cc",
+    "tests/native/agent_demo_check.py": "957e5127073b723dc8bb2ad01dcbf7985446d0970e866c349ed0c03983ddd8a8"
+  },
+  "screens": {
+    "local-dialog-make": "50e4f24328921ab0c13dca839179f356ea3836b2f258cbabb45c9cf46ed699d9",
+    "local-dialog-review": "d577759dd857dbcb24068512abaafda871ff9463d00418d0ebfd324623df07e9",
+    "local-dialog-export": "7ebceb045efb4f9270d5dee98c728c0b89dab7caeab6e7928111b5238b22d96b"
+  },
+  "stopped": true
+}

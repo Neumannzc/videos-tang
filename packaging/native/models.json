@@ -1,0 +1,588 @@
+{
+  "clip-int8": {
+    "name": "Chinese CLIP",
+    "kind": "vision",
+    "precision": "INT8",
+    "version": "ViT-B/16 · 47080d1",
+    "ram": 1024,
+    "vram": 1024,
+    "usage": "轻量图文检索",
+    "verified": true,
+    "files": {
+      "vision.onnx": {
+        "bytes": 89666054,
+        "sha256": "a5ef328b424b32efd8ff57f51b97ac8646635fa6d9590334fbb095c8dd279cfa"
+      },
+      "text.onnx": {
+        "bytes": 103982345,
+        "sha256": "693329719dd3aa6a8d8a720a41a9b49aa19d0eb6b3ebe7bed9f9d8b4f415a38a"
+      },
+      "vocab.txt": {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 89666054,
+        "sha256": "a5ef328b424b32efd8ff57f51b97ac8646635fa6d9590334fbb095c8dd279cfa",
+        "members": {
+          "": "vision.onnx"
+        },
+        "mirrorFile": "vision.onnx"
+      },
+      {
+        "bytes": 103982345,
+        "sha256": "693329719dd3aa6a8d8a720a41a9b49aa19d0eb6b3ebe7bed9f9d8b4f415a38a",
+        "members": {
+          "": "text.onnx"
+        },
+        "mirrorFile": "text.onnx"
+      },
+      {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+        "url": "https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16/resolve/36e679e65c2a2fead755ae21162091293ad37834/vocab.txt",
+        "members": {
+          "": "vocab.txt"
+        }
+      }
+    ],
+    "reference": {
+      "cpu": {
+        "hardware": "Intel(R) Core(TM) i7-14700",
+        "load": 0.111368801,
+        "samples": [
+          0.105042024,
+          0.105729373,
+          0.104469068
+        ],
+        "units": 3
+      },
+      "cuda": {
+        "hardware": "NVIDIA GeForce GTX 1650",
+        "load": 0.321173743,
+        "samples": [
+          0.197548841,
+          0.109273505,
+          0.107327562
+        ],
+        "units": 3
+      }
+    },
+    "requires": [
+      "cpu"
+    ],
+    "platform": "linux-x86_64",
+    "derivedFrom": "clip-fp32"
+  },
+  "clip-fp16": {
+    "name": "Chinese CLIP",
+    "kind": "vision",
+    "precision": "FP16",
+    "version": "ViT-B/16 · 47080d1",
+    "ram": 2048,
+    "vram": 1536,
+    "usage": "GPU 均衡推理",
+    "verified": true,
+    "files": {
+      "vision.onnx": {
+        "bytes": 173454285,
+        "sha256": "b49fc39fb5850c5ced0e5bee2026dc15cdcc439a9d0cfe27f00c0b47caf59b8d"
+      },
+      "text.onnx": {
+        "bytes": 205444703,
+        "sha256": "80dd3758df22420a5f16ed28cff8869ec738a827c88e2714995aa6fa108f8d1d"
+      },
+      "vocab.txt": {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 173454285,
+        "sha256": "b49fc39fb5850c5ced0e5bee2026dc15cdcc439a9d0cfe27f00c0b47caf59b8d",
+        "members": {
+          "": "vision.onnx"
+        },
+        "mirrorFile": "vision.onnx"
+      },
+      {
+        "bytes": 205444703,
+        "sha256": "80dd3758df22420a5f16ed28cff8869ec738a827c88e2714995aa6fa108f8d1d",
+        "members": {
+          "": "text.onnx"
+        },
+        "mirrorFile": "text.onnx"
+      },
+      {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+        "url": "https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16/resolve/36e679e65c2a2fead755ae21162091293ad37834/vocab.txt",
+        "members": {
+          "": "vocab.txt"
+        }
+      }
+    ],
+    "reference": {
+      "cpu": {
+        "hardware": "Intel(R) Core(TM) i7-14700",
+        "load": 0.305864589,
+        "samples": [
+          0.273078199,
+          0.274927276,
+          0.275711871
+        ],
+        "units": 3
+      },
+      "cuda": {
+        "hardware": "NVIDIA GeForce GTX 1650",
+        "load": 0.323295987,
+        "samples": [
+          0.437630897,
+          0.332785731,
+          0.332724615
+        ],
+        "units": 3
+      }
+    },
+    "requires": [
+      "cpu"
+    ],
+    "platform": "linux-x86_64",
+    "derivedFrom": "clip-fp32"
+  },
+  "clip-fp32": {
+    "name": "Chinese CLIP",
+    "kind": "vision",
+    "precision": "FP32",
+    "version": "ViT-B/16 · 47080d1",
+    "ram": 3072,
+    "vram": 2048,
+    "usage": "全精度图文检索",
+    "verified": true,
+    "files": {
+      "vision.onnx": {
+        "bytes": 345839119,
+        "sha256": "980020bf226e528a202de26c6a6186df125b74c612b09cfcd797a082e046b628"
+      },
+      "text.onnx": {
+        "bytes": 409585120,
+        "sha256": "5ddc2d8971b09acda8063048003d18cca9b587f089a1c0a4df7d35624bd0fcea"
+      },
+      "vocab.txt": {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 345839119,
+        "sha256": "980020bf226e528a202de26c6a6186df125b74c612b09cfcd797a082e046b628",
+        "url": "https://huggingface.co/felixdu/chinese-clip-vit-base-patch16-onnx/resolve/47080d16c631d8416d2e6b155c59f8fd2c322e98/cn_clip_vision.onnx",
+        "members": {
+          "": "vision.onnx"
+        }
+      },
+      {
+        "bytes": 409585120,
+        "sha256": "5ddc2d8971b09acda8063048003d18cca9b587f089a1c0a4df7d35624bd0fcea",
+        "url": "https://huggingface.co/felixdu/chinese-clip-vit-base-patch16-onnx/resolve/47080d16c631d8416d2e6b155c59f8fd2c322e98/cn_clip_text.onnx",
+        "members": {
+          "": "text.onnx"
+        }
+      },
+      {
+        "bytes": 109540,
+        "sha256": "45bbac6b341c319adc98a532532882e91a9cefc0329aa57bac9ae761c27b291c",
+        "url": "https://huggingface.co/OFA-Sys/chinese-clip-vit-base-patch16/resolve/36e679e65c2a2fead755ae21162091293ad37834/vocab.txt",
+        "members": {
+          "": "vocab.txt"
+        }
+      }
+    ],
+    "reference": {
+      "cpu": {
+        "hardware": "Intel(R) Core(TM) i7-14700",
+        "load": 0.353841127,
+        "samples": [
+          0.257381757,
+          0.260283977,
+          0.260230019
+        ],
+        "units": 3
+      },
+      "cuda": {
+        "hardware": "NVIDIA GeForce GTX 1650",
+        "load": 0.44712619,
+        "samples": [
+          0.118853715,
+          0.064470232,
+          0.064196313
+        ],
+        "units": 3
+      }
+    },
+    "requires": [
+      "cpu"
+    ],
+    "platform": "linux-x86_64",
+    "conversionTools": [
+      {
+        "bytes": 30962,
+        "sha256": "d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3",
+        "url": "https://files.pythonhosted.org/packages/e6/7f/bcc7654037a71c703a330be75a85a76b0b548c8d0edbfe092a662d268724/flatbuffers-26.12.11-py3-none-any.whl"
+      },
+      {
+        "bytes": 463670,
+        "sha256": "3c4e47f553a04d33886160a9600e2313e5bee8c1c3da997baa23c8fecbfab189",
+        "url": "https://files.pythonhosted.org/packages/98/cc/d6949ae90ff708e8b9f1889f4e6bdb74c31b2603fa29936a97b52dd784fa/ml_dtypes-0.7.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      },
+      {
+        "bytes": 15720599,
+        "sha256": "704d819265e5d1064d932968e9ee85fff2103ccc78c05b878c06943ba27b8507",
+        "url": "https://files.pythonhosted.org/packages/99/61/522b973ba38987b22a4a71beaed2ea6ac9fd4f687baaa2bc9a45100625e0/numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      },
+      {
+        "bytes": 4168355,
+        "sha256": "da67a0d13099bcaf833890bc173e1a5b69687259188e8f56f7e497e2a2156c78",
+        "url": "https://files.pythonhosted.org/packages/17/56/cf9846763395fcc7b0012b422321c94e74f8ee28c7be606bb8c80887004b/onnx-1.24.0-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+      },
+      {
+        "bytes": 27780211,
+        "sha256": "99e1074c4b2197accd5073052a465361be17b89c093b8ffb6e6bd8f986c52df8",
+        "url": "https://files.pythonhosted.org/packages/a3/81/55845186c20cba59f614991f4065dea148e48eeb9749893768c85ce64327/onnxruntime-1.32.0-cp312-cp312-manylinux_2_28_x86_64.whl"
+      },
+      {
+        "bytes": 140049,
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "url": "https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl"
+      },
+      {
+        "bytes": 360691,
+        "sha256": "bd78ca54d30a0569dafd4230d20891906145c06a98343e83bf71b186fca81417",
+        "url": "https://files.pythonhosted.org/packages/75/4d/b7a3fe939b2401acba4492e7b19881c001cc3de7a2e500147cb7832b880c/protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl"
+      },
+      {
+        "bytes": 45571,
+        "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+        "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl"
+      }
+    ]
+  },
+  "sensevoice-int8": {
+    "name": "SenseVoice",
+    "kind": "voice",
+    "precision": "INT8",
+    "version": "2024-07-17",
+    "ram": 1536,
+    "vram": 1536,
+    "usage": "轻量语音识别",
+    "verified": true,
+    "files": {
+      "model.onnx": {
+        "bytes": 239233841,
+        "sha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51"
+      },
+      "tokens.txt": {
+        "bytes": 315894,
+        "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+      },
+      "LICENSE": {
+        "bytes": 71,
+        "sha256": "221c6df10b0931a5629adad671ea48fb7747e034c414b6d2bfa275bc3dd4ea17"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 163002883,
+        "sha256": "7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17.tar.bz2",
+        "members": {
+          "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/model.int8.onnx": "model.onnx",
+          "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/tokens.txt": "tokens.txt",
+          "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17/LICENSE": "LICENSE"
+        }
+      }
+    ],
+    "reference": {
+      "cpu": {
+        "hardware": "Intel(R) Core(TM) i7-14700",
+        "load": 0.498796507,
+        "samples": [
+          0.129936387,
+          0.125840969,
+          0.125493308
+        ],
+        "units": 6
+      },
+      "cuda": {
+        "hardware": "NVIDIA GeForce GTX 1650",
+        "load": 1.026157678,
+        "samples": [
+          0.256433412,
+          0.143154439,
+          0.1414949
+        ],
+        "units": 6
+      }
+    },
+    "requires": [
+      "cpu"
+    ],
+    "platform": "linux-x86_64"
+  },
+  "sensevoice-fp32": {
+    "name": "SenseVoice",
+    "kind": "voice",
+    "precision": "FP32",
+    "version": "2025-09-09",
+    "ram": 4096,
+    "vram": 2304,
+    "usage": "全精度语音识别",
+    "verified": true,
+    "files": {
+      "model.onnx": {
+        "bytes": 929211046,
+        "sha256": "97a50aa118af9032ae976da66549bcc51a5b157f50be28ee466e363f549749a8"
+      },
+      "tokens.txt": {
+        "bytes": 315894,
+        "sha256": "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 886547748,
+        "sha256": "bce28acdb0fb3a5b1e0b93f8b202e904ea1d2eca4f3a4c0cd5006626f10d540e",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2025-09-09.tar.bz2",
+        "members": {
+          "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2025-09-09/model.onnx": "model.onnx",
+          "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2025-09-09/tokens.txt": "tokens.txt"
+        }
+      }
+    ],
+    "reference": {
+      "cpu": {
+        "hardware": "Intel(R) Core(TM) i7-14700",
+        "load": 1.138037203,
+        "samples": [
+          0.163699634,
+          0.158463566,
+          0.157586509
+        ],
+        "units": 6
+      },
+      "cuda": {
+        "hardware": "NVIDIA GeForce GTX 1650",
+        "load": 1.190461315,
+        "samples": [
+          0.117955341,
+          0.051564767,
+          0.0439832
+        ],
+        "units": 6
+      }
+    },
+    "requires": [
+      "cpu"
+    ],
+    "platform": "linux-x86_64"
+  },
+  "cpu": {
+    "name": "CPU",
+    "kind": "runtime",
+    "precision": "x86-64",
+    "version": "ORT 1.28.2 · sherpa 2.0.4",
+    "ram": 1024,
+    "vram": 0,
+    "usage": "共享图文和语音推理环境",
+    "verified": true,
+    "files": {
+      "libonnxruntime.so": {
+        "bytes": 27026609,
+        "sha256": "4b3607aebd1784b26b6f9b20e4bd974c7ab8287043e4d095cb7d2cb40b5e566e"
+      },
+      "libsherpa-onnx-c-api.so": {
+        "bytes": 8088856,
+        "sha256": "601cc50a4d8c53db858e150dd2377b64a2be9016ce805b8acbfc54e1d47134e7"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 10803890,
+        "sha256": "aa6c181dc00285bb56ad0c9d7dcce77e536d44e265f96cb87da29cc8761ab242",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-linux-x64-shared-lib.tar.bz2",
+        "members": {
+          "sherpa-onnx-v2.0.4-linux-x64-shared-lib/lib/libonnxruntime.so": "libonnxruntime.so",
+          "sherpa-onnx-v2.0.4-linux-x64-shared-lib/lib/libsherpa-onnx-c-api.so": "libsherpa-onnx-c-api.so"
+        }
+      }
+    ],
+    "requires": [],
+    "platform": "linux-x86_64"
+  },
+  "cuda": {
+    "name": "NVIDIA CUDA",
+    "kind": "runtime",
+    "precision": "CUDA 12 · cuDNN 9",
+    "version": "ORT 1.28.2 · sherpa 2.0.4",
+    "ram": 1024,
+    "vram": 1024,
+    "usage": "共享图文和语音推理环境",
+    "verified": true,
+    "files": {
+      "libonnxruntime.so": {
+        "bytes": 27691993,
+        "sha256": "d93d9b6a7610b0084f6962eb05da1b56667c81d28031ec68ac45375460a398ff"
+      },
+      "libsherpa-onnx-c-api.so": {
+        "bytes": 8192416,
+        "sha256": "d3d66588b1c0104a03da62d1848fa381da44355b831b71d1ed856445b5f2b047"
+      },
+      "libonnxruntime_providers_shared.so": {
+        "bytes": 14632,
+        "sha256": "c6a12593396095f5670160e284c35d1700b7708cf3037b7042e2a5200ccae772"
+      },
+      "libonnxruntime_providers_cuda.so": {
+        "bytes": 621463336,
+        "sha256": "435b0190ede487b400432fa161227e287bd8e973b54c21ef788e7a30ce5966f2"
+      },
+      "libcudart.so.12": {
+        "bytes": 741088,
+        "sha256": "256e6409e4f06f618e1fb53d4844a6b81cdded1013afa8ade40c22f99eb133b7"
+      },
+      "libcupti.so.12": {
+        "bytes": 8067920,
+        "sha256": "76dcad94420820ea9aee9094c346cc34c6cb1ff630cef9b14e04db298a86305d"
+      },
+      "libnvrtc-builtins.so.12.6": {
+        "bytes": 5322632,
+        "sha256": "a1d5fce3e3ef04a7b5e6604c0bb17f40d39f9965a3f6d0b2b7a2bc308e189ed0"
+      },
+      "libnvrtc.so.12": {
+        "bytes": 58726320,
+        "sha256": "ced830bff406b5555298cc1eacc8670b6bb6b9378e6e5783fac53ddcf7cbbf5b"
+      },
+      "libcurand.so.10": {
+        "bytes": 96472496,
+        "sha256": "12411c1e921cd3cac4e0d2f58024a3e6bbb7cea584d5cd768ad908ec762c5545"
+      },
+      "libcublas.so.12": {
+        "bytes": 108244960,
+        "sha256": "d9343511e1d2ed51e4d65fa94a25cb8f73b0ebc5ae5487da794e18e6950c98dc"
+      },
+      "libcublasLt.so.12": {
+        "bytes": 491106832,
+        "sha256": "a4ddaed1410acc604815f0e84cdd6c4a70c61cfd2b95dc96360f0799169f0374"
+      },
+      "libcudnn.so.9": {
+        "bytes": 125136,
+        "sha256": "cf06ffbd2c4343c3569c269adb48f280778e7105ce15037cdf044042b3c5e134"
+      },
+      "libcudnn_adv.so.9": {
+        "bytes": 245380760,
+        "sha256": "3ad851859f34b6da23d9ca3dcf37b382e45d058b7ec7b4db9c0d7467335d6e7a"
+      },
+      "libcudnn_cnn.so.9": {
+        "bytes": 6301232,
+        "sha256": "3619ef593da05b037d7b6e65c25124cb25f1ed27573e0e245ed6052dd7bebd88"
+      },
+      "libcudnn_engines_precompiled.so.9": {
+        "bytes": 438317848,
+        "sha256": "f217312a2bb4cd72677f7a0cceb5381a2f04217f6be222fefeca48ffc3a9b6d8"
+      },
+      "libcudnn_engines_runtime_compiled.so.9": {
+        "bytes": 20983544,
+        "sha256": "51d9b6859335a2912a892de019f507d62ab3fb479b0b89d1ede107ba84c8ee12"
+      },
+      "libcudnn_graph.so.9": {
+        "bytes": 4358576,
+        "sha256": "cfc112cee23d146560354564f5b8c9571706aaef89be88137b485792fbcf4cbe"
+      },
+      "libcudnn_heuristic.so.9": {
+        "bytes": 50335360,
+        "sha256": "a47fb0a4b059d84b6278a87f873fb84125296bfaba792a8f036e16825ff3a469"
+      },
+      "libcudnn_ops.so.9": {
+        "bytes": 109061640,
+        "sha256": "9e71bbec93faf11117d6e658e702e4631b889b72235e607452ee4e64b97667d6"
+      }
+    },
+    "artifacts": [
+      {
+        "bytes": 410709961,
+        "sha256": "2667bc0a9994d4cf07d3f212bf968a5bef7e4a2a989a80e689d345a9defd1cb1",
+        "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-v2.0.4-cuda-12.x-cudnn-9.x-onnxruntime1.28.2-linux-x64-gpu.tar.bz2",
+        "members": {
+          "sherpa-onnx-v2.0.4-cuda-12.x-cudnn-9.x-onnxruntime1.28.2-linux-x64-gpu/lib/libonnxruntime.so": "libonnxruntime.so",
+          "sherpa-onnx-v2.0.4-cuda-12.x-cudnn-9.x-onnxruntime1.28.2-linux-x64-gpu/lib/libsherpa-onnx-c-api.so": "libsherpa-onnx-c-api.so",
+          "sherpa-onnx-v2.0.4-cuda-12.x-cudnn-9.x-onnxruntime1.28.2-linux-x64-gpu/lib/libonnxruntime_providers_shared.so": "libonnxruntime_providers_shared.so",
+          "sherpa-onnx-v2.0.4-cuda-12.x-cudnn-9.x-onnxruntime1.28.2-linux-x64-gpu/lib/libonnxruntime_providers_cuda.so": "libonnxruntime_providers_cuda.so"
+        }
+      },
+      {
+        "bytes": 3493179,
+        "sha256": "25bba2dfb01d48a9b59ca474a1ac43c6ebf7011f1b0b8cc44f54eb6ac48a96c3",
+        "url": "https://files.pythonhosted.org/packages/bc/46/a92db19b8309581092a3add7e6fceb4c301a3fd233969856a8cbf042cd3c/nvidia_cuda_runtime_cu12-12.9.79-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "members": {
+          "nvidia/cuda_runtime/lib/libcudart.so.12": "libcudart.so.12"
+        }
+      },
+      {
+        "bytes": 8917980,
+        "sha256": "6768bad6cab4f19e8292125e5f1ac8aa7d1718704012a0e3272a6f61c4bce132",
+        "url": "https://files.pythonhosted.org/packages/49/60/7b6497946d74bcf1de852a21824d63baad12cd417db4195fc1bfe59db953/nvidia_cuda_cupti_cu12-12.6.80-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "members": {
+          "nvidia/cuda_cupti/lib/libcupti.so.12": "libcupti.so.12"
+        }
+      },
+      {
+        "bytes": 23650380,
+        "sha256": "35b0cc6ee3a9636d5409133e79273ce1f3fd087abb0532d2d2e8fff1fe9efc53",
+        "url": "https://files.pythonhosted.org/packages/75/2e/46030320b5a80661e88039f59060d1790298b4718944a65a7f2aeda3d9e9/nvidia_cuda_nvrtc_cu12-12.6.77-py3-none-manylinux2014_x86_64.whl",
+        "members": {
+          "nvidia/cuda_nvrtc/lib/libnvrtc-builtins.so.12.6": "libnvrtc-builtins.so.12.6",
+          "nvidia/cuda_nvrtc/lib/libnvrtc.so.12": "libnvrtc.so.12"
+        }
+      },
+      {
+        "bytes": 56279010,
+        "sha256": "a42cd1344297f70b9e39a1e4f467a4e1c10f1da54ff7a85c12197f6c652c8bdf",
+        "url": "https://files.pythonhosted.org/packages/73/1b/44a01c4e70933637c93e6e1a8063d1e998b50213a6b65ac5a9169c47e98e/nvidia_curand_cu12-10.3.7.77-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "members": {
+          "nvidia/curand/lib/libcurand.so.10": "libcurand.so.10"
+        }
+      },
+      {
+        "bytes": 393138322,
+        "sha256": "08ed2686e9875d01b58e3cb379c6896df8e76c75e0d4a7f7dace3d7b6d9ef8eb",
+        "url": "https://files.pythonhosted.org/packages/af/eb/ff4b8c503fa1f1796679dce648854d58751982426e4e4b37d6fce49d259c/nvidia_cublas_cu12-12.6.4.1-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "members": {
+          "nvidia/cublas/lib/libcublas.so.12": "libcublas.so.12",
+          "nvidia/cublas/lib/libcublasLt.so.12": "libcublasLt.so.12"
+        }
+      },
+      {
+        "bytes": 570988386,
+        "sha256": "30ac3869f6db17d170e0e556dd6cc5eee02647abc31ca856634d5a40f82c15b2",
+        "url": "https://files.pythonhosted.org/packages/2a/78/4535c9c7f859a64781e43c969a3a7e84c54634e319a996d43ef32ce46f83/nvidia_cudnn_cu12-9.5.1.17-py3-none-manylinux_2_28_x86_64.whl",
+        "members": {
+          "nvidia/cudnn/lib/libcudnn.so.9": "libcudnn.so.9",
+          "nvidia/cudnn/lib/libcudnn_adv.so.9": "libcudnn_adv.so.9",
+          "nvidia/cudnn/lib/libcudnn_cnn.so.9": "libcudnn_cnn.so.9",
+          "nvidia/cudnn/lib/libcudnn_engines_precompiled.so.9": "libcudnn_engines_precompiled.so.9",
+          "nvidia/cudnn/lib/libcudnn_engines_runtime_compiled.so.9": "libcudnn_engines_runtime_compiled.so.9",
+          "nvidia/cudnn/lib/libcudnn_graph.so.9": "libcudnn_graph.so.9",
+          "nvidia/cudnn/lib/libcudnn_heuristic.so.9": "libcudnn_heuristic.so.9",
+          "nvidia/cudnn/lib/libcudnn_ops.so.9": "libcudnn_ops.so.9"
+        }
+      }
+    ],
+    "requires": [],
+    "platform": "linux-x86_64",
+    "minDriver": 525,
+    "minCompute": 7.5
+  }
+}

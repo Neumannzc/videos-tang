@@ -1,0 +1,5 @@
+{"directFrames":[0,30],"engine":"yuv"}
+{"case":"covered","refused":true,"noPartial":true}
+{"case":"offscreen","refused":true,"noPartial":true}
+{"case":"masked","refused":true,"noPartial":true}
+{"case":"partial","transparentRefused":true,"hiddenNotCounted":true,"mandatory":2,"contributingClips":3,"frames":[0,30,0]}

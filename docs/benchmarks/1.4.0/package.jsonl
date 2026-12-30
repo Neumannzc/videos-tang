@@ -1,0 +1,18 @@
+{"model":"clip-int8","device":"cpu","kernels":0,"samples":{"load":0.112273134,"samples":[0.107007997,0.105649039,0.104297113],"units":3},"peakRam":201105408,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp16","device":"cpu","kernels":0,"samples":{"load":0.318821656,"samples":[0.274490783,0.275202081,0.274393341],"units":3},"peakRam":658481152,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp32","device":"cpu","kernels":0,"samples":{"load":0.360994657,"samples":[0.261770132,0.273237073,0.269593304],"units":3},"peakRam":569163776,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"sensevoice-int8","device":"cpu","kernels":0,"samples":{"load":0.792874173,"samples":[0.280561776,0.247208348,0.245494977],"units":6},"peakRam":415756288,"peakVram":null,"recognized":"开放时间早上9点至下午5点"}
+{"model":"sensevoice-fp32","device":"cpu","kernels":0,"samples":{"load":1.160194937,"samples":[0.161495899,0.159349264,0.16138326],"units":6},"peakRam":1472409600,"peakVram":null,"recognized":"开放时间早上九点至下午五点"}
+{"model":"clip-int8","device":"auto","kernels":448,"samples":{"load":0.337497476,"samples":[0.206928757,0.114962681,0.113815121],"units":3},"peakRam":877273088,"peakVram":226492416,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp16","device":"low-vram","reason":"可用显存不足"}
+{"model":"clip-fp16","device":"GPU 1","kernels":304,"samples":{"load":0.350966857,"samples":[0.460909752,0.345290338,0.345800854],"units":3},"peakRam":1102077952,"peakVram":364904448,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp32","device":"low-vram","reason":"可用显存不足"}
+{"model":"clip-fp32","device":"GPU 1","kernels":301,"samples":{"load":0.514757015,"samples":[0.123151908,0.063628985,0.064239137],"units":3},"peakRam":1235034112,"peakVram":633339904,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"sensevoice-int8","device":"low-vram","reason":"可用显存不足"}
+{"model":"sensevoice-int8","device":"GPU 1","kernels":2897,"samples":{"load":0.993775183,"samples":[0.3233069,0.206832858,0.204983562],"units":6},"peakRam":1112580096,"peakVram":165675008,"recognized":"开放时间早上9点至下午5点"}
+{"model":"sensevoice-fp32","device":"low-vram","reason":"可用显存不足"}
+{"model":"sensevoice-fp32","device":"GPU 1","kernels":2325,"samples":{"load":1.331816148,"samples":[0.131319833,0.048063713,0.048211067],"units":6},"peakRam":1501036544,"peakVram":1163919360,"recognized":"开放时间早上九点至下午五点"}
+{"model":"clip-fp32","device":"GPU 1","kernels":1202}
+{"model":"sensevoice-int8","device":"GPU 1","kernels":8691}
+{"model":"clip-int8","device":"fallback","reason":"未找到兼容的 NVIDIA 设备: 缺少 uuid"}
+{"model":"sensevoice-int8","device":"fallback","reason":"未找到兼容的 NVIDIA 设备: 缺少 uuid"}

@@ -1,0 +1,38 @@
+.wrap{max-width:840px;width:min(92%,840px)}
+main{padding-top:clamp(20px,5vh,54px)}
+.hero{padding:38px 5%;border-radius:20px 20px 0 0}
+.illustration{width:58%;mask-image:linear-gradient(to right,transparent 0%,#000 56%)}
+.illustration svg{min-width:0}
+h1{font:700 32px/1.5 var(--serif)}
+.hero p{margin-top:7px;font-size:14px;color:var(--sub)}
+form{background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 20px 20px;box-shadow:var(--raise);padding:32px 5%}
+fieldset{margin:0;padding:0;border:none;min-width:0}
+label{display:block;margin:0 0 9px;font-weight:600;font-size:14px}
+.entry{position:relative}
+.entry #link{padding-right:42px;height:46px}
+#clear{position:absolute;right:6px}
+#hint,.bottom,details{font-size:13px}
+#hint{color:var(--muted);margin:8px 0 24px}
+#hint[data-kind=error],#result[data-kind=error]{color:var(--danger)}
+#hint[data-kind=ok]{color:var(--green)}
+#library{margin:-4px 0 18px;cursor:pointer;font-weight:400}
+#mode{margin:0;width:16px;height:16px;accent-color:var(--accent)}
+#choose{height:40px}
+.bottom{border-top:1px solid var(--line);padding-top:22px;margin-top:28px}
+#submit{height:42px;padding-inline:22px}
+#result,.notice{overflow-wrap:anywhere;padding:16px 18px;margin-top:20px;border-radius:12px;background:var(--sheet)}
+.notice{color:var(--label);background:var(--tint);margin:0;border-radius:0}
+#result[data-kind=done],#result[data-kind=existing]{background:var(--positive-bg);color:var(--green)}
+#file{margin-top:6px;color:var(--sub);user-select:all}
+#file:empty{display:none}
+progress{width:100%;margin-top:10px;accent-color:var(--accent);height:8px}
+details{margin:20px 4px;line-height:1.9;color:var(--sub)}
+summary{cursor:pointer;width:fit-content;font-weight:600}
+details p{margin-top:8px}
+@media(max-width:620px){
+ .head{height:62px}.head .wrap{gap:4px}.brand{font-size:19px;gap:5px}.brand img{width:28px}
+ .hero{padding:26px 5%}.illustration{opacity:.46;width:62%}h1{font-size:25px}.hero p{max-width:15em;font-size:13px}
+ form{padding:22px 5%}#choose{padding-inline:8px;gap:4px;font-size:12px}#submit{padding-inline:14px}
+ .bottom{margin-top:22px;padding-top:18px}.bottom span{font-size:12px}
+ #result .row{flex-wrap:wrap}.theme-picker .icon:last-child::after{right:0;left:auto;transform:none}
+}

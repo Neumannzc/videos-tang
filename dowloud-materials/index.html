@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>视频下载</title>
+<script src="../shared/common.js"></script>
+<link rel="icon" href="../shared/mark.svg">
+<link rel="stylesheet" href="../shared/common.css">
+<link rel="stylesheet" href="../shared/landscape.css">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="../shared/landscape.js"></script>
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="head">
+  <div class="wrap flex">
+    <a class="brand" href="index.html"><img src="../shared/mark.svg" alt="">视频下载</a>
+    <div class="grow"></div>
+    <div class="theme-picker" role="group" aria-label="切换主题"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="illustration" aria-hidden="true"></div>
+    <h1>从链接保存视频</h1>
+    <p>粘贴作品链接或分享文本，每次下载一个作品。</p>
+  </section>
+  <section class="notice row" id="offline" role="alert" hidden>
+    <p class="grow">下载器尚未连接。请在下载器目录运行 <code>./启动.sh</code> 后重试。</p>
+    <button id="retry" class="secondary">重试</button>
+  </section>
+  <form id="form">
+    <fieldset disabled id="fields">
+      <label for="link">作品链接</label>
+      <div class="row entry">
+        <input type="text" id="link" required autocomplete="off" maxlength="8192" spellcheck="false" placeholder="粘贴视频页面链接、分享文本或 BV 号" aria-describedby="hint">
+        <button type="button" id="clear" class="icon" title="清空链接" aria-label="清空链接" hidden><i data-icon="close"></i></button>
+      </div>
+      <p id="hint" aria-live="polite">支持 B 站分 P 和抖音精选页链接。</p>
+      <label for="mode" id="library" class="row" hidden><input id="mode" type="checkbox">加入 B 站素材库，生成封面并获取公开评论</label>
+      <div id="directory">
+        <label for="folder">保存文件夹</label>
+        <div class="row">
+          <input class="grow" type="text" id="folder" autocomplete="off" spellcheck="false" required placeholder="输入完整路径，如 ~/Videos">
+          <button type="button" id="choose" class="secondary"><i data-icon="folder"></i>选择文件夹</button>
+        </div>
+      </div>
+      <label for="topic" id="classification" hidden>素材分类<small>保存到 B 站素材库的「视频 / 日期_分类」</small>
+        <input type="text" id="topic" list="topics" maxlength="36" value="链接下载" required disabled>
+        <datalist id="topics"></datalist>
+      </label>
+      <div class="row bottom">
+        <span class="grow muted">仅保存有权下载的公开作品。</span>
+        <button class="primary" id="submit" type="submit"><i data-icon="download"></i>开始下载</button>
+      </div>
+    </fieldset>
+    <section id="result" role="status" hidden>
+      <div class="row"><strong id="message" class="grow"></strong><button type="button" class="secondary" id="open" hidden><i data-icon="open"></i>打开文件夹</button></div>
+      <progress id="progress" hidden></progress>
+      <p id="file"></p>
+    </section>
+  </form>
+  <details id="support" hidden>
+    <summary>支持的平台</summary>
+    <p id="sites"></p>
+    <p>SoundCloud 保存音频。需要登录、验证或有地区限制的作品可能无法下载。</p>
+  </details>
+</main>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

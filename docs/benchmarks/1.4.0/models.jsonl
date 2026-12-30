@@ -1,0 +1,12 @@
+{"model":"clip-int8","device":"cpu","kernels":0,"samples":{"load":0.111368801,"samples":[0.105042024,0.105729373,0.104469068],"units":3},"peakRam":200249344,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp16","device":"cpu","kernels":0,"samples":{"load":0.305864589,"samples":[0.273078199,0.274927276,0.275711871],"units":3},"peakRam":666284032,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp32","device":"cpu","kernels":0,"samples":{"load":0.353841127,"samples":[0.257381757,0.260283977,0.260230019],"units":3},"peakRam":568504320,"peakVram":null,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"sensevoice-int8","device":"cpu","kernels":0,"samples":{"load":0.498796507,"samples":[0.129936387,0.125840969,0.125493308],"units":6},"peakRam":412155904,"peakVram":null,"recognized":"开放时间早上9点至下午5点"}
+{"model":"sensevoice-fp32","device":"cpu","kernels":0,"samples":{"load":1.138037203,"samples":[0.163699634,0.158463566,0.157586509],"units":6},"peakRam":1476423680,"peakVram":null,"recognized":"开放时间早上九点至下午五点"}
+{"model":"clip-int8","device":"auto","kernels":448,"samples":{"load":0.321173743,"samples":[0.197548841,0.109273505,0.107327562],"units":3},"peakRam":875397120,"peakVram":226492416,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp16","device":"auto","kernels":304,"samples":{"load":0.323295987,"samples":[0.437630897,0.332785731,0.332724615],"units":3},"peakRam":1124855808,"peakVram":360710144,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"clip-fp32","device":"auto","kernels":301,"samples":{"load":0.44712619,"samples":[0.118853715,0.064470232,0.064196313],"units":3},"peakRam":1244221440,"peakVram":629145600,"top":[0,1,2,3,4,5],"correct":6}
+{"model":"sensevoice-int8","device":"auto","kernels":2897,"samples":{"load":1.026157678,"samples":[0.256433412,0.143154439,0.1414949],"units":6},"peakRam":1134784512,"peakVram":165675008,"recognized":"开放时间早上9点至下午5点"}
+{"model":"sensevoice-fp32","device":"auto","kernels":2325,"samples":{"load":1.190461315,"samples":[0.117955341,0.051564767,0.0439832],"units":6},"peakRam":1518551040,"peakVram":1166016512,"recognized":"开放时间早上九点至下午五点"}
+{"model":"clip-fp32","device":"GPU 1","kernels":1202}
+{"model":"sensevoice-int8","device":"GPU 1","kernels":8691}

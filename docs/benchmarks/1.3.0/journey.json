@@ -1,0 +1,266 @@
+{
+  "version": "1.3.0",
+  "engineHash": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+  "brief": "请用最近 20 条本地素材做一条 30 秒方形短片，从中选 10 个镜头。按这个顺序选画面，云层上方的飞机机翼、路面上的自行车标记、开着花的林间小路、白色的百合花、飞翔的蜂鸟、一杯带拉花的咖啡、田野里的一棵大树、红色的枫叶、日落时远方的山峰、夜空中的绿色极光。保留原声，加字幕，不联网补采，先审片。",
+  "scriptedModel": true,
+  "models": [
+    "vision",
+    "voice"
+  ],
+  "candidates": 20,
+  "slots": [
+    {
+      "slot": 1,
+      "query": "云层上方的飞机机翼",
+      "expected": 12,
+      "selected": 12,
+      "startMs": 0,
+      "automatic": "我们就要到达目的地了。",
+      "script": "我们就要到达目的地了",
+      "chars": 10,
+      "errors": 0
+    },
+    {
+      "slot": 2,
+      "query": "路面上的自行车标记",
+      "expected": 1,
+      "selected": 1,
+      "startMs": 3000,
+      "automatic": "穿过路口，继续往前走",
+      "script": "穿过路口继续往前走",
+      "chars": 9,
+      "errors": 0
+    },
+    {
+      "slot": 3,
+      "query": "开着花的林间小路",
+      "expected": 19,
+      "selected": 19,
+      "startMs": 6000,
+      "automatic": "沿着这条路往前走",
+      "script": "沿着这条路往前走",
+      "chars": 8,
+      "errors": 0
+    },
+    {
+      "slot": 4,
+      "query": "白色的百合花",
+      "expected": 6,
+      "selected": 6,
+      "startMs": 9000,
+      "automatic": "这里的空气特别清新",
+      "script": "这里的空气特别清新",
+      "chars": 9,
+      "errors": 0
+    },
+    {
+      "slot": 5,
+      "query": "飞翔的蜂鸟",
+      "expected": 10,
+      "selected": 10,
+      "startMs": 12000,
+      "automatic": "T face on cry.",
+      "script": "它的动作非常快",
+      "chars": 7,
+      "errors": 10
+    },
+    {
+      "slot": 6,
+      "query": "一杯带拉花的咖啡",
+      "expected": 5,
+      "selected": 5,
+      "startMs": 15000,
+      "automatic": "稍微休息一下再出发。",
+      "script": "稍微休息一下再出发",
+      "chars": 9,
+      "errors": 0
+    },
+    {
+      "slot": 7,
+      "query": "田野里的一棵大树",
+      "expected": 15,
+      "selected": 15,
+      "startMs": 18000,
+      "automatic": "So类可以 actually hear",
+      "script": "走累了可以在这里歇脚",
+      "chars": 10,
+      "errors": 15
+    },
+    {
+      "slot": 8,
+      "query": "红色的枫叶",
+      "expected": 16,
+      "selected": 16,
+      "startMs": 21000,
+      "automatic": "的时候我来我里",
+      "script": "秋天的时候我来过这里",
+      "chars": 10,
+      "errors": 4
+    },
+    {
+      "slot": 9,
+      "query": "日落时远方的山峰",
+      "expected": 11,
+      "selected": 11,
+      "startMs": 24000,
+      "automatic": "颜色慢慢暗了下来。",
+      "script": "天色慢慢暗了下来",
+      "chars": 8,
+      "errors": 1
+    },
+    {
+      "slot": 10,
+      "query": "夜空中的绿色极光",
+      "expected": 17,
+      "selected": 17,
+      "startMs": 27000,
+      "automatic": "美好的时刻终遇到的。",
+      "script": "美好的时刻终于到了",
+      "chars": 9,
+      "errors": 2
+    }
+  ],
+  "shotHits": 10,
+  "errors": 32,
+  "chars": 89,
+  "inputs": [
+    "fe231ecbc742a76fe4adc10b363a6df825b3db6b1c53354e22c48ff7509c2643",
+    "10965c4bf640c73f992f6071d3a9ee15babd12440669b2a53610c823748ca3de",
+    "50b8682822d45e5cb319db68881aedaf2b0ce06f9615fdc89df823e4cd29bbdd",
+    "9893da870452ed6335bfca5097b7bdb277b3f71116b64a73d4cab4567e90efa3",
+    "5db0c16ad17ee98e0f507cd99d77f5be35213dfaebabb9964e82413da82118c1",
+    "105a3f1ce8ae4ab33de1ceef1b3ec51ee5194eff6105ceea58499db3d53d4942",
+    "cb300932f9d370b985a6d70be34d3dbd2ebc14af5fe9fce54baabecf174e4e2d",
+    "03e0e1ffa203c13d1442bc18ae8c5d92303f5f228b9bb7d055c520d987f7e712",
+    "a92e86f4206c5f321d606eac9f3896775bcd4f85012463d26f92dff739cf065a",
+    "1e55a8057fa242769d28269a7c058c7398f5d3a81ebf4333dc02187704e2eeb1",
+    "6fc4bc8cc156482ba8dc937761e77a88864aa5f3122f8d8cc2b627ce6ad4885f",
+    "3899f5793c4f4d90c358ab6eecb2e78471730e3e4a5ec5bfcf1eb63b800c8023",
+    "53c5da858b351ec52abf069ccb95e2cec893eefcd4ddbe85868f22862f7b689d",
+    "86073f56242ef5a3466de8de050986d6a631d3f08ce467a6425dcf4247b7aa7c",
+    "015aa0b55971674dd0a666417cc117fb542125af914b1d3bbd297c3ed61d2c4e",
+    "45d49961c6c37e13acc83a6f2b25a82554fb836ba096f3ee036a359643386f82",
+    "8881067b8a2e9466adae3c472ed7ee7d1fa5ba28435f799526a63d382daa0b87",
+    "ca1e8fb5849a4889e55732dad65214549deb450d28c402b6992b0c8964ef3bdd",
+    "9e051d86acbd4db60a51b32cb429da3478c5107642f0f90502a7a192975dbc58",
+    "6f10eeb2e910e9057a0e6ab37b8346a65e0094e11967078572741e746d62d81a"
+  ],
+  "priorWrites": 0,
+  "staleApprovalBlocked": true,
+  "timing": {
+    "importMs": 927,
+    "reviewMs": 34206,
+    "refreshMs": 4185,
+    "deliveryMs": 7288
+  },
+  "peakPssMiB": {
+    "prepare": 8.1,
+    "import": 36.1,
+    "review": 471.4,
+    "refresh": 292.0,
+    "delivery": 570.8
+  },
+  "revision": 2,
+  "encoder": "h264_nvenc",
+  "renderer": "rust-cairo",
+  "video": "沿途 · v2 · 0958e872066849cc9525f0348d8ecec8.mp4",
+  "sheet": "沿途 · v2 · 0958e872066849cc9525f0348d8ecec8.sources.json",
+  "verified": [
+    {
+      "slot": 1,
+      "mae": 1.092,
+      "envelope": 1.0
+    },
+    {
+      "slot": 2,
+      "mae": 1.181,
+      "envelope": 1.0
+    },
+    {
+      "slot": 3,
+      "mae": 0.794,
+      "envelope": 1.0
+    },
+    {
+      "slot": 4,
+      "mae": 0.986,
+      "envelope": 1.0
+    },
+    {
+      "slot": 5,
+      "mae": 0.955,
+      "envelope": 1.0
+    },
+    {
+      "slot": 6,
+      "mae": 0.986,
+      "envelope": 0.9999
+    },
+    {
+      "slot": 7,
+      "mae": 0.936,
+      "envelope": 1.0
+    },
+    {
+      "slot": 8,
+      "mae": 1.044,
+      "envelope": 1.0
+    },
+    {
+      "slot": 9,
+      "mae": 0.944,
+      "envelope": 1.0
+    },
+    {
+      "slot": 10,
+      "mae": 1.052,
+      "envelope": 1.0
+    }
+  ],
+  "frames": 900,
+  "seconds": 30,
+  "width": 1080,
+  "height": 1080,
+  "sha256": "fb7d601bff4ded0ccff4d96e1052b98ef0879e73e8ce2e9c3637b1da22ea5834",
+  "reopen": {
+    "files": 10,
+    "frames": 900,
+    "cpu": true,
+    "ssim": 0.993086,
+    "minimum": 0.985045,
+    "sha256": "90faf122699ffe8961a170a3297736ec76416de90ee428eab31d5a59ccd57832",
+    "audioEnvelope": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ]
+  },
+  "files": {
+    "打开示例.txt": "4e77d7b6cc2a4d70a610e5edb4dfa902d4625386ca0fcd462ef0795cd817f938",
+    "ubuntu-wallpapers-resolute.txt": "ade65aef97fadcda6f835c52c2bed09af21ab2fb9e373d4bcdd356bc73fea6da",
+    "gnome-control-center-faces.txt": "3a438011afcafa24a2aefb1546a076e7b9c856ac0c84522795ef15c907d018b6",
+    "沿途 · v2 · 0958e872066849cc9525f0348d8ecec8.sources.json": "9071971e0eecbf9a9ba4c758a3cef921b0d488c22ad3afe83c115d5273dcc2f1",
+    "沿途 · v2 · 0958e872066849cc9525f0348d8ecec8.mp4": "fb7d601bff4ded0ccff4d96e1052b98ef0879e73e8ce2e9c3637b1da22ea5834",
+    "按原稿校订.srt": "d3bf8922057e083663db5cabb21c3450aa6a7c625ab02c9495d94d70c9f79042",
+    "初版自动识别.srt": "850a632f7c9fe9190808c42959273646500ce2eb8aadd62b24c54b6a4450d61e",
+    "沿途.tangproject/film.json": "c932ee928ff60a5933310f45cf5691fc1d28f403d393b979b6017a650bc02d9d",
+    "沿途.tangproject/media/0c5c7d13285547e69c4c070d6e8b9fed.mp4": "3899f5793c4f4d90c358ab6eecb2e78471730e3e4a5ec5bfcf1eb63b800c8023",
+    "沿途.tangproject/media/56e2384f7c1944f7a32885e701564448.mp4": "fe231ecbc742a76fe4adc10b363a6df825b3db6b1c53354e22c48ff7509c2643",
+    "沿途.tangproject/media/f4736532fea442d8adc58dd1cbc66a43.mp4": "9e051d86acbd4db60a51b32cb429da3478c5107642f0f90502a7a192975dbc58",
+    "沿途.tangproject/media/eed67da2544040529854d490e67c43c2.mp4": "105a3f1ce8ae4ab33de1ceef1b3ec51ee5194eff6105ceea58499db3d53d4942",
+    "沿途.tangproject/media/b4ab4cfaf3a74349b17eb231b9acf833.mp4": "1e55a8057fa242769d28269a7c058c7398f5d3a81ebf4333dc02187704e2eeb1",
+    "沿途.tangproject/media/f5a9f54ba4a54b99831124f8170ce034.mp4": "5db0c16ad17ee98e0f507cd99d77f5be35213dfaebabb9964e82413da82118c1",
+    "沿途.tangproject/media/4d75e8c8ccf041bb8dc9052e4467576e.mp4": "015aa0b55971674dd0a666417cc117fb542125af914b1d3bbd297c3ed61d2c4e",
+    "沿途.tangproject/media/d337febb808a46a498b09bc38489208f.mp4": "45d49961c6c37e13acc83a6f2b25a82554fb836ba096f3ee036a359643386f82",
+    "沿途.tangproject/media/732ff4698e284926b25e23c37c6e1ba9.mp4": "6fc4bc8cc156482ba8dc937761e77a88864aa5f3122f8d8cc2b627ce6ad4885f",
+    "沿途.tangproject/media/0b4760bdea724ced8e0e818d1636939b.mp4": "8881067b8a2e9466adae3c472ed7ee7d1fa5ba28435f799526a63d382daa0b87"
+  },
+  "archive": "ca0fc9eb3d6a86ac4e450d66af044cf2e41375cb113cbb130b856474a01fe28d"
+}

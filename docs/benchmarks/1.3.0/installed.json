@@ -1,0 +1,2735 @@
+{
+  "steps": [
+    {
+      "name": "source-ui",
+      "code": 0,
+      "seconds": 225.04
+    },
+    {
+      "name": "source-rates",
+      "code": 0,
+      "seconds": 54.08
+    },
+    {
+      "name": "source-lifetime",
+      "code": 0,
+      "seconds": 15.17
+    },
+    {
+      "name": "source-catalog_pages",
+      "code": 0,
+      "seconds": 58.41
+    },
+    {
+      "name": "source-frame_step",
+      "code": 0,
+      "seconds": 91.71
+    },
+    {
+      "name": "source-review_ui",
+      "code": 0,
+      "seconds": 15.13
+    },
+    {
+      "name": "source-transcript_ui",
+      "code": 0,
+      "seconds": 16.8
+    },
+    {
+      "name": "source-exchange_ui",
+      "code": 0,
+      "seconds": 6.31
+    },
+    {
+      "name": "source-quickcut_ui",
+      "code": 0,
+      "seconds": 9.55
+    },
+    {
+      "name": "source-previews_ui",
+      "code": 0,
+      "seconds": 22.41
+    },
+    {
+      "name": "unpack-standard",
+      "code": 0,
+      "seconds": 0.09
+    },
+    {
+      "name": "standard-connections",
+      "code": 0,
+      "seconds": 8.26
+    },
+    {
+      "name": "standard-media",
+      "code": 0,
+      "seconds": 6.33
+    },
+    {
+      "name": "unpack-full_",
+      "code": 0,
+      "seconds": 1.08
+    },
+    {
+      "name": "installed-guide",
+      "code": 0,
+      "seconds": 4.32
+    },
+    {
+      "name": "installed-connections",
+      "code": 0,
+      "seconds": 8.39
+    },
+    {
+      "name": "installed-catalog",
+      "code": 0,
+      "seconds": 3.74
+    },
+    {
+      "name": "installed-health",
+      "code": 0,
+      "seconds": 1.1
+    },
+    {
+      "name": "installed-recovery",
+      "code": 0,
+      "seconds": 0.63
+    },
+    {
+      "name": "installed-space",
+      "code": 0,
+      "seconds": 1.16
+    },
+    {
+      "name": "installed-candidates",
+      "code": 0,
+      "seconds": 4.83
+    },
+    {
+      "name": "installed-text_reply",
+      "code": 0,
+      "seconds": 7.76
+    },
+    {
+      "name": "installed-upgrade",
+      "code": 0,
+      "seconds": 5.69
+    },
+    {
+      "name": "installed-backup",
+      "code": 0,
+      "seconds": 6.88
+    },
+    {
+      "name": "installed-offline",
+      "code": 0,
+      "seconds": 4.05
+    },
+    {
+      "name": "installed-intelligence",
+      "code": 0,
+      "seconds": 13.32
+    },
+    {
+      "name": "installed-frame_order",
+      "code": 0,
+      "seconds": 5.29
+    },
+    {
+      "name": "installed-luma",
+      "code": 0,
+      "seconds": 1.89
+    },
+    {
+      "name": "installed-visibility",
+      "code": 0,
+      "seconds": 6.3
+    },
+    {
+      "name": "installed-media",
+      "code": 0,
+      "seconds": 5.57
+    },
+    {
+      "name": "installed-studio",
+      "code": 0,
+      "seconds": 7.94
+    },
+    {
+      "name": "installed-splits",
+      "code": 0,
+      "seconds": 6.0
+    },
+    {
+      "name": "installed-timeline",
+      "code": 0,
+      "seconds": 25.06
+    },
+    {
+      "name": "installed-shot_bench",
+      "code": 0,
+      "seconds": 2.29
+    },
+    {
+      "name": "installed-review",
+      "code": 0,
+      "seconds": 17.87
+    },
+    {
+      "name": "installed-review_quality",
+      "code": 0,
+      "seconds": 2.56
+    },
+    {
+      "name": "installed-transcript",
+      "code": 0,
+      "seconds": 3.33
+    },
+    {
+      "name": "installed-exchange",
+      "code": 0,
+      "seconds": 0.65
+    },
+    {
+      "name": "installed-quickcut",
+      "code": 0,
+      "seconds": 8.46
+    },
+    {
+      "name": "installed-previews",
+      "code": 0,
+      "seconds": 7.4
+    },
+    {
+      "name": "installed-idle",
+      "code": 0,
+      "seconds": 60.48
+    },
+    {
+      "name": "installed-ui",
+      "code": 0,
+      "seconds": 224.41
+    },
+    {
+      "name": "installed-rates",
+      "code": 0,
+      "seconds": 55.06
+    },
+    {
+      "name": "installed-lifetime",
+      "code": 0,
+      "seconds": 15.09
+    },
+    {
+      "name": "installed-catalog_pages",
+      "code": 0,
+      "seconds": 52.4
+    },
+    {
+      "name": "installed-frame_step",
+      "code": 0,
+      "seconds": 84.2
+    },
+    {
+      "name": "installed-review_ui",
+      "code": 0,
+      "seconds": 12.58
+    },
+    {
+      "name": "installed-transcript_ui",
+      "code": 0,
+      "seconds": 13.87
+    },
+    {
+      "name": "installed-exchange_ui",
+      "code": 0,
+      "seconds": 5.44
+    },
+    {
+      "name": "installed-quickcut_ui",
+      "code": 0,
+      "seconds": 7.43
+    },
+    {
+      "name": "installed-previews_ui",
+      "code": 0,
+      "seconds": 19.73
+    },
+    {
+      "name": "installed-switches",
+      "code": 0,
+      "seconds": 176.83
+    }
+  ],
+  "checks": {
+    "source-catalog_pages": [
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": false,
+        "rows": 20000,
+        "bytes": 20880473,
+        "pages": 23,
+        "maxPageBytes": 1072083,
+        "firstRows": 1024,
+        "firstMs": 68.8,
+        "project": 10000
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": true,
+        "rows": 20000,
+        "bytes": 20880473,
+        "pages": 24,
+        "maxPageBytes": 335404,
+        "firstRows": 256,
+        "firstMs": 5.8,
+        "project": 10000
+      },
+      {
+        "case": "desktop",
+        "rich": false,
+        "restarted": false,
+        "openMs": 3399,
+        "projectMs": 4771,
+        "last": "00000000000000000000000000000002",
+        "comments": 0,
+        "history": 0
+      },
+      {
+        "case": "updates",
+        "rich": false,
+        "warmAverageMs": 0.94,
+        "membershipInvalidatedTwice": true
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": false,
+        "rows": 20001,
+        "bytes": 20977927,
+        "pages": 23,
+        "maxPageBytes": 1088043,
+        "firstRows": 1024,
+        "firstMs": 54.2,
+        "project": 10001
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": true,
+        "rows": 20001,
+        "bytes": 20977927,
+        "pages": 24,
+        "maxPageBytes": 351779,
+        "firstRows": 256,
+        "firstMs": 4.9,
+        "project": 10001
+      },
+      {
+        "case": "desktop",
+        "rich": false,
+        "restarted": true,
+        "openMs": 1554,
+        "projectMs": 2942,
+        "last": "00000000000000000000000000000002",
+        "comments": 0,
+        "history": 204
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": false,
+        "rows": 20000,
+        "bytes": 75240473,
+        "pages": 23,
+        "maxPageBytes": 3855315,
+        "firstRows": 1024,
+        "firstMs": 123.9,
+        "project": 10000
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": true,
+        "rows": 20000,
+        "bytes": 75240473,
+        "pages": 24,
+        "maxPageBytes": 335404,
+        "firstRows": 256,
+        "firstMs": 5.0,
+        "project": 10000
+      },
+      {
+        "case": "desktop",
+        "rich": true,
+        "restarted": false,
+        "openMs": 3081,
+        "projectMs": 4367,
+        "last": "00000000000000000000000000000002",
+        "comments": 5,
+        "history": 0
+      },
+      {
+        "case": "updates",
+        "rich": true,
+        "warmAverageMs": 1.08,
+        "membershipInvalidatedTwice": true
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": false,
+        "rows": 20001,
+        "bytes": 75337927,
+        "pages": 23,
+        "maxPageBytes": 3871275,
+        "firstRows": 1024,
+        "firstMs": 137.9,
+        "project": 10001
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": true,
+        "rows": 20001,
+        "bytes": 75337927,
+        "pages": 24,
+        "maxPageBytes": 351779,
+        "firstRows": 256,
+        "firstMs": 5.8,
+        "project": 10001
+      },
+      {
+        "case": "desktop",
+        "rich": true,
+        "restarted": true,
+        "openMs": 1373,
+        "projectMs": 2359,
+        "last": "00000000000000000000000000000002",
+        "comments": 5,
+        "history": 204
+      }
+    ],
+    "source-frame_step": [
+      {
+        "case": "rate25",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          40,
+          1
+        ],
+        "at50": [
+          50,
+          2000,
+          50
+        ],
+        "at55": [
+          55,
+          2200,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate30",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          34,
+          1
+        ],
+        "at50": [
+          50,
+          1667,
+          50
+        ],
+        "at55": [
+          55,
+          1834,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate60",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          17,
+          1
+        ],
+        "at50": [
+          50,
+          834,
+          50
+        ],
+        "at55": [
+          55,
+          917,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate24000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          42,
+          1
+        ],
+        "at50": [
+          50,
+          2086,
+          50
+        ],
+        "at55": [
+          55,
+          2294,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate30000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          34,
+          1
+        ],
+        "at50": [
+          50,
+          1669,
+          50
+        ],
+        "at55": [
+          55,
+          1836,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate60000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          17,
+          1
+        ],
+        "at50": [
+          50,
+          835,
+          50
+        ],
+        "at55": [
+          55,
+          918,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "ratevfr",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          20,
+          1
+        ],
+        "at50": [
+          50,
+          2000,
+          100
+        ],
+        "at55": [
+          55,
+          2180,
+          109
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      }
+    ],
+    "source-review_ui": [
+      {
+        "case": "revision",
+        "approvalBlocked": true,
+        "feedbackReset": true,
+        "changes": 1,
+        "restarted": true
+      },
+      {
+        "case": "ui",
+        "compare": true,
+        "votes": true,
+        "quality": true,
+        "compactWidth": 995
+      }
+    ],
+    "source-transcript_ui": [
+      {
+        "case": "speech-ui",
+        "imported": 3,
+        "final": 2,
+        "audition": true,
+        "undo": true,
+        "redo": true,
+        "compact": 995
+      }
+    ],
+    "source-exchange_ui": [
+      {
+        "case": "otio",
+        "frames": 130,
+        "markers": [
+          20,
+          90
+        ],
+        "tracks": [
+          [
+            "Video",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Video",
+            [
+              [
+                20,
+                65,
+                30
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                50,
+                20,
+                30
+              ]
+            ]
+          ]
+        ],
+        "subtitles": 2,
+        "references": 2
+      },
+      {
+        "case": "exchange-ui",
+        "plan": true,
+        "scope": true,
+        "files": 5
+      }
+    ],
+    "source-quickcut_ui": [
+      {
+        "case": "quickcut-ui",
+        "userAlignment": true,
+        "range": [
+          2000,
+          6000
+        ],
+        "first": 50,
+        "last": 149,
+        "report": true,
+        "fallback": true,
+        "batch": true
+      }
+    ],
+    "source-previews_ui": [
+      {
+        "case": "previews-ui",
+        "count": 3,
+        "continuous": true,
+        "dirty": [
+          1
+        ],
+        "changedResolution": true,
+        "proxyToggle": true
+      }
+    ],
+    "standard-connections": [
+      {
+        "connected": 5,
+        "singleWriter": true,
+        "pipe": true,
+        "idempotent": true,
+        "commands": 20,
+        "noDesktop": true,
+        "daemonIdle": 3,
+        "restored": true
+      },
+      {
+        "longRuntimePath": true,
+        "privateFallback": true
+      },
+      {
+        "eventsReset": true,
+        "substitutions": 6,
+        "offVolumeShutdown": true,
+        "wrongWorkspaceBlocked": true,
+        "lock": true
+      },
+      {
+        "writers": 7,
+        "created": 1,
+        "approvals": 7,
+        "delivered": 1,
+        "reviewHashVerified": true
+      }
+    ],
+    "standard-media": [
+      {
+        "cut": [
+          "vfr",
+          "rotation",
+          "odd-size",
+          "original",
+          "repair",
+          "crop",
+          "source-pinned",
+          "trim-guard"
+        ],
+        "badReview": true,
+        "proxyRepair": true,
+        "staleReviewRecovery": true,
+        "peaks": 1100
+      },
+      {
+        "replacedMidEncode": "素材内容与索引不一致，请扫描并重新定位",
+        "partial": 0
+      },
+      {
+        "record": "pcm_s16le",
+        "rate": 48000,
+        "peak": 0.0888
+      }
+    ],
+    "installed-guide": [
+      {
+        "examples": [
+          "review",
+          "approve",
+          "list"
+        ],
+        "frames": 180,
+        "visibleSources": 2,
+        "manifestVerified": true
+      }
+    ],
+    "installed-connections": [
+      {
+        "connected": 5,
+        "singleWriter": true,
+        "pipe": true,
+        "idempotent": true,
+        "commands": 20,
+        "noDesktop": true,
+        "daemonIdle": 3,
+        "restored": true
+      },
+      {
+        "longRuntimePath": true,
+        "privateFallback": true
+      },
+      {
+        "eventsReset": true,
+        "substitutions": 6,
+        "offVolumeShutdown": true,
+        "wrongWorkspaceBlocked": true,
+        "lock": true
+      },
+      {
+        "writers": 7,
+        "created": 1,
+        "approvals": 7,
+        "delivered": 1,
+        "reviewHashVerified": true
+      }
+    ],
+    "installed-catalog": [
+      {
+        "step": "pages",
+        "rows": 730,
+        "expired": 4,
+        "stableOrder": true,
+        "unicode": true,
+        "checks": 5
+      },
+      {
+        "step": "cycle",
+        "sameSize": 52233,
+        "renamed": 3,
+        "chain": true,
+        "originals": 3,
+        "filesAfter": 4,
+        "project": true,
+        "delta": true,
+        "offline": true,
+        "reconnect": true
+      },
+      {
+        "step": "identities",
+        "partPreserved": true,
+        "newPartIndependent": true,
+        "trashReconnect": true,
+        "trashPurge": true
+      },
+      {
+        "step": "legacy",
+        "changedPreviewBlocked": true,
+        "source": true,
+        "versionsSeparated": true,
+        "reimport": true
+      }
+    ],
+    "installed-health": [
+      {
+        "malformed": 8,
+        "historyProtected": true,
+        "offlineAvailable": true,
+        "explicitRepair": true,
+        "staleBlocked": true
+      },
+      {
+        "crossWorkspaceRevocation": true,
+        "temporaryNeverShared": true
+      }
+    ],
+    "installed-recovery": [
+      {
+        "badSources": 6,
+        "failedTransactionRolledBack": true,
+        "historyConflict": true,
+        "concurrentWriters": 2,
+        "commits": 1
+      },
+      {
+        "archiveMarkerGuard": true,
+        "backupBlockedOnMissingHistory": true,
+        "recoveredLatest": true,
+        "keptExternalHistory": 2
+      }
+    ],
+    "installed-space": [
+      {
+        "recursive": 8192,
+        "linkedExternalIgnored": true,
+        "replacedPreserved": true,
+        "unmarkedPreserved": true,
+        "cleaned": 1
+      },
+      {
+        "referencedBlocked": true,
+        "invalidBackupBlocked": true,
+        "unreferencedRemoved": true
+      }
+    ],
+    "installed-candidates": [
+      {
+        "projectRequired": true,
+        "recentScope": true,
+        "cardCorrected": true,
+        "contradictionBlocked": true,
+        "declinedWrites": 0
+      },
+      {
+        "unchanged": 2,
+        "previewReused": true,
+        "blocked": 6,
+        "declined": true,
+        "granted": 1,
+        "downloadLimit": 0,
+        "locked": true,
+        "replacement": 2,
+        "staleBlocked": true
+      }
+    ],
+    "installed-text_reply": [
+      {
+        "protocol": "openai-completions",
+        "engine": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "text": 3,
+        "executed": 0,
+        "cardsFromText": 0,
+        "notices": 3,
+        "denied": 1,
+        "writesBeforeGrant": 0,
+        "delivered": 1
+      },
+      {
+        "protocol": "anthropic-messages",
+        "engine": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "text": 3,
+        "executed": 0,
+        "cardsFromText": 0,
+        "notices": 3,
+        "denied": 1,
+        "writesBeforeGrant": 0,
+        "delivered": 1
+      }
+    ],
+    "installed-upgrade": [
+      {
+        "upgrade": {
+          "assets": 1,
+          "chats": 1,
+          "exports": 1,
+          "films": 2,
+          "jobs": 5,
+          "mediaItems": 2,
+          "pendingReceipts": 0,
+          "previews": 1,
+          "productions": 2,
+          "projects": 0,
+          "shots": 0,
+          "subtitles": 1,
+          "textItems": 1,
+          "versions": 2
+        },
+        "warnings": [
+          "09679d5675f947bb959501d95c6b7cbf 保留未识别字段 · futureTag",
+          "会话 c9fe4541e1544e7fa4e5a7798f332fc8 保留在原目录 · expected value at line 1 column 1"
+        ],
+        "unchanged": 9,
+        "refusals": 9,
+        "reExport": 30
+      }
+    ],
+    "installed-backup": [
+      {
+        "history": 40,
+        "staleWritesBlocked": true,
+        "restoreCopy": true,
+        "archive": true
+      },
+      {
+        "fullBackup": true,
+        "verifiedFiles": 50,
+        "restoredWork": true,
+        "reexportIdentical": true,
+        "isolatedRuntime": true
+      },
+      {
+        "lightBackup": true,
+        "missingManifestRejected": true,
+        "changedManifestRejected": true,
+        "damagedFilmRejected": true
+      },
+      {
+        "portable": true,
+        "sourceChecks": 2,
+        "noPartialImport": true,
+        "reexportIdentical": true,
+        "reused": true
+      }
+    ],
+    "installed-offline": [
+      {
+        "version": "1.3.0",
+        "reviewMs": 2702,
+        "labels": [
+          "纯蓝色",
+          "纯红色"
+        ],
+        "captions": [
+          "早上9点",
+          "开放时间"
+        ],
+        "title": true,
+        "fade": true,
+        "engine": "rust-cairo",
+        "encoder": "libx264",
+        "duration": 3000,
+        "audio": true,
+        "reused": true,
+        "checksum": true
+      }
+    ],
+    "installed-intelligence": [
+      {
+        "used": [
+          [
+            2250,
+            3250
+          ],
+          [
+            250,
+            1250
+          ]
+        ],
+        "invalid": 3,
+        "approval": [
+          "镜头 1 · 00:00:00.250 – 00:00:01.250"
+        ],
+        "rejectionCreatesNothing": true
+      },
+      {
+        "shots": 51,
+        "acrossBatches": true,
+        "filteredBlur": true,
+        "unique": 2
+      },
+      {
+        "duplicateReused": true,
+        "independentIds": true
+      },
+      {
+        "voiceChangeReusesPicture": true,
+        "pictureChangeReusesVoice": true,
+        "thresholdChangeReusesVoice": true,
+        "failedReindexRolledBack": true,
+        "force": true,
+        "modifiedRejected": true
+      }
+    ],
+    "installed-frame_order": [
+      {
+        "case": "audio-longer",
+        "forward": 35,
+        "reverse": 35,
+        "freezeAndTail": 10
+      },
+      {
+        "case": "ntsc-split-speed",
+        "frames": 45
+      },
+      {
+        "case": "global-time",
+        "pairs": 10,
+        "frames": 327
+      },
+      {
+        "case": "letterbox-cover-fractional-crop",
+        "left": 217,
+        "right": 322
+      }
+    ],
+    "installed-luma": [
+      {
+        "engine": "ffmpeg",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full"
+        ],
+        "scale": 1,
+        "frames": 10,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "ffmpeg",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 10,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "yuv",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full",
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "yuv",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "limited",
+          "full"
+        ],
+        "scale": 2,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "rust-cairo",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full",
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            246.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      }
+    ],
+    "installed-visibility": [
+      {
+        "directFrames": [
+          0,
+          30
+        ],
+        "engine": "yuv"
+      },
+      {
+        "case": "covered",
+        "refused": true,
+        "noPartial": true
+      },
+      {
+        "case": "offscreen",
+        "refused": true,
+        "noPartial": true
+      },
+      {
+        "case": "masked",
+        "refused": true,
+        "noPartial": true
+      },
+      {
+        "case": "partial",
+        "transparentRefused": true,
+        "hiddenNotCounted": true,
+        "mandatory": 2,
+        "contributingClips": 3,
+        "frames": [
+          0,
+          30,
+          0
+        ]
+      }
+    ],
+    "installed-media": [
+      {
+        "cut": [
+          "vfr",
+          "rotation",
+          "odd-size",
+          "original",
+          "repair",
+          "crop",
+          "source-pinned",
+          "trim-guard"
+        ],
+        "badReview": true,
+        "proxyRepair": true,
+        "staleReviewRecovery": true,
+        "peaks": 1100
+      },
+      {
+        "replacedMidEncode": "素材内容与索引不一致，请扫描并重新定位",
+        "partial": 0
+      },
+      {
+        "record": "pcm_s16le",
+        "rate": 48000,
+        "peak": 0.0888
+      }
+    ],
+    "installed-studio": [
+      {
+        "maskDissolve": [
+          [
+            0,
+            0,
+            252
+          ],
+          [
+            101,
+            0,
+            149
+          ],
+          [
+            253,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "stereo": 192000
+      },
+      {
+        "codec": "h264",
+        "duration": "1.000000",
+        "message": "rust-cairo · h264_nvenc · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "hevc",
+        "duration": "1.000000",
+        "message": "rust-cairo · hevc_nvenc · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "wav",
+        "duration": "1.000000",
+        "message": "audio · wav · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "mp3",
+        "duration": "1.000000",
+        "message": "audio · mp3 · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "aac",
+        "duration": "1.000000",
+        "message": "audio · aac · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "dependencyRanges": 12,
+        "hiddenAudio": true,
+        "splitTransition": true
+      },
+      {
+        "duckingRatio": 0.22,
+        "peak": 0.1488,
+        "fadesAndMute": true
+      },
+      {
+        "snapshotJobs": 3,
+        "cancelled": 1,
+        "collisionSafe": true,
+        "retargetBlocked": true
+      },
+      {
+        "batch": [
+          "cover",
+          "image-film",
+          "video",
+          "audio",
+          "shots",
+          "organize"
+        ],
+        "temp": 0
+      }
+    ],
+    "installed-splits": [
+      {
+        "case": "pcm",
+        "samples": 192000,
+        "peakDelta": 0.0
+      },
+      {
+        "case": "fade",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "dissolve",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "wipe",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "zoom",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "slide",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "flash",
+        "frames": 70,
+        "changed": 0,
+        "maxDifference": 0
+      },
+      {
+        "case": "dynamic-overlap",
+        "frames": 40,
+        "color": [
+          125,
+          0,
+          126
+        ],
+        "duration": "1.600000"
+      }
+    ],
+    "installed-timeline": [
+      {
+        "key": "long",
+        "operation": "export",
+        "pathway": "ffmpeg",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "long",
+        "operation": "monitor",
+        "pathway": "ffmpeg-segments",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "long",
+        "operation": "scrub",
+        "ms": [
+          75,
+          63,
+          65,
+          64,
+          93,
+          65,
+          83,
+          78,
+          80,
+          92
+        ],
+        "verified": 10
+      },
+      {
+        "key": "vfr",
+        "operation": "export",
+        "pathway": "rust-cairo",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "vfr",
+        "operation": "monitor",
+        "pathway": "rust-cairo",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "vfr",
+        "operation": "scrub",
+        "ms": [
+          76,
+          80,
+          71,
+          83,
+          83,
+          81,
+          81,
+          87,
+          89,
+          100
+        ],
+        "verified": 10
+      },
+      {
+        "key": "gop",
+        "operation": "export",
+        "pathway": "ffmpeg",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.08300000000008367
+      },
+      {
+        "key": "gop",
+        "operation": "monitor",
+        "pathway": "ffmpeg-segments",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.08300000000008367
+      },
+      {
+        "key": "gop",
+        "operation": "scrub",
+        "ms": [
+          172,
+          169,
+          173,
+          192,
+          162,
+          198,
+          182,
+          89,
+          103,
+          102
+        ],
+        "verified": 10
+      },
+      {
+        "key": "rotate",
+        "operation": "export",
+        "pathway": "ffmpeg",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "rotate",
+        "operation": "monitor",
+        "pathway": "ffmpeg-segments",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "rotate",
+        "operation": "scrub",
+        "ms": [
+          78,
+          80,
+          117,
+          129,
+          96,
+          90,
+          103,
+          89,
+          110,
+          107
+        ],
+        "verified": 10
+      },
+      {
+        "key": "uhd",
+        "operation": "export",
+        "pathway": "ffmpeg",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "uhd",
+        "operation": "monitor",
+        "pathway": "ffmpeg-segments",
+        "frames": 100,
+        "mismatch": 0,
+        "pulses": 4,
+        "syncMs": 0.06200000000001182
+      },
+      {
+        "key": "uhd",
+        "operation": "scrub",
+        "ms": [
+          184,
+          254,
+          304,
+          217,
+          236,
+          210,
+          191,
+          185,
+          181,
+          204
+        ],
+        "verified": 10
+      },
+      {
+        "operation": "reverse",
+        "verified": 50,
+        "engine": "ffmpeg"
+      },
+      {
+        "operation": "slow-fast",
+        "verified": 50,
+        "engine": "rust-cairo"
+      },
+      {
+        "operation": "reverse-ramp",
+        "verified": 50,
+        "engine": "rust-cairo"
+      },
+      {
+        "operation": "fast",
+        "verified": 50,
+        "engine": "rust-cairo"
+      },
+      {
+        "operation": "layers-cpu",
+        "stats": {
+          "audioHits": 0,
+          "effectsFallback": false,
+          "encoder": "libx264",
+          "engine": "rust-cairo",
+          "frames": 63,
+          "gpuLayers": 0,
+          "hits": 0,
+          "ms": 1333,
+          "segments": 1
+        }
+      },
+      {
+        "operation": "layers-auto",
+        "stats": {
+          "audioHits": 0,
+          "effectsFallback": false,
+          "encoder": "h264_nvenc",
+          "engine": "rust-cairo",
+          "frames": 63,
+          "gpuLayers": 20,
+          "hits": 0,
+          "ms": 2079,
+          "segments": 1
+        }
+      },
+      {
+        "operation": "monitor-repeat",
+        "stats": {
+          "audioHits": 1,
+          "effectsFallback": false,
+          "encoder": "libx264",
+          "engine": "rust-cairo",
+          "frames": 63,
+          "gpuLayers": 0,
+          "hits": 2,
+          "ms": 841,
+          "segments": 2
+        }
+      },
+      {
+        "operation": "cancel-monitor",
+        "verified": true
+      }
+    ],
+    "installed-shot_bench": [
+      {
+        "shots": 10000,
+        "ms": [
+          21.5,
+          18.5,
+          16.7,
+          12.8,
+          15.2,
+          14.8,
+          14.1,
+          14.8
+        ],
+        "medianWarmMs": 14.8,
+        "databaseBytes": 27115520,
+        "maxRssKiB": 24692,
+        "pageBytes": 16384
+      }
+    ],
+    "installed-review": [
+      {
+        "case": "captions",
+        "title": false,
+        "ordinary": false,
+        "replaced": true,
+        "checked": true,
+        "undo": true,
+        "staleBlocked": true,
+        "moved": 0,
+        "transcribed": 1,
+        "deleted": 0,
+        "history": 5
+      },
+      {
+        "case": "sourceSpan",
+        "sameSpanRampNeedsCaptionCheck": true,
+        "reverse": [
+          200,
+          1700
+        ],
+        "freeze": [
+          200,
+          200
+        ]
+      },
+      {
+        "case": "reuse",
+        "prior": [
+          "旧工程"
+        ],
+        "rejected": 2,
+        "confirmed": true
+      },
+      {
+        "case": "assignment",
+        "permutations": 6,
+        "uniqueSolutions": 1,
+        "impossible": "必用原片无法同时匹配这些分镜，请检查关键词、画质或已用素材筛选"
+      },
+      {
+        "case": "blocked",
+        "firstRequired": 24,
+        "firstPicture": 0,
+        "issues": 1
+      },
+      {
+        "case": "reuse",
+        "firstRequired": 24,
+        "firstPicture": 0,
+        "issues": 1
+      },
+      {
+        "case": "partial",
+        "firstRequired": 0,
+        "firstPicture": 0,
+        "issues": 0
+      },
+      {
+        "case": "fade",
+        "firstRequired": 1,
+        "firstPicture": 1,
+        "issues": 0
+      },
+      {
+        "case": "title",
+        "firstRequired": 15,
+        "firstPicture": 15,
+        "issues": 0
+      },
+      {
+        "case": "conflict",
+        "notes": [
+          "首段关键词未命中「雪山日出」，已保留指定开头。请确认画面或调整分镜。"
+        ]
+      }
+    ],
+    "installed-review_quality": [
+      {
+        "case": "measure",
+        "revision": 2,
+        "findings": {
+          "captionOverlap": [
+            100,
+            480
+          ],
+          "captionOutside": [
+            550,
+            930
+          ],
+          "black": [
+            1000,
+            2200
+          ],
+          "freeze": [
+            2200,
+            3600
+          ],
+          "silence": [
+            1000,
+            3600
+          ]
+        }
+      },
+      {
+        "case": "deliver",
+        "confirmed": 1,
+        "undo": true,
+        "revisionGuard": true,
+        "cached": true,
+        "verified": true
+      },
+      {
+        "case": "muted",
+        "noAudioWarning": false
+      }
+    ],
+    "installed-transcript": [
+      {
+        "case": "silence",
+        "detectedMs": [
+          {
+            "end": 2400,
+            "start": 1400
+          },
+          {
+            "end": 4400,
+            "start": 3400
+          },
+          {
+            "end": 6016,
+            "start": 5400
+          }
+        ],
+        "invalidEditsRejected": 7,
+        "audioOnlyTakes": 3
+      },
+      {
+        "case": "sentence-edit",
+        "original": 6000,
+        "duration": 2600,
+        "ranges": [
+          {
+            "at": 0,
+            "end": 5580,
+            "start": 4280
+          },
+          {
+            "at": 1300,
+            "end": 1580,
+            "start": 280
+          }
+        ],
+        "removed": 3400,
+        "rendered": [
+          [
+            "blue",
+            795
+          ],
+          [
+            "red",
+            400
+          ]
+        ],
+        "history": [
+          2,
+          1
+        ],
+        "reopened": true,
+        "sourceUnchanged": true,
+        "undo": 3,
+        "redo": 4
+      }
+    ],
+    "installed-exchange": [
+      {
+        "case": "otio",
+        "frames": 130,
+        "markers": [
+          20,
+          90
+        ],
+        "tracks": [
+          [
+            "Video",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Video",
+            [
+              [
+                20,
+                65,
+                30
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                50,
+                20,
+                30
+              ]
+            ]
+          ]
+        ],
+        "subtitles": 2,
+        "references": 2
+      },
+      {
+        "file": "timeline.kdenlive",
+        "frames": 130,
+        "wrapperLastFrame": 129,
+        "markers": {
+          "开头": 20,
+          "回到海边": 90
+        },
+        "tracks": {
+          "旁白": [
+            [
+              50,
+              20,
+              30,
+              1
+            ]
+          ],
+          "主视频 · 原声": [
+            [
+              0,
+              10,
+              50,
+              1
+            ],
+            [
+              60,
+              30,
+              70,
+              2
+            ]
+          ],
+          "主视频": [
+            [
+              0,
+              10,
+              50,
+              1
+            ],
+            [
+              60,
+              30,
+              70,
+              2
+            ]
+          ],
+          "叠加": [
+            [
+              20,
+              65,
+              30,
+              2
+            ]
+          ]
+        },
+        "errors": 0
+      },
+      {
+        "case": "limits",
+        "oldRevisionBlocked": true,
+        "external": true,
+        "newPathOnConflict": true,
+        "issues": 4,
+        "gap": 60,
+        "frames": 130
+      }
+    ],
+    "installed-quickcut": [
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 5.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 100,
+        "last": 199,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.125,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 0.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 0,
+        "last": 99,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 11.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 60.0,
+        "videoPackets": 240,
+        "byteIdentical": true,
+        "first": 120,
+        "last": 359,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 5.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 29.97002997002997,
+        "videoPackets": 120,
+        "byteIdentical": true,
+        "first": 60,
+        "last": 179
+      },
+      {
+        "case": "stream-copy",
+        "source": "hevc",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149,
+        "audioPackets": 172,
+        "pulsesMs": [
+          7.708,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 10.0,
+        "hz": 44100,
+        "channels": 2
+      },
+      {
+        "case": "fallback",
+        "vfrRejected": true,
+        "derivedHandled": true,
+        "requestedStart": 2200,
+        "actualStartFrame": 55,
+        "filtered": true,
+        "resize": true,
+        "batch": [
+          "无损快剪 · 100 帧 · 原片 2000–6000 ms",
+          "已精确编码 · 出点未对齐关键帧或片尾"
+        ]
+      }
+    ],
+    "installed-previews": [
+      {
+        "case": "preview-cache",
+        "seconds": 15,
+        "blocks": 3,
+        "reopened": true,
+        "renameReused": 3,
+        "subtitleInvalidated": [
+          1
+        ],
+        "gainInvalidated": [
+          0
+        ],
+        "corruptionRecovered": true
+      },
+      {
+        "case": "cancel-preview",
+        "cancelled": true,
+        "cleared": 3,
+        "oneMillisecondFinalFrame": true
+      }
+    ],
+    "installed-idle": [
+      {
+        "idleSeconds": 60.16,
+        "reopened": true
+      }
+    ],
+    "installed-catalog_pages": [
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": false,
+        "rows": 20000,
+        "bytes": 20880473,
+        "pages": 23,
+        "maxPageBytes": 1072083,
+        "firstRows": 1024,
+        "firstMs": 39.5,
+        "project": 10000
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": true,
+        "rows": 20000,
+        "bytes": 20880473,
+        "pages": 24,
+        "maxPageBytes": 335404,
+        "firstRows": 256,
+        "firstMs": 10.0,
+        "project": 10000
+      },
+      {
+        "case": "desktop",
+        "rich": false,
+        "restarted": false,
+        "openMs": 2714,
+        "projectMs": 3801,
+        "last": "00000000000000000000000000000002",
+        "comments": 0,
+        "history": 0
+      },
+      {
+        "case": "updates",
+        "rich": false,
+        "warmAverageMs": 0.81,
+        "membershipInvalidatedTwice": true
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": false,
+        "rows": 20001,
+        "bytes": 20977926,
+        "pages": 23,
+        "maxPageBytes": 1088043,
+        "firstRows": 1024,
+        "firstMs": 41.4,
+        "project": 10001
+      },
+      {
+        "case": "pages",
+        "rich": false,
+        "summary": true,
+        "rows": 20001,
+        "bytes": 20977926,
+        "pages": 24,
+        "maxPageBytes": 351779,
+        "firstRows": 256,
+        "firstMs": 4.7,
+        "project": 10001
+      },
+      {
+        "case": "desktop",
+        "rich": false,
+        "restarted": true,
+        "openMs": 1195,
+        "projectMs": 2196,
+        "last": "00000000000000000000000000000002",
+        "comments": 0,
+        "history": 204
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": false,
+        "rows": 20000,
+        "bytes": 75240473,
+        "pages": 23,
+        "maxPageBytes": 3855315,
+        "firstRows": 1024,
+        "firstMs": 97.2,
+        "project": 10000
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": true,
+        "rows": 20000,
+        "bytes": 75240473,
+        "pages": 24,
+        "maxPageBytes": 335404,
+        "firstRows": 256,
+        "firstMs": 6.1,
+        "project": 10000
+      },
+      {
+        "case": "desktop",
+        "rich": true,
+        "restarted": false,
+        "openMs": 2702,
+        "projectMs": 3761,
+        "last": "00000000000000000000000000000002",
+        "comments": 5,
+        "history": 0
+      },
+      {
+        "case": "updates",
+        "rich": true,
+        "warmAverageMs": 1.04,
+        "membershipInvalidatedTwice": true
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": false,
+        "rows": 20001,
+        "bytes": 75337927,
+        "pages": 23,
+        "maxPageBytes": 3871275,
+        "firstRows": 1024,
+        "firstMs": 97.6,
+        "project": 10001
+      },
+      {
+        "case": "pages",
+        "rich": true,
+        "summary": true,
+        "rows": 20001,
+        "bytes": 75337927,
+        "pages": 24,
+        "maxPageBytes": 351779,
+        "firstRows": 256,
+        "firstMs": 6.7,
+        "project": 10001
+      },
+      {
+        "case": "desktop",
+        "rich": true,
+        "restarted": true,
+        "openMs": 1269,
+        "projectMs": 2240,
+        "last": "00000000000000000000000000000002",
+        "comments": 5,
+        "history": 204
+      }
+    ],
+    "installed-frame_step": [
+      {
+        "case": "rate25",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          40,
+          1
+        ],
+        "at50": [
+          50,
+          2000,
+          50
+        ],
+        "at55": [
+          55,
+          2200,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate30",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          34,
+          1
+        ],
+        "at50": [
+          50,
+          1667,
+          50
+        ],
+        "at55": [
+          55,
+          1834,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate60",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          17,
+          1
+        ],
+        "at50": [
+          50,
+          834,
+          50
+        ],
+        "at55": [
+          55,
+          917,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate24000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          42,
+          1
+        ],
+        "at50": [
+          50,
+          2086,
+          50
+        ],
+        "at55": [
+          55,
+          2294,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate30000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          34,
+          1
+        ],
+        "at50": [
+          50,
+          1669,
+          50
+        ],
+        "at55": [
+          55,
+          1836,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "rate60000_1001",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          17,
+          1
+        ],
+        "at50": [
+          50,
+          835,
+          50
+        ],
+        "at55": [
+          55,
+          918,
+          55
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      },
+      {
+        "case": "ratevfr",
+        "forward": 55,
+        "back": 55,
+        "burst": 12,
+        "first": [
+          1,
+          20,
+          1
+        ],
+        "at50": [
+          50,
+          2000,
+          100
+        ],
+        "at55": [
+          55,
+          2180,
+          109
+        ],
+        "last": [
+          0,
+          0,
+          0
+        ],
+        "wrong": 0
+      }
+    ],
+    "installed-review_ui": [
+      {
+        "case": "revision",
+        "approvalBlocked": true,
+        "feedbackReset": true,
+        "changes": 1,
+        "restarted": true
+      },
+      {
+        "case": "ui",
+        "compare": true,
+        "votes": true,
+        "quality": true,
+        "compactWidth": 995
+      }
+    ],
+    "installed-transcript_ui": [
+      {
+        "case": "speech-ui",
+        "imported": 3,
+        "final": 2,
+        "audition": true,
+        "undo": true,
+        "redo": true,
+        "compact": 995
+      }
+    ],
+    "installed-exchange_ui": [
+      {
+        "case": "otio",
+        "frames": 130,
+        "markers": [
+          20,
+          90
+        ],
+        "tracks": [
+          [
+            "Video",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Video",
+            [
+              [
+                20,
+                65,
+                30
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                50,
+                20,
+                30
+              ]
+            ]
+          ]
+        ],
+        "subtitles": 2,
+        "references": 2
+      },
+      {
+        "case": "exchange-ui",
+        "plan": true,
+        "scope": true,
+        "files": 5
+      }
+    ],
+    "installed-quickcut_ui": [
+      {
+        "case": "quickcut-ui",
+        "userAlignment": true,
+        "range": [
+          2000,
+          6000
+        ],
+        "first": 50,
+        "last": 149,
+        "report": true,
+        "fallback": true,
+        "batch": true
+      }
+    ],
+    "installed-previews_ui": [
+      {
+        "case": "previews-ui",
+        "count": 3,
+        "continuous": true,
+        "dirty": [
+          1
+        ],
+        "changedResolution": true,
+        "proxyToggle": true
+      }
+    ]
+  },
+  "duplicateScreen": "8f744978bdab507e1fcd22a4c4c99d322d4f7f7631b0beef89e3cd8364cb0d8c"
+}

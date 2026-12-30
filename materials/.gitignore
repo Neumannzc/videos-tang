@@ -1,0 +1,4 @@
+.clip/data/
+__pycache__/
+*.pyc
+*.mp4

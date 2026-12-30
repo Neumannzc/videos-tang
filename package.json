@@ -1,0 +1,36 @@
+{
+  "name": "tang-video",
+  "version": "1.4.0",
+  "productName": "棠剪",
+  "description": "棠剪 · Tauri 与 Rust 本地视频工作台",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "contracts": "bash -c \"source packaging/native/env.sh && cargo run --locked --release -q -p tang-protocol --example bindings\"",
+    "build": "bash packaging/native/build.sh",
+    "models:pack": "python3 packaging/native/models.py",
+    "build:web": "node packaging/native/web.mjs",
+    "typecheck": "tsc --noEmit",
+    "runtime": "python3 packaging/runtime.py",
+    "start": "bash 启动.sh",
+    "cli": "./native-dist/tang-video-cli",
+    "test": "bash tests/native/run.sh core",
+    "test:fast": "bash tests/native/run.sh quick",
+    "test:ui": "bash tests/native/run.sh ui",
+    "test:faults": "bash tests/native/run.sh faults",
+    "test:installed": "bash tests/native/run.sh installed",
+    "test:ubuntu": "bash tests/native/run.sh ubuntu",
+    "test:all": "bash tests/native/run.sh all",
+    "package:deb": "bash packaging/native/release.sh"
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "@types/react": "19",
+    "@types/react-dom": "19",
+    "esbuild": "^0.28.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "5.9.3"
+  }
+}

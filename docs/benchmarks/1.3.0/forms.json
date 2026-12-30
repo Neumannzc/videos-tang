@@ -1,0 +1,14 @@
+{
+  "blind": {
+    "videos": 10,
+    "archive": "匿名审片.zip",
+    "bytes": 6384431,
+    "sha256": "665056e7f3c59a9a7b5106ce7bcb66310abad431ce911f40d129356589cac731"
+  },
+  "labels": {
+    "videos": 20,
+    "archive": "分镜标注.zip",
+    "bytes": 1330810,
+    "sha256": "874a0b5b335f15638cf1843627bc52207cc02b3ac50b1a750dd0dd59b05bd549"
+  }
+}

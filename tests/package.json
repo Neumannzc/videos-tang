@@ -1,0 +1,9 @@
+{
+  "name": "tang-video-report-tests",
+  "version": "1.3.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}

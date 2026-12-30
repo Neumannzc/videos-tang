@@ -1,0 +1,8 @@
+{"case":"pcm","samples":192000,"peakDelta":0.0}
+{"case":"fade","frames":70,"changed":0,"maxDifference":0}
+{"case":"dissolve","frames":70,"changed":0,"maxDifference":0}
+{"case":"wipe","frames":70,"changed":0,"maxDifference":0}
+{"case":"zoom","frames":70,"changed":0,"maxDifference":0}
+{"case":"slide","frames":70,"changed":0,"maxDifference":0}
+{"case":"flash","frames":70,"changed":0,"maxDifference":0}
+{"case":"dynamic-overlap","frames":40,"color":[125,0,126],"duration":"1.600000"}

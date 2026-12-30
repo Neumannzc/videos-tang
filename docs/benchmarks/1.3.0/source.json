@@ -1,0 +1,1590 @@
+{
+  "counts": {
+    "rust": 40,
+    "editor": 11,
+    "preview": 4,
+    "chat-message": 6,
+    "reference-110": 110,
+    "legacy": 110,
+    "desktop": 11,
+    "desktopMethods": 86,
+    "service": 20,
+    "tools": 12,
+    "version": "1.3.0"
+  },
+  "steps": [
+    {
+      "name": "web",
+      "code": 0,
+      "seconds": 2.42
+    },
+    {
+      "name": "bindings",
+      "code": 0,
+      "seconds": 0.09
+    },
+    {
+      "name": "unit",
+      "code": 0,
+      "seconds": 7.45
+    },
+    {
+      "name": "editor",
+      "code": 0,
+      "seconds": 0.94
+    },
+    {
+      "name": "preview",
+      "code": 0,
+      "seconds": 0.09
+    },
+    {
+      "name": "chat-message",
+      "code": 0,
+      "seconds": 0.07
+    },
+    {
+      "name": "repaint",
+      "code": 0,
+      "seconds": 0.39
+    },
+    {
+      "name": "coverage",
+      "code": 0,
+      "seconds": 0.06
+    },
+    {
+      "name": "runtime",
+      "code": 0,
+      "seconds": 51.19
+    },
+    {
+      "name": "guide",
+      "code": 0,
+      "seconds": 5.21
+    },
+    {
+      "name": "connections",
+      "code": 0,
+      "seconds": 8.26
+    },
+    {
+      "name": "catalog",
+      "code": 0,
+      "seconds": 2.72
+    },
+    {
+      "name": "health",
+      "code": 0,
+      "seconds": 1.08
+    },
+    {
+      "name": "recovery",
+      "code": 0,
+      "seconds": 0.49
+    },
+    {
+      "name": "space",
+      "code": 0,
+      "seconds": 1.22
+    },
+    {
+      "name": "candidates",
+      "code": 0,
+      "seconds": 4.49
+    },
+    {
+      "name": "text_reply",
+      "code": 0,
+      "seconds": 8.1
+    },
+    {
+      "name": "upgrade",
+      "code": 0,
+      "seconds": 4.76
+    },
+    {
+      "name": "backup",
+      "code": 0,
+      "seconds": 6.32
+    },
+    {
+      "name": "offline",
+      "code": 0,
+      "seconds": 4.19
+    },
+    {
+      "name": "intelligence",
+      "code": 0,
+      "seconds": 13.01
+    },
+    {
+      "name": "frame_order",
+      "code": 0,
+      "seconds": 4.51
+    },
+    {
+      "name": "luma",
+      "code": 0,
+      "seconds": 2.05
+    },
+    {
+      "name": "visibility",
+      "code": 0,
+      "seconds": 7.47
+    },
+    {
+      "name": "media",
+      "code": 0,
+      "seconds": 6.98
+    },
+    {
+      "name": "studio",
+      "code": 0,
+      "seconds": 8.49
+    },
+    {
+      "name": "splits",
+      "code": 0,
+      "seconds": 6.24
+    },
+    {
+      "name": "timeline",
+      "code": 0,
+      "seconds": 26.32
+    },
+    {
+      "name": "shot_bench",
+      "code": 0,
+      "seconds": 2.2
+    },
+    {
+      "name": "review",
+      "code": 0,
+      "seconds": 19.62
+    },
+    {
+      "name": "review_quality",
+      "code": 0,
+      "seconds": 2.64
+    },
+    {
+      "name": "transcript",
+      "code": 0,
+      "seconds": 3.76
+    },
+    {
+      "name": "exchange",
+      "code": 0,
+      "seconds": 0.84
+    },
+    {
+      "name": "quickcut",
+      "code": 0,
+      "seconds": 11.01
+    },
+    {
+      "name": "previews",
+      "code": 0,
+      "seconds": 10.04
+    },
+    {
+      "name": "fault-build",
+      "code": 0,
+      "seconds": 49.28
+    },
+    {
+      "name": "fault-sites",
+      "code": 0,
+      "seconds": 12.03
+    },
+    {
+      "name": "fault-transfer",
+      "code": 0,
+      "seconds": 33.46
+    },
+    {
+      "name": "fault-collection",
+      "code": 0,
+      "seconds": 28.69
+    },
+    {
+      "name": "fault-decisions",
+      "code": 0,
+      "seconds": 33.58
+    },
+    {
+      "name": "fault-story",
+      "code": 0,
+      "seconds": 36.59
+    },
+    {
+      "name": "fault-crash",
+      "code": 0,
+      "seconds": 6.23
+    },
+    {
+      "name": "fault-integrity",
+      "code": 0,
+      "seconds": 1.77
+    },
+    {
+      "name": "fault-recovery",
+      "code": 0,
+      "seconds": 1.93
+    },
+    {
+      "name": "reference-110",
+      "code": 0,
+      "seconds": 186.35
+    },
+    {
+      "name": "quality",
+      "code": 0,
+      "seconds": 12.99
+    },
+    {
+      "name": "boards",
+      "code": 0,
+      "seconds": 53.92
+    }
+  ],
+  "checks": {
+    "repaint": [
+      {
+        "idle": 1,
+        "busy": 30,
+        "late": 20,
+        "timeouts": 0
+      }
+    ],
+    "coverage": [
+      {
+        "legacy": 110,
+        "desktop": 11,
+        "desktopMethods": 86,
+        "service": 20,
+        "tools": 12,
+        "version": "1.3.0"
+      }
+    ],
+    "runtime": [
+      {
+        "standard": true,
+        "dualWorkspace": true,
+        "offlineOnly": true,
+        "repaired": true,
+        "corruptRollback": "组件内容有变化，请修复",
+        "externalFallback": true
+      },
+      {
+        "manualModels": [
+          "vision",
+          "voice"
+        ],
+        "cancelled": true,
+        "wrongModelRefused": true,
+        "health": [
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      },
+      {
+        "quarantined": true,
+        "repairAfterBrokenRegistry": true,
+        "prunedOwnedOnly": true
+      },
+      {
+        "sharedModels": true,
+        "privateModelCopies": 0,
+        "subtitles": 1
+      },
+      {
+        "rejected": [
+          "same-size-mtime",
+          "bad-restore",
+          "bad-rollback",
+          "symlink",
+          "missing",
+          "extra",
+          "missing-tree"
+        ],
+        "previousPreserved": true,
+        "cancelPreserved": true,
+        "returnedToShared": true
+      }
+    ],
+    "guide": [
+      {
+        "examples": [
+          "review",
+          "approve",
+          "list"
+        ],
+        "frames": 180,
+        "visibleSources": 2,
+        "manifestVerified": true
+      }
+    ],
+    "connections": [
+      {
+        "connected": 5,
+        "singleWriter": true,
+        "pipe": true,
+        "idempotent": true,
+        "commands": 20,
+        "noDesktop": true,
+        "daemonIdle": 3,
+        "restored": true
+      },
+      {
+        "longRuntimePath": true,
+        "privateFallback": true
+      },
+      {
+        "eventsReset": true,
+        "substitutions": 6,
+        "offVolumeShutdown": true,
+        "wrongWorkspaceBlocked": true,
+        "lock": true
+      },
+      {
+        "writers": 7,
+        "created": 1,
+        "approvals": 7,
+        "delivered": 1,
+        "reviewHashVerified": true
+      }
+    ],
+    "catalog": [
+      {
+        "step": "pages",
+        "rows": 730,
+        "expired": 4,
+        "stableOrder": true,
+        "unicode": true,
+        "checks": 5
+      },
+      {
+        "step": "cycle",
+        "sameSize": 52233,
+        "renamed": 3,
+        "chain": true,
+        "originals": 3,
+        "filesAfter": 4,
+        "project": true,
+        "delta": true,
+        "offline": true,
+        "reconnect": true
+      },
+      {
+        "step": "identities",
+        "partPreserved": true,
+        "newPartIndependent": true,
+        "trashReconnect": true,
+        "trashPurge": true
+      },
+      {
+        "step": "legacy",
+        "changedPreviewBlocked": true,
+        "source": true,
+        "versionsSeparated": true,
+        "reimport": true
+      }
+    ],
+    "health": [
+      {
+        "malformed": 8,
+        "historyProtected": true,
+        "offlineAvailable": true,
+        "explicitRepair": true,
+        "staleBlocked": true
+      },
+      {
+        "crossWorkspaceRevocation": true,
+        "temporaryNeverShared": true
+      }
+    ],
+    "recovery": [
+      {
+        "badSources": 6,
+        "failedTransactionRolledBack": true,
+        "historyConflict": true,
+        "concurrentWriters": 2,
+        "commits": 1
+      },
+      {
+        "archiveMarkerGuard": true,
+        "backupBlockedOnMissingHistory": true,
+        "recoveredLatest": true,
+        "keptExternalHistory": 2
+      }
+    ],
+    "space": [
+      {
+        "recursive": 8192,
+        "linkedExternalIgnored": true,
+        "replacedPreserved": true,
+        "unmarkedPreserved": true,
+        "cleaned": 1
+      },
+      {
+        "referencedBlocked": true,
+        "invalidBackupBlocked": true,
+        "unreferencedRemoved": true
+      }
+    ],
+    "candidates": [
+      {
+        "projectRequired": true,
+        "recentScope": true,
+        "cardCorrected": true,
+        "contradictionBlocked": true,
+        "declinedWrites": 0
+      },
+      {
+        "unchanged": 2,
+        "previewReused": true,
+        "blocked": 6,
+        "declined": true,
+        "granted": 1,
+        "downloadLimit": 0,
+        "locked": true,
+        "replacement": 2,
+        "staleBlocked": true
+      }
+    ],
+    "text_reply": [
+      {
+        "protocol": "openai-completions",
+        "engine": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "text": 3,
+        "executed": 0,
+        "cardsFromText": 0,
+        "notices": 3,
+        "denied": 1,
+        "writesBeforeGrant": 0,
+        "delivered": 1
+      },
+      {
+        "protocol": "anthropic-messages",
+        "engine": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "text": 3,
+        "executed": 0,
+        "cardsFromText": 0,
+        "notices": 3,
+        "denied": 1,
+        "writesBeforeGrant": 0,
+        "delivered": 1
+      }
+    ],
+    "upgrade": [
+      {
+        "upgrade": {
+          "assets": 1,
+          "chats": 1,
+          "exports": 1,
+          "films": 2,
+          "jobs": 5,
+          "mediaItems": 2,
+          "pendingReceipts": 0,
+          "previews": 1,
+          "productions": 2,
+          "projects": 0,
+          "shots": 0,
+          "subtitles": 1,
+          "textItems": 1,
+          "versions": 2
+        },
+        "warnings": [
+          "25bc25f918e84b06aeedad77929fd758 保留未识别字段 · futureTag",
+          "会话 bbd28e8aa0074f4185dadf957f313052 保留在原目录 · expected value at line 1 column 1"
+        ],
+        "unchanged": 9,
+        "refusals": 9,
+        "reExport": 30
+      }
+    ],
+    "backup": [
+      {
+        "history": 40,
+        "staleWritesBlocked": true,
+        "restoreCopy": true,
+        "archive": true
+      },
+      {
+        "fullBackup": true,
+        "verifiedFiles": 50,
+        "restoredWork": true,
+        "reexportIdentical": true,
+        "isolatedRuntime": true
+      },
+      {
+        "lightBackup": true,
+        "missingManifestRejected": true,
+        "changedManifestRejected": true,
+        "damagedFilmRejected": true
+      },
+      {
+        "portable": true,
+        "sourceChecks": 2,
+        "noPartialImport": true,
+        "reexportIdentical": true,
+        "reused": true
+      }
+    ],
+    "offline": [
+      {
+        "version": "1.3.0",
+        "reviewMs": 2742,
+        "labels": [
+          "纯蓝色",
+          "纯红色"
+        ],
+        "captions": [
+          "早上9点",
+          "开放时间"
+        ],
+        "title": true,
+        "fade": true,
+        "engine": "rust-cairo",
+        "encoder": "libx264",
+        "duration": 3000,
+        "audio": true,
+        "reused": true,
+        "checksum": true
+      }
+    ],
+    "intelligence": [
+      {
+        "used": [
+          [
+            2250,
+            3250
+          ],
+          [
+            250,
+            1250
+          ]
+        ],
+        "invalid": 3,
+        "approval": [
+          "镜头 1 · 00:00:00.250 – 00:00:01.250"
+        ],
+        "rejectionCreatesNothing": true
+      },
+      {
+        "shots": 51,
+        "acrossBatches": true,
+        "filteredBlur": true,
+        "unique": 2
+      },
+      {
+        "duplicateReused": true,
+        "independentIds": true
+      },
+      {
+        "voiceChangeReusesPicture": true,
+        "pictureChangeReusesVoice": true,
+        "thresholdChangeReusesVoice": true,
+        "failedReindexRolledBack": true,
+        "force": true,
+        "modifiedRejected": true
+      }
+    ],
+    "frame_order": [
+      {
+        "case": "audio-longer",
+        "forward": 35,
+        "reverse": 35,
+        "freezeAndTail": 10
+      },
+      {
+        "case": "ntsc-split-speed",
+        "frames": 45
+      },
+      {
+        "case": "global-time",
+        "pairs": 10,
+        "frames": 327
+      },
+      {
+        "case": "letterbox-cover-fractional-crop",
+        "left": 217,
+        "right": 322
+      }
+    ],
+    "luma": [
+      {
+        "engine": "ffmpeg",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full"
+        ],
+        "scale": 1,
+        "frames": 10,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "ffmpeg",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 10,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "yuv",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full",
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "yuv",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "limited",
+          "full"
+        ],
+        "scale": 2,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      },
+      {
+        "engine": "rust-cairo",
+        "binary": "ef6a27453deb1aa7d3137851d84545cf76433ebac2d8f0a781a6419d7c2c80c0",
+        "ranges": [
+          "full",
+          "limited"
+        ],
+        "scale": 1,
+        "frames": 20,
+        "tag": "unknown",
+        "expected": [
+          0,
+          8,
+          16,
+          40,
+          64,
+          96,
+          128,
+          160,
+          192,
+          220,
+          235,
+          247,
+          255
+        ],
+        "samples": [
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            247.0,
+            255.0
+          ],
+          [
+            0.0,
+            8.0,
+            16.0,
+            40.0,
+            64.0,
+            95.0,
+            128.0,
+            160.0,
+            192.0,
+            220.0,
+            235.0,
+            246.0,
+            255.0
+          ]
+        ],
+        "maxError": 1.0
+      }
+    ],
+    "media": [
+      {
+        "cut": [
+          "vfr",
+          "rotation",
+          "odd-size",
+          "original",
+          "repair",
+          "crop",
+          "source-pinned",
+          "trim-guard"
+        ],
+        "badReview": true,
+        "proxyRepair": true,
+        "staleReviewRecovery": true,
+        "peaks": 1100
+      },
+      {
+        "replacedMidEncode": "素材内容与索引不一致，请扫描并重新定位",
+        "partial": 0
+      },
+      {
+        "record": "pcm_s16le",
+        "rate": 48000,
+        "peak": 0.0888
+      }
+    ],
+    "studio": [
+      {
+        "maskDissolve": [
+          [
+            0,
+            0,
+            252
+          ],
+          [
+            101,
+            0,
+            149
+          ],
+          [
+            253,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "stereo": 192000
+      },
+      {
+        "codec": "h264",
+        "duration": "1.000000",
+        "message": "rust-cairo · h264_nvenc · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "hevc",
+        "duration": "1.000000",
+        "message": "rust-cairo · hevc_nvenc · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "wav",
+        "duration": "1.000000",
+        "message": "audio · wav · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "mp3",
+        "duration": "1.000000",
+        "message": "audio · mp3 · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "codec": "aac",
+        "duration": "1.000000",
+        "message": "audio · aac · 1.00 秒 · 工程版本 1"
+      },
+      {
+        "dependencyRanges": 12,
+        "hiddenAudio": true,
+        "splitTransition": true
+      },
+      {
+        "duckingRatio": 0.22,
+        "peak": 0.1488,
+        "fadesAndMute": true
+      },
+      {
+        "snapshotJobs": 3,
+        "cancelled": 1,
+        "collisionSafe": true,
+        "retargetBlocked": true
+      },
+      {
+        "batch": [
+          "cover",
+          "image-film",
+          "video",
+          "audio",
+          "shots",
+          "organize"
+        ],
+        "temp": 0
+      }
+    ],
+    "shot_bench": [
+      {
+        "shots": 10000,
+        "ms": [
+          19.4,
+          18.3,
+          18.3,
+          18.9,
+          19.3,
+          19.5,
+          18.7,
+          18.5
+        ],
+        "medianWarmMs": 18.7,
+        "databaseBytes": 27115520,
+        "maxRssKiB": 24720,
+        "pageBytes": 16384
+      }
+    ],
+    "review": [
+      {
+        "case": "captions",
+        "title": false,
+        "ordinary": false,
+        "replaced": true,
+        "checked": true,
+        "undo": true,
+        "staleBlocked": true,
+        "moved": 0,
+        "transcribed": 1,
+        "deleted": 0,
+        "history": 5
+      },
+      {
+        "case": "sourceSpan",
+        "sameSpanRampNeedsCaptionCheck": true,
+        "reverse": [
+          200,
+          1700
+        ],
+        "freeze": [
+          200,
+          200
+        ]
+      },
+      {
+        "case": "reuse",
+        "prior": [
+          "旧工程"
+        ],
+        "rejected": 2,
+        "confirmed": true
+      },
+      {
+        "case": "assignment",
+        "permutations": 6,
+        "uniqueSolutions": 1,
+        "impossible": "必用原片无法同时匹配这些分镜，请检查关键词、画质或已用素材筛选"
+      },
+      {
+        "case": "blocked",
+        "firstRequired": 24,
+        "firstPicture": 0,
+        "issues": 1
+      },
+      {
+        "case": "reuse",
+        "firstRequired": 24,
+        "firstPicture": 0,
+        "issues": 1
+      },
+      {
+        "case": "partial",
+        "firstRequired": 0,
+        "firstPicture": 0,
+        "issues": 0
+      },
+      {
+        "case": "fade",
+        "firstRequired": 1,
+        "firstPicture": 1,
+        "issues": 0
+      },
+      {
+        "case": "title",
+        "firstRequired": 15,
+        "firstPicture": 15,
+        "issues": 0
+      },
+      {
+        "case": "conflict",
+        "notes": [
+          "首段关键词未命中「雪山日出」，已保留指定开头。请确认画面或调整分镜。"
+        ]
+      }
+    ],
+    "review_quality": [
+      {
+        "case": "measure",
+        "revision": 2,
+        "findings": {
+          "captionOverlap": [
+            100,
+            480
+          ],
+          "captionOutside": [
+            550,
+            930
+          ],
+          "black": [
+            1000,
+            2200
+          ],
+          "freeze": [
+            2200,
+            3600
+          ],
+          "silence": [
+            1000,
+            3600
+          ]
+        }
+      },
+      {
+        "case": "deliver",
+        "confirmed": 1,
+        "undo": true,
+        "revisionGuard": true,
+        "cached": true,
+        "verified": true
+      },
+      {
+        "case": "muted",
+        "noAudioWarning": false
+      }
+    ],
+    "transcript": [
+      {
+        "case": "silence",
+        "detectedMs": [
+          {
+            "end": 2400,
+            "start": 1400
+          },
+          {
+            "end": 4400,
+            "start": 3400
+          },
+          {
+            "end": 6016,
+            "start": 5400
+          }
+        ],
+        "invalidEditsRejected": 7,
+        "audioOnlyTakes": 3
+      },
+      {
+        "case": "sentence-edit",
+        "original": 6000,
+        "duration": 2600,
+        "ranges": [
+          {
+            "at": 0,
+            "end": 5580,
+            "start": 4280
+          },
+          {
+            "at": 1300,
+            "end": 1580,
+            "start": 280
+          }
+        ],
+        "removed": 3400,
+        "rendered": [
+          [
+            "blue",
+            795
+          ],
+          [
+            "red",
+            400
+          ]
+        ],
+        "history": [
+          2,
+          1
+        ],
+        "reopened": true,
+        "sourceUnchanged": true,
+        "undo": 3,
+        "redo": 4
+      }
+    ],
+    "exchange": [
+      {
+        "case": "otio",
+        "frames": 130,
+        "markers": [
+          20,
+          90
+        ],
+        "tracks": [
+          [
+            "Video",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Video",
+            [
+              [
+                20,
+                65,
+                30
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                0,
+                10,
+                50
+              ],
+              [
+                60,
+                30,
+                70
+              ]
+            ]
+          ],
+          [
+            "Audio",
+            [
+              [
+                50,
+                20,
+                30
+              ]
+            ]
+          ]
+        ],
+        "subtitles": 2,
+        "references": 2
+      },
+      {
+        "file": "timeline.kdenlive",
+        "frames": 130,
+        "wrapperLastFrame": 129,
+        "markers": {
+          "开头": 20,
+          "回到海边": 90
+        },
+        "tracks": {
+          "旁白": [
+            [
+              50,
+              20,
+              30,
+              1
+            ]
+          ],
+          "主视频 · 原声": [
+            [
+              0,
+              10,
+              50,
+              1
+            ],
+            [
+              60,
+              30,
+              70,
+              2
+            ]
+          ],
+          "主视频": [
+            [
+              0,
+              10,
+              50,
+              1
+            ],
+            [
+              60,
+              30,
+              70,
+              2
+            ]
+          ],
+          "叠加": [
+            [
+              20,
+              65,
+              30,
+              2
+            ]
+          ]
+        },
+        "errors": 0
+      },
+      {
+        "case": "limits",
+        "oldRevisionBlocked": true,
+        "external": true,
+        "newPathOnConflict": true,
+        "issues": 4,
+        "gap": 60,
+        "frames": 130
+      }
+    ],
+    "quickcut": [
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 5.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 100,
+        "last": 199,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.125,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 0.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 0,
+        "last": 99,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 11.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 60.0,
+        "videoPackets": 240,
+        "byteIdentical": true,
+        "first": 120,
+        "last": 359,
+        "audioPackets": 188,
+        "pulsesMs": [
+          0.062,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 5.0,
+        "hz": 48000,
+        "channels": 1
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 29.97002997002997,
+        "videoPackets": 120,
+        "byteIdentical": true,
+        "first": 60,
+        "last": 179
+      },
+      {
+        "case": "stream-copy",
+        "source": "hevc",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149
+      },
+      {
+        "case": "stream-copy",
+        "source": "h264",
+        "fps": 25.0,
+        "videoPackets": 100,
+        "byteIdentical": true,
+        "first": 50,
+        "last": 149,
+        "audioPackets": 172,
+        "pulsesMs": [
+          7.708,
+          1000.062,
+          2000.062,
+          3000.062
+        ],
+        "tailMs": 10.0,
+        "hz": 44100,
+        "channels": 2
+      },
+      {
+        "case": "fallback",
+        "vfrRejected": true,
+        "derivedHandled": true,
+        "requestedStart": 2200,
+        "actualStartFrame": 55,
+        "filtered": true,
+        "resize": true,
+        "batch": [
+          "无损快剪 · 100 帧 · 原片 2000–6000 ms",
+          "已精确编码 · 出点未对齐关键帧或片尾"
+        ]
+      }
+    ],
+    "previews": [
+      {
+        "case": "preview-cache",
+        "seconds": 15,
+        "blocks": 3,
+        "reopened": true,
+        "renameReused": 3,
+        "subtitleInvalidated": [
+          1
+        ],
+        "gainInvalidated": [
+          0
+        ],
+        "corruptionRecovered": true
+      },
+      {
+        "case": "cancel-preview",
+        "cancelled": true,
+        "cleared": 3,
+        "oneMillisecondFinalFrame": true
+      }
+    ],
+    "fault-sites": [
+      {
+        "identity": true,
+        "page": 2,
+        "reuse": true,
+        "mismatch": "下载结果与请求的作品或分 P 不一致，或缺少可核对的编号，已停止保存。",
+        "rateLimit": [
+          "error",
+          "cancelled"
+        ]
+      }
+    ],
+    "fault-transfer": [
+      {
+        "transfer": [
+          "/video.mp4",
+          "/audio.m4a",
+          "/video.mp4",
+          "/audio.m4a"
+        ],
+        "mux": true,
+        "manual": true,
+        "agent": true,
+        "distinctOrigins": 2
+      },
+      {
+        "privatePython": true,
+        "biliParser": true,
+        "standalone": true
+      },
+      {
+        "directory": true,
+        "docsIgnored": true,
+        "audioIgnored": true,
+        "protected": 5,
+        "redirectedRetryBlocked": true
+      },
+      {
+        "cancelledOnDisconnect": 2,
+        "pauseOnDisconnect": true,
+        "resumed": true,
+        "noReplacementWrites": true
+      }
+    ],
+    "fault-collection": [
+      {
+        "step": "local",
+        "missing": [
+          "日落"
+        ],
+        "shortfall": 1000,
+        "supplement": true,
+        "shortVersion": 2000,
+        "requiredChecks": 4,
+        "unsolicitedQueries": 0
+      },
+      {
+        "step": "budget",
+        "spent": 1,
+        "limit": 1,
+        "queryRetries": 0,
+        "blocked": true,
+        "reusedOnRetry": true
+      },
+      {
+        "step": "fill",
+        "part": 2,
+        "identified": true,
+        "reused": true,
+        "project": true,
+        "rejectedIncoming": "BV0000000003:1",
+        "artifacts": 1
+      },
+      {
+        "step": "recovery",
+        "interruptedDownload": true,
+        "distinctWorks": 1,
+        "resumed": true,
+        "attempts": 2,
+        "cancelFinal": true
+      }
+    ],
+    "fault-integrity": [
+      {
+        "reconnect": true,
+        "corruptCopyBlocked": true,
+        "rollback": true,
+        "concurrentDenied": true,
+        "shutdown": true,
+        "reoccupiedPreserved": true,
+        "originalPreserved": true
+      },
+      {
+        "backup": true,
+        "frozen": true,
+        "badCopyBlocked": true,
+        "cancelled": true,
+        "unfrozen": true,
+        "noPartial": true
+      },
+      {
+        "moveInterrupted": true,
+        "originalId": true,
+        "project": true,
+        "duplicates": 0
+      }
+    ],
+    "fault-recovery": [
+      {
+        "boundary": "film-save",
+        "recovered": true
+      },
+      {
+        "boundary": "film-archive",
+        "recovered": true
+      },
+      {
+        "boundary": "film-unarchive",
+        "recovered": true
+      },
+      {
+        "boundary": "external-edit",
+        "recovered": true
+      }
+    ]
+  }
+}

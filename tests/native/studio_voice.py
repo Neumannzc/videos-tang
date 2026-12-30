@@ -1,0 +1,198 @@
+"""Non-modal microphone flow under test-only displays and private audio servers."""
+from desktop import UI,saved,emit
+from webdriver import Browser
+from patterns import film,item,load,Service,folder
+from pathlib import Path
+import os,tempfile,time,statistics,sys,math,base64,io
+from patterns import value
+
+
+class Session(UI):
+    def __init__(self,*args,**kwargs):
+        self.x=None
+        Browser.__init__(self,*args,**kwargs)
+        self.bind_document()
+
+
+def create(d,duration):
+    with Service(d) as s:
+        asset,=load(s,[folder()/'long.mp4'])
+        f=film('跟画面旁白时钟',640,360)
+        item(f,asset,length=duration+1200)
+        return s('studio.create',dict(film=f))
+
+
+def prepare(w):
+    w.ready()
+    if w.x:w.size(1420,920)
+    w.dock('studio')
+    w.see('.viewbox canvas')
+    w.label('预览进度',1200)
+    w.wait('query(".viewbox>canvas")?.dataset.frame==="30"',timeout=30)
+    w.js("""
+        window.observeTake=()=>{
+          const rect=query('.viewbox>canvas').getBoundingClientRect()
+          window.sampled=[]
+          const read=()=>{
+            const canvas=query('.viewbox>canvas')
+            if(!canvas)return
+            sampled.push([performance.now(),+query('.monitor-range').value,!!btn('完成并插入')])
+            if(sampled.length<100000&&query('.voice-monitor'))requestAnimationFrame(read)
+          }
+          read()
+          return [rect.width,rect.height]
+        }
+    """)
+
+
+def begin(w,at=1200,before_start=None):
+    w.label('预览进度',at)
+    w.wait('query(".viewbox>canvas").dataset.frame===String(arguments[0])',round(at/40),timeout=20)
+    w.button('录制旁白')
+    w.click('[aria-label=跟画面录音]')
+    w.wait('query("[aria-label=跟画面录音]").checked')
+    assert w.js("""const r=query('.voice-bar').getBoundingClientRect(),b=query('.viewbox').getBoundingClientRect()
+        return r.bottom<=b.top && !query('.studio-frame .m-layer') && r.width>=query('.voice-bar').scrollWidth-1""")
+    w.js('observeTake()')
+    if before_start:before_start(w)
+    w.button('开始录音')
+    w.wait('!!(btn("完成并插入")||query(".voice-bar [role=alert]"))',timeout=30)
+    error=w.js('return query(".voice-bar [role=alert]")?.innerText')
+    return error
+
+
+def visible(w,seconds):
+    # The monitor is cross-origin. Read the actual private WebKit screenshot.
+    x,y,width,height=w.js("""const r=query('.viewbox>canvas').getBoundingClientRect()
+        return [r.x,r.y,r.width,r.height]""")
+    out=[]
+    if os.environ.get("TANG_PRIVATE_XVFB")=="1":
+        from visible import Screen
+        s=Screen()
+        rect=list(map(round,[x,y,width,height]))
+        deadline=time.monotonic()+seconds
+        try:
+            while time.monotonic()<deadline:
+                at=int(w.value('预览进度'))
+                out.append([at,s.read(*rect,False)[0]])
+                time.sleep(.024)
+        finally:s.close()
+        return out
+    from PIL import Image
+    until_time=time.monotonic()+seconds
+    while time.monotonic()<until_time:
+        at=int(w.value('预览进度'))
+        raw=base64.b64decode(w.request(w.session+'/screenshot'))
+        with Image.open(io.BytesIO(raw)) as shot:
+            code=value([shot.getpixel((int(x+(k+.5)*width/20),int(y+.32*height)))[0] for k in range(20)])
+        out.append([at,code])
+        time.sleep(.015)
+    return out
+
+
+def results(w,f,seconds,screen):
+    w.wait('!!(query(".lane-clip.audio")||query(".voice-bar [role=alert]")||(!query(".voice-bar")&&!!query(".save-stamp")))',timeout=85)
+    error=w.js('return query(".voice-bar [role=alert]")?.innerText')
+    assert not error,error
+    w.gone('.voice-bar')
+    doc=saved(w,f['id'])
+    clips=[i for i in doc['items'] if i['kind']=='audio']
+    assert len(clips)==1,clips
+    v=clips[0]
+    assert w.js('return !!btn("预览静音")')
+    valid=[[at,frame] for at,frame in screen if frame>=0]
+    assert valid,screen[:15]
+    lag=sorted(at-frame*40 for at,frame in valid)
+    absolute=sorted(map(abs,lag))
+    readings=dict(samples=len(screen),failed=len(screen)-len(valid),first=valid[:9],last=valid[-5:],
+           min=min(n for at,n in valid),backwards=sum(n<v[1] for v,(_,n) in zip(valid,valid[1:])),
+           unique=len(set(n for at,n in valid)),medianVideoLag=statistics.median(lag),p95VideoLag=lag[math.ceil(.95*len(lag))-1],
+           medianAbsLag=statistics.median(absolute),p95AbsLag=absolute[math.ceil(.95*len(lag))-1],maxAbsLag=max(absolute))
+    data=dict(case='voice',session=os.environ['GDK_BACKEND'],requestedMs=seconds*1000,insertedMs=v['start'],
+              lengthMs=v['length'],startError=v['start']-1200,endError=v['start']+v['length']-1200-seconds*1000,**readings)
+    emit(**data)
+    assert data['startError']==0 and abs(data['endError'])<=40,data
+    assert readings['min']>=30 and readings['unique']>4,data
+    return data
+
+
+def run(d,seconds,mode):
+    assert os.environ.get('TANG_PRIVATE_WAYLAND')=='1' or os.environ.get('TANG_PRIVATE_XVFB')=='1'
+    assert os.environ.get('TANG_TEST_PULSE')=='1'
+    assert os.environ['PULSE_SERVER'].startswith(('unix:/tmp/tang-pw-','unix:/tmp/tang-sound-'))
+    f=create(d,seconds*1000)
+    driver=Session if os.environ.get('TANG_PRIVATE_WAYLAND')=='1' else UI
+    with driver(d,d/'workspace') as w:
+        prepare(w)
+        if mode=='fake':
+            assert w.js("""
+            window.kind='reject'
+            window.mock=async()=>{
+              if(kind==='reject')throw new DOMException('test denied','NotAllowedError')
+              const audio=window.testContext=new AudioContext({sampleRate:48000})
+              await audio.resume()
+              const gain=audio.createGain(),osc=audio.createOscillator(),dest=audio.createMediaStreamDestination()
+              gain.gain.value=.10;osc.frequency.value=755;osc.connect(gain);gain.connect(dest);osc.start()
+              window.testTrack=dest.stream.getAudioTracks()[0]
+              return dest.stream
+            }
+            Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:mock}})
+            return navigator.mediaDevices.getUserMedia===mock
+            """)
+            error=begin(w)
+            assert error and 'test denied' in error,error
+            w.button('取消','.voice-bar')
+            w.js("kind='audio'")
+            for case in ['cancel','disconnect']:
+                error=begin(w)
+                assert not error,error
+                w.wait('Number(query(".monitor-range").value)>1500',timeout=8)
+                if case=='disconnect':
+                    w.js("testTrack.dispatchEvent(new Event('ended'))")
+                    w.has('录音设备已中断')
+                w.button('取消','.voice-bar')
+                w.gone('.voice-bar')
+                assert w.js('return testTrack.readyState==="ended"&&!!btn("预览静音")')
+                assert saved(w,f['id'])['revision']==f['revision']
+                assert len(w.api('snapshot')['lib']['assets'])==1
+                w.js('void testContext.close()')
+            emit(case='aborts',denied=True,cancelled=True,deviceLost=True,released=True,unchanged=True)
+            w.button('预览静音')
+            if w.x:w.size(860,620)
+            error=begin(w)
+            assert not error,error
+            w.wait('Number(query(".monitor-range").value)>1780')
+            w.see('[title="录音时静音"]')
+            stop=w.js('const ms=+query(".monitor-range").value;btn("完成并插入").click();return ms')
+            w.gone('.voice-bar',timeout=30)
+            assert w.js('return testTrack.readyState==="ended"&&!!btn("恢复监听")')
+            w.wait('document.querySelector(".save-stamp")?.textContent.includes("已保存")')
+            inserted=[i for i in w.api('studio.open',dict(id=f['id']))['items'] if i['kind']=='audio']
+            assert len(inserted)==1 and inserted[0]['start']==1200,inserted
+            length=inserted[0]['length']
+            assert 0<length<seconds*1000 and abs(length-(stop-1200))<200,(stop,length)
+            w.js('void testContext.close()')
+            w.button('恢复监听')
+            if w.x:w.size(1420,920)
+            w.button('撤销 Ctrl+Z')
+            assert saved(w,f['id'])['items']==f['items']
+            emit(case='manual-stop',length=length,lastCursor=stop,restoredMute=True,undo=True)
+        error=begin(w)
+        assert not error,error
+        emit(case='started',seconds=seconds,mode=mode)
+        screen=visible(w,min(seconds-.55,2))
+        w.shot('voice-'+mode+'-'+os.environ['GDK_BACKEND'])
+        if seconds>40:
+            for elapsed in range(60,seconds,60):
+                w.wait('Number(query(".monitor-range").value)>=arguments[0] || !query(".voice-bar")',1200+elapsed*1000,timeout=90)
+                emit(case='elapsed',at=w.value('预览进度'))
+        results(w,f,seconds,screen)
+        if mode=='fake':
+            assert w.js('return testTrack.readyState==="ended"')
+            w.js('void testContext.close()')
+        w.done()
+
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory(prefix='tang-voice-') as td:
+        run(Path(td),int(sys.argv[1]) if len(sys.argv)>1 else 3,sys.argv[2] if len(sys.argv)>2 else 'fake')

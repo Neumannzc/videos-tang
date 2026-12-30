@@ -1,0 +1,3 @@
+interface:
+  display_name: "B站素材库"
+  short_description: "搜索 B 站视频，按时间和热度筛选、去重并下载到项目素材库"

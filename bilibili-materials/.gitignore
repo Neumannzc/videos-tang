@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.part
+视频/
+索引.jsonl
+.library.lock
+
+assets/local-key.js
+assets/local-key.tmp

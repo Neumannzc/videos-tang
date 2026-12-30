@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>棠爬-B站 · 素材收集</title>
+<script src="../shared/common.js"></script>
+<link rel="icon" href="../shared/mark.svg">
+<link rel="stylesheet" href="../shared/common.css">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/videos.js"></script>
+<script defer src="assets/notes.js"></script>
+<script defer src="assets/app.js"></script>
+</head>
+<body>
+<header class="head">
+ <div class="wrap bar flex">
+  <a class="brand" href="index.html" aria-label="棠爬-B站首页"><img src="../shared/mark.svg" alt="">棠爬</a>
+  <span class="sep"></span><span class="sub">B 站素材库</span>
+  <div class="grow"></div>
+  <button id="searchOpen" aria-label="搜索视频或评论"><i data-icon="search"></i><span>搜索视频、UP 主或评论</span><kbd>/</kbd></button>
+  <div class="theme-picker" role="group" aria-label="切换主题"></div>
+  <button id="savedOpen" aria-label="我的收藏" title="我的收藏" class="secondary"><i data-icon="bookmark" data-size="17"></i><span>我的收藏</span></button>
+  <a id="downloadOpen" class="btn primary" href="../dowloud-materials/index.html" title="打开独立下载器" aria-label="打开独立下载器"><i data-icon="download" data-size="17"></i><span>下载器</span></a>
+ </div>
+</header>
+<main class="wrap">
+ <section class="mainCol">
+  <div class="viewer">
+  <div id="player" tabindex="0" aria-label="视频播放器">
+   <video playsinline preload="metadata" id="movie"></video>
+   <img id="ambient" alt="" aria-hidden="true">
+   <img id="poster" alt="">
+   <button id="center" aria-label="播放视频"><i data-icon="play"></i></button>
+   <div id="problem" hidden>无法播放文件，请检查视频目录或打开 B 站原片。</div>
+   <div class="controls">
+    <div class="timeline">
+     <input type="range" aria-label="播放进度" id="seek" min="0" max="100" step="0.01" value="0">
+     <div id="markers"></div>
+    </div>
+    <div class="tools">
+     <button id="play" title="播放"><i data-icon="play"></i></button>
+     <button id="next" title="下一个视频"><i data-icon="next"></i></button>
+     <div class="volume"><button id="mute" title="静音"><i data-icon="volume"></i></button><input aria-label="音量" type="range" id="vol" min="0" max="1" value="1" step=".02"></div>
+     <div class="time"><span id="now">00:00</span> <span class="dim">/</span> <span id="total"></span></div>
+     <div class="grow"></div>
+     <button id="speed" title="播放速度" aria-expanded="false">倍速</button>
+     <div id="rates" hidden></div>
+     <button id="pip" title="画中画"><i data-icon="pip"></i></button>
+     <button id="full" title="全屏"><i data-icon="full"></i></button>
+    </div>
+   </div>
+  </div>
+  <div class="details">
+   <div class="metaBlock">
+    <h1 id="title"></h1>
+    <div class="meta"><span><em class="up">UP</em><b id="author"></b></span><span><i data-icon="video"></i><b id="views"></b></span><span><i data-icon="like"></i><b id="likes"></b></span><span><i data-icon="calendar"></i><b id="date"></b></span></div>
+   </div>
+   <div class="actions"><button class="secondary" id="jumpList"><i data-icon="list"></i>列表</button><button class="secondary" id="jumpComments"><i data-icon="chat"></i>评论</button><button id="save" class="secondary" title="收藏"><i data-icon="bookmark"></i><b id="saveLabel">收藏</b></button><a id="original" class="btn secondary" target="_blank" rel="noopener noreferrer">B 站原片<i data-icon="external"></i></a></div>
+  </div>
+  </div>
+  <article id="analysis">
+   <div class="articleHead"><i data-icon="spark"></i><h2 id="noteTitle">为什么这个梗会火？</h2><div id="tags"></div></div>
+   <div id="explain"></div>
+   <h3 id="sceneTitle"><i data-icon="film"></i>关键片段</h3>
+   <div id="clips"></div>
+  </article>
+  <section id="discussion">
+   <div class="articleHead"><i data-icon="chat"></i><h2>评论区在聊什么？</h2></div>
+   <p id="observation"></p>
+   <blockquote id="featured"></blockquote>
+   <button id="showComments">查看评论原文<i data-icon="right"></i></button>
+  </section>
+ </section>
+ <aside id="panel">
+  <div class="tabbar">
+   <button id="listTab" aria-pressed="true"><i data-icon="list"></i>播放列表 <small id="listCount"></small></button>
+   <button id="commentsTab" aria-pressed="false"><i data-icon="chat"></i>热门评论 <small id="count"></small></button>
+  </div>
+  <div id="collection">
+   <label class="picker"><i data-icon="folder" data-size="16"></i>
+    <select id="scope" aria-label="选择素材主题或下载批次"></select>
+    <i data-icon="down" data-size="15"></i>
+   </label>
+   <div id="filters"></div>
+   <div id="playlist"></div>
+  </div>
+  <div id="comments" hidden></div>
+ </aside>
+</main>
+<p id="emptyLibrary" class="empty" hidden>素材库暂无视频。下载入库后，刷新页面即可查看。</p>
+<footer class="wrap" id="summary"></footer>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="dialog-head"><h2 id="modalTitle">搜索</h2><button id="close" class="icon" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="dialog-body">
+ <input id="query" type="search" placeholder="输入视频名、UP 主、梗名或评论内容" aria-label="搜索关键词" autocomplete="off">
+ <div id="results"></div>
+ </div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>

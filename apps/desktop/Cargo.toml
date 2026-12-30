@@ -1,0 +1,20 @@
+[package]
+name = "tang-video"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+tauri = { version = "2", features = ["custom-protocol"] }
+gtk = "0.19"
+webkit2gtk = "3"
+tang-protocol.workspace = true
+anyhow.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+libc.workspace = true
+base64 = "0.21"
+
+[build-dependencies]
+tauri-build = "2"

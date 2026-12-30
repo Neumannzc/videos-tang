@@ -1,0 +1,108 @@
+<div id="tang-runtime-demo" class="viz-dotted-background" lang="zh-CN">
+<style>
+#tang-runtime-demo{container-type:inline-size;padding:22px 10px;font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Noto Sans CJK SC",sans-serif;--page:light-dark(#fff,#24262a);--bar:light-dark(#f6f7f9,#303237);--ink:light-dark(#222a36,#f7f8fe);--muted:light-dark(#5c6678,#bbc1cc);--stroke:light-dark(#e4e6eb,#444950);--good:light-dark(#117653,#7bdfb1);--warn:light-dark(#94500c,#ffc67a);--blue:light-dark(#1263ce,#96c0ff);--bg:light-dark(#edf5ff,#243854);--r:15px;color:var(--ink)}
+#tang-runtime-demo *{box-sizing:border-box}
+#tang-runtime-demo .box{background:var(--page);border:1px solid var(--stroke);border-radius:var(--r);max-width:700px;margin:auto;box-shadow:0 9px 21px #071a3720;overflow:hidden}
+#tang-runtime-demo header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 16px;background:var(--bar);border-bottom:1px solid var(--stroke);font-size:12px}
+#tang-runtime-demo .led{width:11px;height:11px;background:#ffbd2f;border-radius:50%;margin-left:17px;box-shadow:-17px 0 #ff6159,17px 0 #2bcc46}
+#tang-runtime-demo .content{padding:18px 24px}
+#tang-runtime-demo .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#tang-runtime-demo .end{margin-left:auto}
+#tang-runtime-demo strong{font-weight:600}
+#tang-runtime-demo h3{margin:0;font-weight:600;line-height:1.5;font-family:inherit;font-size:18px}
+#tang-runtime-demo button,#tang-runtime-demo select{font:inherit;font-size:12px;line-height:1.6;background:var(--bar);color:var(--ink);border:1px solid var(--stroke);border-radius:8px;padding:5px 11px;cursor:pointer}
+#tang-runtime-demo button:hover{filter:brightness(.95)}
+#tang-runtime-demo button:focus-visible,#tang-runtime-demo select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#tang-runtime-demo .core{color:white;border-color:#1065d1;background:#1065d1;font-weight:500;padding:6px 14px}
+#tang-runtime-demo .sub{font-size:12px;color:var(--muted)}
+#tang-runtime-demo .comp{display:grid;grid-template-columns:32px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--stroke)}
+#tang-runtime-demo .glyph{display:grid;place-items:center;line-height:1;width:32px;height:32px;color:white;background:var(--g);border-radius:9px;box-shadow:inset 0 1px 2px #ffffff77,0 1px 2px #16253220}
+#tang-runtime-demo .glyph svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.8}
+#tang-runtime-demo .status{display:flex;align-items:center;gap:6px;color:var(--good);white-space:nowrap;font-size:12px;font-weight:500}
+#tang-runtime-demo .status:before{content:"✓";font-weight:700}
+#tang-runtime-demo .needs{color:var(--warn)}
+#tang-runtime-demo .needs:before{content:"!";display:grid;place-items:center;width:14px;height:14px;border-radius:100%;font-size:10px;border:1px solid currentColor}
+#tang-runtime-demo .summary{border-radius:10px;padding:12px 14px;margin:15px 0;background:var(--bg)}
+#tang-runtime-demo .summary .lead{flex:1 1 245px}
+#tang-runtime-demo .detail{padding:12px 0 2px;line-height:1.85;font-size:12px;overflow-wrap:anywhere}
+#tang-runtime-demo .foot{margin-top:16px}
+#tang-runtime-demo .link{border:0;color:var(--blue);background:none;padding:5px 0}
+#tang-runtime-demo [hidden]{display:none!important}
+@container(max-width:500px){
+ #tang-runtime-demo .content{padding:13px}
+ #tang-runtime-demo .comp{grid-template-columns:26px 1fr auto;gap:7px;padding:11px 0}
+ #tang-runtime-demo .glyph{width:25px;height:25px;border-radius:7px}
+ #tang-runtime-demo .glyph svg{width:17px;height:17px}
+ #tang-runtime-demo .sub{font-size:11.5px}
+ #tang-runtime-demo .line{gap:6px}
+ #tang-runtime-demo .summary button{width:100%;margin-top:5px}
+ #tang-runtime-demo .name{font-size:12px}
+ #tang-runtime-demo .foot label{width:100%}
+ #tang-runtime-demo header{padding:10px}
+}
+</style>
+<section class="box" aria-label="运行环境设置">
+<header><div class="led" aria-hidden="true"></div><strong>视频工作台 · 设置</strong><span class="end sub">模拟演示</span></header>
+<div class="content">
+<div class="line"><h3>运行环境</h3><span class="end sub">Ubuntu 26.04 · amd64</span></div>
+<div id="tr-state" aria-live="polite">
+<div class="summary line">
+<div class="lead"><strong id="tr-heading">2 个组件需要处理</strong><div class="sub" id="tr-info">本地剪辑可用，链接下载和 B 站搜索暂不可用。</div></div>
+<button type="button" id="tr-fix" class="core">一键补齐</button>
+</div>
+<div class="comp"><span class="glyph" style="--g:linear-gradient(145deg,#7f9abe,#34465b)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg></span><div><strong class="name">Node.js · Pi SDK</strong><div class="sub">随应用提供，独立运行</div></div><span class="status">内置可用</span></div>
+<div class="comp"><span class="glyph" style="--g:linear-gradient(145deg,#65c0ff,#235ca8)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-2-13-4 16"/></svg></span><div><strong class="name">Python</strong><div class="sub">应用私有环境</div></div><span class="status">内置可用</span></div>
+<div class="comp"><span class="glyph" style="--g:linear-gradient(145deg,#ff9874,#e94057)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg></span><div><strong class="name">FFmpeg / ffprobe</strong><div class="sub">内置工具 · 试剪和导出通过</div></div><span class="status">内置可用</span></div>
+<div class="comp"><span class="glyph" style="--g:linear-gradient(145deg,#43d7bb,#0c9285)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 1 2 1h12q2 0 2-1v-4"/></svg></span><div><strong class="name">下载器 · yt-dlp</strong><div id="tr-dl" class="sub">当前版本损坏，内置副本可用</div></div><span id="tr-dls" class="status needs">需修复</span></div>
+<div class="comp"><span class="glyph" style="--g:linear-gradient(145deg,#fa91b9,#df4384)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 3 3m7-3-3 3"/><rect x="2" y="6" width="20" height="15" rx="4"/><path d="M8 12v3m8-3v3"/></svg></span><div><strong class="name">B 站 · bilibili-cli</strong><div class="sub" id="tr-bili">已启用，等待安装</div></div><span id="tr-bs" class="status needs">待安装</span></div>
+</div>
+<div class="line foot"><label class="line">下载源<select id="tr-source"><option value="cn">国内优先 · 清华镜像</option><option value="up">官方源 · PyPI</option><option value="local">仅离线</option></select></label><button type="button" class="end link" aria-expanded="false" aria-controls="tr-detail" id="tr-more">查看处理范围</button></div>
+<div id="tr-detail" class="detail" hidden></div>
+</div>
+</section>
+<script>
+(()=>{
+ const root=document.getElementById('tang-runtime-demo'),el=n=>root.querySelector('#tr-'+n);
+ const defaults=()=>({source:'cn',restored:false,installed:'',more:false});
+ let s=defaults();
+ function load(v){
+  const obj=v?.privateContent?.settingsDemo;
+  if(!obj||!['cn','up','local'].includes(obj.source)||!['','cn','up','local'].includes(obj.installed))return;
+  s={source:obj.source,installed:obj.installed,restored:!!obj.restored,more:!!obj.more};
+ }
+ function render(){
+  const names={cn:'清华 PyPI 镜像',up:'官方 PyPI',local:'离线组件包'};
+  const done=!!s.installed,dl=s.restored,local=s.source==='local';
+  el('source').value=s.source;
+  el('heading').textContent=done?'全部组件通过复检':dl?'B 站工具还未安装':'2 个组件需要处理';
+  el('info').textContent=done?'链接下载和 B 站搜索均可用。':dl?'下载器已恢复，可导入离线包或切换下载源。':'本地剪辑可用，链接下载和 B 站搜索暂不可用。';
+  el('fix').textContent=done?'重置演示':local?(dl?'模拟导入离线包':'恢复下载器'):(dl?'安装 B 站工具':'一键补齐');
+  el('dl').textContent=dl?'已切回内置版本，验证通过':'当前版本损坏，内置副本可用';
+  el('dls').textContent=dl?'内置可用':'需修复';
+  el('dls').classList.toggle('needs',!dl);
+  el('bili').textContent=done?names[s.installed]+' · 输出检查通过':'已启用，等待安装';
+  el('bs').textContent=done?'已就绪':'待安装';
+  el('bs').classList.toggle('needs',!done);
+  el('more').setAttribute('aria-expanded',String(s.more));
+  el('more').textContent=s.more?'收起详情':done?'查看修复记录':'查看处理范围';
+  el('detail').hidden=!s.more;
+  el('detail').textContent=(dl?'下载器已从内置副本恢复。':'下载器将从内置副本恢复。')+(done?'B 站工具已通过'+names[s.installed]+'安装并复检。':local?'B 站工具需要导入匹配 Ubuntu amd64 的离线包。':'B 站工具将从'+names[s.source]+'下载，核对版本和文件校验值后安装。')+'仅使用应用私有目录，系统 Python、Node.js、Pi 和默认软件源保持不变。';
+ }
+ function change(){render();window.openai?.setWidgetState?.({modelContent:null,privateContent:{settingsDemo:s}})?.catch(()=>{})}
+ el('fix').onclick=()=>{
+  if(s.installed)s=defaults();
+  else{if(s.source!=='local'||s.restored)s.installed=s.source;s.restored=true}
+  change();
+ };
+ el('source').onchange=e=>{s.source=e.target.value;s.more=true;change()};
+ el('more').onclick=()=>{s.more=!s.more;change()};
+ load(window.openai?.widgetState);render();
+ window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState){load(e.detail.globals.widgetState);render()}});
+ if(globalThis.Tweak){
+  const o={radius:15};
+  const t=new Tweak({container:root.querySelector('.box'),onChange:()=>root.style.setProperty('--r',o.radius+'px')});
+  t.addSlider(o,'radius',{min:4,max:24,step:1,label:'窗口圆角',unit:'px'});
+ }
+})();
+</script>
+</div>

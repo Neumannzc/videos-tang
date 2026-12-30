@@ -1,0 +1,11 @@
+{"slot":1,"source":2,"scene":2,"firstFrame":0,"frames":90,"maxYuvDelta":0,"toneHz":279,"expectedHz":280}
+{"slot":2,"source":5,"scene":2,"firstFrame":90,"frames":90,"maxYuvDelta":0,"toneHz":370,"expectedHz":370}
+{"slot":3,"source":8,"scene":2,"firstFrame":180,"frames":90,"maxYuvDelta":0,"toneHz":460,"expectedHz":460}
+{"slot":4,"source":6,"scene":2,"firstFrame":270,"frames":90,"maxYuvDelta":0,"toneHz":399,"expectedHz":400}
+{"slot":5,"source":7,"scene":2,"firstFrame":360,"frames":90,"maxYuvDelta":0,"toneHz":429,"expectedHz":430}
+{"slot":6,"source":3,"scene":2,"firstFrame":450,"frames":90,"maxYuvDelta":0,"toneHz":310,"expectedHz":310}
+{"slot":7,"source":1,"scene":2,"firstFrame":540,"frames":90,"maxYuvDelta":0,"toneHz":249,"expectedHz":250}
+{"slot":8,"source":0,"scene":2,"firstFrame":630,"frames":90,"maxYuvDelta":0,"toneHz":220,"expectedHz":220}
+{"slot":9,"source":4,"scene":2,"firstFrame":720,"frames":90,"maxYuvDelta":0,"toneHz":339,"expectedHz":340}
+{"slot":10,"source":9,"scene":1,"firstFrame":810,"frames":90,"maxYuvDelta":0,"toneHz":490,"expectedHz":490}
+{"sha256":"e984b7b2b3ec845bd5f234e65ff55f0ed6eef4e8de58b5b4e573f6622ffd960f","size":11800078,"required":10,"observed":10,"frames":900,"audioSlots":10,"video":{"codec_name":"h264","width":1080,"height":1920,"avg_frame_rate":"30/1","duration":"30.000000","nb_read_frames":"900"},"audio":{"codec_name":"aac","avg_frame_rate":"0/0","duration":"30.000000","nb_read_frames":"1407"}}

@@ -1,0 +1,568 @@
+[
+  {
+    "name": "create_video",
+    "label": "制作视频",
+    "description": "从本地或指定作品制作可播放的短片。按用户要求填写总秒数 seconds、总镜头数 count、画幅 ratio 和有序分镜 queries。默认先审片。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "seconds": {
+          "description": "整片时长，单位为秒。",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3600
+        },
+        "count": {
+          "description": "整片的镜头个数。与候选素材条数分开。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "ratio": {
+          "description": "画幅。竖屏为 9:16，横屏为 16:9，方形为 1:1。",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "16:9"
+            },
+            {
+              "type": "string",
+              "const": "9:16"
+            },
+            {
+              "type": "string",
+              "const": "1:1"
+            },
+            {
+              "type": "string",
+              "const": "3:4"
+            },
+            {
+              "type": "string",
+              "const": "4:3"
+            }
+          ]
+        },
+        "queries": {
+          "description": "按顺序列出每段画面要求。无指定内容时填空列表。",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "maxItems": 24
+        },
+        "localLimit": {
+          "description": "允许使用最近几条本地素材。用户只指定数量时使用这个参数。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "localNumbers": {
+          "description": "仅限用户明确选择的上次本地素材列表序号，从 1 开始。",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 12
+        },
+        "vision": {
+          "description": "按画面匹配时开启图文检索。",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "links": {
+          "description": "仅限用户指定的作品链接或 BV 号。",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "maxItems": 30
+        },
+        "numbers": {
+          "description": "仅限用户指定的最近 B 站搜索结果序号。",
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "maxItems": 30
+        },
+        "maxDownloads": {
+          "description": "仅在用户明确同意从 B 站补采时指定额外下载上限。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "silent": {
+          "description": "保留原声填 false，静音填 true。",
+          "type": "boolean"
+        },
+        "fade": {
+          "type": "boolean"
+        },
+        "captions": {
+          "description": "从语音生成字幕。",
+          "type": "boolean"
+        },
+        "delivery": {
+          "description": "默认 review，只有明确要求直接导出时才可用 export。",
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "review"
+            },
+            {
+              "type": "string",
+              "const": "export"
+            }
+          ]
+        },
+        "firstLocalNumber": {
+          "description": "指定开头的本地原片在本次候选中的编号，从 1 开始。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "mustUseAll": {
+          "description": "用户要求所有指定原片都入镜时填 true。",
+          "type": "boolean"
+        },
+        "requiredLocalNumbers": {
+          "description": "必用本地原片在本次候选中的编号，从 1 开始。",
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "analyze_assets",
+    "label": "分析本地素材",
+    "description": "本地切镜，vision 画面语义，voice 语音字幕。按明确指定的本地数量或序号。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "localLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "localNumbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 12
+        },
+        "vision": {
+          "type": "boolean"
+        },
+        "voice": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "production_status",
+    "label": "查看制作进度",
+    "description": "查询本会话的制作，省略 id 时使用本会话最近的制作。返回版本和镜头序号。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "control_video",
+    "label": "管理制作任务",
+    "description": "仅按用户指令暂停、继续、重试、取消、刷新审片或确认导出。approve 导出已审片的版本。 审片缺少合适画面时，用户明确同意补充本地备选才可用 supplement。localNumbers 只能是上次本地素材列表的序号，补充不自动替换。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "pause"
+            },
+            {
+              "type": "string",
+              "const": "resume"
+            },
+            {
+              "type": "string",
+              "const": "retry"
+            },
+            {
+              "type": "string",
+              "const": "cancel"
+            },
+            {
+              "type": "string",
+              "const": "refresh"
+            },
+            {
+              "type": "string",
+              "const": "approve"
+            },
+            {
+              "type": "string",
+              "const": "supplement"
+            }
+          ]
+        },
+        "localNumbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "maxItems": 12
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "edit_video",
+    "label": "局部调整镜头",
+    "description": "number 是时间线序号，1 开始。替换可给备选序号 alternative 或指定本次素材内检索词 query。保留时间线和字幕。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "number",
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{32}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "replace"
+            },
+            {
+              "type": "string",
+              "const": "lock"
+            },
+            {
+              "type": "string",
+              "const": "unlock"
+            }
+          ]
+        },
+        "alternative": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "query": {
+          "type": "string",
+          "maxLength": 160
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "bili_search",
+    "label": "查询 B 站",
+    "description": "找视频并展示候选，不下载。keyword 关键词，author 指定 UP 主或 UID，detail 查 BV 详情，hot 热门，rank 榜单。latest 按最新，views 按播放数，days 为最近天数。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "keyword"
+            },
+            {
+              "type": "string",
+              "const": "author"
+            },
+            {
+              "type": "string",
+              "const": "hot"
+            },
+            {
+              "type": "string",
+              "const": "rank"
+            },
+            {
+              "type": "string",
+              "const": "detail"
+            }
+          ]
+        },
+        "query": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30
+        },
+        "order": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "latest"
+            },
+            {
+              "type": "string",
+              "const": "views"
+            },
+            {
+              "type": "string",
+              "const": "relevance"
+            }
+          ]
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3650
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "library_search",
+    "label": "查找库内素材",
+    "description": "列出本地素材或按标题、分类查找。项目范围由工作台指定，最多返回 12 条摘要。列出素材时 keyword 传空字符串。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "keyword"
+      ],
+      "properties": {
+        "keyword": {
+          "description": "只填用户要找的标题或分类词。列出全部、本地或当前项目的素材时填空字符串。",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "semantic_search",
+    "label": "检索本地镜头",
+    "description": "按语义在已经分析的本地镜头和字幕中检索，结果按相似度排序。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "properties": {
+        "query": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_rough_cut",
+    "label": "制作粗剪工程",
+    "description": "只在用户要求制作时使用。queries 按顺序列本地镜头关键词，或用 numbers 指定最近一次本地镜头检索的序号。生成独立时间线待用户确认，不导出。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 70
+        },
+        "queries": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "maxItems": 24
+        },
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24
+          },
+          "maxItems": 24
+        },
+        "seconds": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 3600
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "ratio": {
+          "anyOf": [
+            {
+              "type": "string",
+              "const": "16:9"
+            },
+            {
+              "type": "string",
+              "const": "9:16"
+            },
+            {
+              "type": "string",
+              "const": "1:1"
+            },
+            {
+              "type": "string",
+              "const": "3:4"
+            },
+            {
+              "type": "string",
+              "const": "4:3"
+            }
+          ]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "silent": {
+          "type": "boolean"
+        },
+        "fade": {
+          "type": "boolean"
+        },
+        "captions": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "submit_download",
+    "label": "提交素材下载",
+    "description": "按最新一次查询的序号 numbers（从 1 开始）提交。用户明确给了 BV 号或链接时可用 links。category 为用户指定分类。返回批次与任务。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "numbers": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "category": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "task_status",
+    "label": "检查下载进度",
+    "description": "查看本会话下载任务的状态。可按批次号过滤。",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "batch": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "cancel_batch",
+    "label": "取消本批下载",
+    "description": "仅取消当前会话中指定批次正在处理或尚未开始的任务。",
+    "parameters": {
+      "type": "object",
+      "required": [
+        "batch"
+      ],
+      "properties": {
+        "batch": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+]

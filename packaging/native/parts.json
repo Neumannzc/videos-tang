@@ -1,0 +1,51 @@
+{
+  "arch": "x64",
+  "connectors": {
+    "bridge.py": "d06438a738ea48cf3ce7b6fc5762cdff4cba2c9ed88e761469e1d5e4beb81199",
+    "download.py": "a983c2c6cfc2c4d2df2a217dd47289eca9f8ff0550ed3ddabe47f093d1f1d5a6",
+    "labels.json": "f38f9114dfb5e8c2cde0d5e1e6b16af005bef8c3abaccb8c044cb4d356811d96",
+    "sources.py": "c08ef2326939c2fd6ed6f36391f9be3ff24a383fa26aeaa4a20fecca33604385"
+  },
+  "format": 1,
+  "items": {
+    "base": {
+      "bytes": 10320536,
+      "offset": 24130506,
+      "sha256": "ebbbdec8d693fe57389fed5567f6f704800cd441fe7b8c52ffbdc123bb8da492",
+      "size": 37389780
+    },
+    "bili": {
+      "bytes": 15392352,
+      "offset": 34451042,
+      "sha256": "6bbaf5989941edbf53694b5e9958af0eb7b1a1bc2132be915388ee48b1b74061",
+      "size": 45147818
+    },
+    "media": {
+      "bytes": 1190107,
+      "offset": 22940399,
+      "sha256": "87f493530a816a68825f23592060f1ebda73037e16b272512acdd792aa27c267",
+      "size": 2987655
+    },
+    "python": {
+      "bytes": 22940399,
+      "offset": 0,
+      "sha256": "f99be5f2220ccee2683f3fb82ae76f4e2a201f47c3d0be97c0635b766f48a0b8",
+      "size": 73654991
+    }
+  },
+  "online": {
+    "bilibili-cli": {
+      "filename": "bilibili_cli-0.6.2-py3-none-any.whl",
+      "sha256": "185b5df16262415c830a74216ca9c4a74df0e63cf542537444fb295a236a9f5d",
+      "version": "0.6.2"
+    },
+    "yt-dlp": {
+      "filename": "yt_dlp-2026.12.12-py3-none-any.whl",
+      "sha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
+      "version": "2026.12.12"
+    }
+  },
+  "os": "linux",
+  "sha256": "1e1d393caac95ade13e8b8f78d69624c5485110c80d3311441c3e5839078517e",
+  "size": 49843394
+}

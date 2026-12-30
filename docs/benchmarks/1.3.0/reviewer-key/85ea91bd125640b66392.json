@@ -1,0 +1,137 @@
+{
+  "run": "85ea91bd125640b66392",
+  "sourceHashes": [
+    "49f9ef6837250d5184b4a1a5724b65059c4a2415abe9be194e1b36ae67e5a366",
+    "7808ecc10330322c8b4555eb4a9f2d1869140b7b50b3fe001b31779824d2906f",
+    "b6c1251d738844c86497542cc0faa57a9ed5d6bc973c44424df1d085c4c035d7",
+    "3c22c05fdba215ceaee96c197e1cba984b8a5037a9fef095a95390d00499efe6",
+    "d53bae3712e12d8b98bdf1f2d686eb8061802e4736d0dfab9831dc5e4f863113",
+    "0db939acf33ee8a8d4d9181248012e82de2339aa762916ddd0e74c2784402ba7",
+    "f819175c479560225253372310c33a4c813ad98782365b90a84583b9bf494941",
+    "b91776c63d26d970e3e74bd96b402dfaf4b0c78c567fb80c3b98181ec9442ab5",
+    "ed37cb9fd3538202566c992f0eca5bfa61b4d119e1a92840c764caeec3d49a31",
+    "35fb7d05698862a28e62b23b88b8dc2db0c5023e5d7999f6b49c63b50b3db125",
+    "4c2a40f2134d237c3510db7258c34abda79bbbfd1f21bd3d2012b941980ff0f6",
+    "0681354813adae3b0e39026871af8d24ecfb10288f4ad39239d5322b28753600",
+    "265aa3efa18f4f0dcaf31e4a356c1a2aa8438f979e983fecd3fc35631501add3",
+    "59102e146cf832def781fe455d0478f2231b045e546f01d12b1d08cd32761169",
+    "94e653a488ac8d2d4e44c3a4b0c531588d392875ae3237dba0ca6dbb0038be07",
+    "342ee8697719af97be08742dcf388ff9db0d9a9138149fc241096427a3316d83",
+    "ca5f6335778bdccbb3d349c89c577abdfbcf13f4ed9f4bb2c7f84eb3d65e6a23",
+    "d318801e27240ab811cb7a5dea68a6441e4b557842665e3892a814bd62044344",
+    "0bb8aa232f29f863689687403995d1c871e2122dfbcca5ad4ff70cbc1c80befc",
+    "0616d560278aff04ed8ca14e723646c17e4ad072f0f86abc53752d7db21e41f3"
+  ],
+  "groups": [
+    {
+      "A": {
+        "engine": "1.3.0",
+        "sha256": "5817a1785e11a529faecbb43f881417510dae56526885dbcbb780f92314916e5",
+        "picks": [
+          1,
+          5,
+          2,
+          9
+        ]
+      },
+      "B": {
+        "engine": "0.10.0",
+        "sha256": "52ce1d79f71e8db63c6c16cf0f0f6e0e72a13d5569be496fb97dce4bd9f18dbd",
+        "picks": [
+          1,
+          5,
+          2,
+          9
+        ]
+      }
+    },
+    {
+      "A": {
+        "engine": "0.10.0",
+        "sha256": "2d3522344bd03a840ee7ef12b519bb2466b1a17eac18d04302f1cf2d7ed58bda",
+        "picks": [
+          3,
+          7,
+          8,
+          14
+        ]
+      },
+      "B": {
+        "engine": "1.3.0",
+        "sha256": "fe5e28959a6d30ca8cfbedba9f4fe9bfd77d33994f17d6f6f4790a40d4679388",
+        "picks": [
+          3,
+          7,
+          8,
+          14
+        ]
+      }
+    },
+    {
+      "A": {
+        "engine": "1.3.0",
+        "sha256": "d4da52a054542ab1a3ee351d839cfdc636b9c616037b40812bb6ead9c9ad82d5",
+        "picks": [
+          6,
+          10,
+          4,
+          15
+        ]
+      },
+      "B": {
+        "engine": "0.10.0",
+        "sha256": "a9d5100b05f0ee73cec356f3813a4085e7de920411f3f947cc14e0fc45aa0703",
+        "picks": [
+          6,
+          10,
+          4,
+          15
+        ]
+      }
+    },
+    {
+      "A": {
+        "engine": "1.3.0",
+        "sha256": "362466d760650e47df6a45aee602942fddf051102d12f14c0cdecbcf0d840b0d",
+        "picks": [
+          12,
+          11,
+          13,
+          19
+        ]
+      },
+      "B": {
+        "engine": "0.10.0",
+        "sha256": "cf1974b6434414c98f52894cdae7d188bf0095ec67bc688d5b332fab05d2309d",
+        "picks": [
+          12,
+          11,
+          13,
+          19
+        ]
+      }
+    },
+    {
+      "A": {
+        "engine": "0.10.0",
+        "sha256": "ae59952b6f0cfd06ff81501312d7df3eb2b71e92a8283fd50cd9c270e5620fb3",
+        "picks": [
+          16,
+          17,
+          20,
+          18
+        ]
+      },
+      "B": {
+        "engine": "1.3.0",
+        "sha256": "51defdbfbbd88801bd3ad16da982d1ab9303fea2395dd37de4c48fa9b048af2a",
+        "picks": [
+          16,
+          17,
+          20,
+          18
+        ]
+      }
+    }
+  ]
+}

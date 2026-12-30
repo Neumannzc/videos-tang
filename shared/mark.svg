@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+ <defs>
+   <linearGradient id="bloom" x1="8" y1="2" x2="37" y2="46" gradientUnits="userSpaceOnUse">
+     <stop stop-color="#ff916f"/><stop offset=".47" stop-color="#fa5269"/><stop offset="1" stop-color="#ce285b"/>
+   </linearGradient>
+ </defs>
+ <path fill="url(#bloom)" d="M24 2C30 2 34 6 34 13c6-2 12 2 12 8 0 5-3 9-9 10 5 8-1 15-8 14a10 10 0 0 1-5-3c-7 6-17 3-17-5 0-2 1-4 3-6C4 29 1 26 2 20c1-6 6-9 12-7C14 6 18 2 24 2"/>
+ <path d="M24 2C14 5 18 18 24 24c-3-7 1-12 5-15 3-3 0-7-5-7M46 21c-3-10-16-4-22 3 10-5 16 3 18 3 3 0 4-3 4-6" fill="#fff" opacity=".17"/>
+ <path d="M7 37c4 6 16 2 17-13 0 4 2 11 7 14 3 2 2 6-1 7-3 0-5-1-6-3-6 6-16 3-17-5" fill="#a40f49" opacity=".2"/>
+ <path d="M19 17.7c0-1.5 1.7-2.4 3-1.65l11 6.42c1.33.8 1.33 2.6 0 3.36l-11 6.3c-1.3.75-3-.16-3-1.66Z" fill="#fff"/>
+</svg>
