@@ -24,6 +24,15 @@ pub const MAX_REQUEST: usize = 2 * 1024 * 1024;
 pub const MAX_INTERNAL: usize = 32 * 1024 * 1024;
 pub const MAX_RESPONSE: usize = 64 * 1024 * 1024;
 
+/// Only shipped presets can specify key management links or custom discovery paths.
+pub fn provider_presets() -> &'static [Value] {
+    static PRESETS: std::sync::OnceLock<Vec<Value>> = std::sync::OnceLock::new();
+    PRESETS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../packages/core/provider-presets.json"))
+            .expect("bundled provider presets")
+    })
+}
+
 /// Read SQLite's user_version without opening a connection. Even a read-only
 /// connection may create WAL/SHM files. Validate the actual DB on the copy.
 pub fn workspace_header(index: &fs::File) -> Result<u32> {
@@ -76,6 +85,9 @@ pub const DESKTOP: &[&str] = &[
     "bili.cancel",
     "bili.status",
     "models",
+    "models.discover",
+    "models.keys",
+    "models.importKey",
     "pi.start",
     "pi.test",
     "pi.send",

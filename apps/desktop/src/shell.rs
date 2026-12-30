@@ -1,5 +1,6 @@
 mod files;
 mod media;
+mod monitor;
 mod routes;
 use anyhow::{bail, ensure, Context, Result};
 use files::{regular, Recording};
@@ -66,7 +67,19 @@ struct Destination {
     at: Instant,
     scope: String,
 }
+// Keep file imports out of the webview. Only the selected endpoint can use
+// the last imported key, within this workspace and for a limited time.
+struct ImportedKey {
+    token: String,
+    workspace: String,
+    url: String,
+    api: String,
+    secret: String,
+    at: Instant,
+}
 struct Desk {
+    monitor: Mutex<Option<Arc<Mutex<monitor::Stream>>>>,
+    imported_key: Mutex<Option<ImportedKey>>,
     settings: PathBuf,
     prefs: Mutex<V>,
     connection: Mutex<Option<Connection>>,
@@ -141,6 +154,8 @@ impl Desk {
         }
         Ok(Self {
             settings,
+            monitor: Default::default(),
+            imported_key: Default::default(),
             prefs: Mutex::new(prefs),
             connection: Mutex::new(None),
             initial: Mutex::new(true),
@@ -181,6 +196,7 @@ impl Desk {
         });
         lock(&self.destinations).clear();
         lock(&self.recordings).clear();
+        lock(&self.monitor).take();
         Ok(())
     }
     fn client(&self) -> Result<Client> {
@@ -260,6 +276,7 @@ impl Desk {
         value["suggested"] = json!(self.suggested);
         value["maximized"] = json!(w.is_maximized()?);
         value["mediaScope"] = json!(self.nonce());
+        value["nativePreview"] = json!(env::var("TANG_NATIVE_PREVIEW").as_deref() == Ok("1"));
         let note = std::mem::take(&mut *lock(&self.notice));
         if !note.is_empty() {
             notify(w, "warning", json!(note));
@@ -307,6 +324,12 @@ async fn desktop(
     })
     .await
     .map_err(|_| "桌面请求未能完成".to_owned())?
+}
+#[tauri::command]
+fn monitor_audio(window: Window, desk: tauri::State<'_, Arc<Desk>>, args: V) -> Reply<V> {
+    restricted(&window)
+        .and_then(|_| desk.monitor(args))
+        .map_err(|e| format!("{e:#}"))
 }
 #[tauri::command]
 fn recording(window: Window, desk: tauri::State<'_, Arc<Desk>>, parts: usize) -> Reply<String> {
@@ -428,10 +451,16 @@ fn run() -> Result<i32> {
                 }
             }
         })
-        .invoke_handler(tauri::generate_handler![desktop, recording, record_chunk])
+        .invoke_handler(tauri::generate_handler![
+            desktop,
+            recording,
+            record_chunk,
+            monitor_audio
+        ])
         .build(tauri::generate_context!())?;
     let status = app.run_return(|_, _| {});
     lock(&desk.recordings).clear();
+    lock(&desk.monitor).take();
     Ok(status)
 }
 pub fn start() {

@@ -136,6 +136,10 @@ class Model:
     """Local scripted streaming peer. All tooling is executed by the real daemon."""
     def __init__(self,anthropic=False):
         self.records=[]
+        self.list_requests=0
+        self.catalog=["demo-b","demo-a","demo-b","text-embedding-3-small"]
+        self.list_status=200
+        self.metadata={}
         self.errors=[]
         self.anthropic=anthropic
         self.script=[]
@@ -152,6 +156,20 @@ class Model:
         class Server(BaseHTTPRequestHandler):
             def log_message(self,*args):
                 pass
+            def do_GET(self):
+                model.list_requests+=1
+                if model.anthropic:
+                    valid=self.headers.get('x-api-key')==model.key and self.headers.get('anthropic-version')=='2023-06-01'
+                else:
+                    valid=self.headers.get('authorization')=='Bearer '+model.key
+                code=model.list_status if valid else 401
+                if self.path!='/v1/models':code=404
+                self.send_response(code)
+                if code==302:self.send_header('Location','/v1/models')
+                self.send_header('Content-Type','application/json')
+                self.end_headers()
+                data={'data':[{'id':m,**model.metadata.get(m,{})} for m in model.catalog]} if code==200 else {'error':model.key}
+                self.wfile.write(encode(data).encode())
             def do_POST(self):
                 try:
                     body=json.loads(self.rfile.read(int(self.headers['Content-Length'])))

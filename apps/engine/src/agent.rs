@@ -1,8 +1,11 @@
 //! A session owns its selected project, user messages and one-shot approvals.
 //! Only this module maps a model request onto an engine command.
 mod actions;
+mod catalog;
 mod constraints;
+mod discovery;
 mod intent;
+mod parameters;
 mod providers;
 mod transport;
 use crate::{common::*, storage::strings};
@@ -86,19 +89,26 @@ impl Dialog {
             .map(|v| v.arr(field).to_vec())
             .unwrap_or_default()
     }
-    fn context(&self) -> Vec<V> {
+    fn context(&self, profile: &V) -> Vec<V> {
         // Only textual turns enter future model calls. Raw tool output, file
         // locations, thought blocks and provider-specific tokens are never replayed.
-        let mut budget = 64000;
+        // With a known window, fit the history together with tools and the
+        // system prompt in parameters::apply. Keep legacy limits otherwise.
+        let known = parameters::limit(parameters::selected(profile), "context").is_some();
+        let mut budget = if known { 2 * 1024 * 1024 } else { 64000 };
         let mut h = vec![];
         for m in self
             .messages
             .iter()
             .rev()
             .filter(|m| matches!(m.s("role"), "assistant" | "user"))
-            .take(48)
+            .take(if known { usize::MAX } else { 48 })
         {
-            let size = m.s("text").chars().count();
+            let size = if known {
+                m.s("text").len()
+            } else {
+                m.s("text").chars().count()
+            };
             if size > budget {
                 break;
             }
@@ -355,7 +365,11 @@ impl Engine {
             d.changed(self);
             return Ok(V::Null);
         }
-        let (profile, secret) = providers::account()?;
+        let (profile, secret) = if test && a.b("draft") {
+            providers::draft(a)?
+        } else {
+            providers::account()?
+        };
         let c = Cancel::new();
         let project = a.s("project").to_owned();
         if !test {
@@ -385,6 +399,7 @@ impl Engine {
                 &secret,
                 &[json!({"role":"user","content":"连接测试，只回复 OK。"})],
                 None,
+                &uid(),
                 &c,
                 |_| {},
             );
@@ -515,7 +530,7 @@ impl Conversation<'_> {
         let anth = p["api"] == "anthropic-messages";
         let (mut t, mut input) = {
             let d = lock(&e.agent.dialog);
-            (Turn::new(start, &d), d.context())
+            (Turn::new(start, &d), d.context(p))
         };
         let mut used = 0;
         for _ in 0..32 {
@@ -534,7 +549,15 @@ impl Conversation<'_> {
                 d.messages[i]["text"] = json!(text);
                 d.changed(e);
             };
-            let answer = transport::request(p, secret, &input, Some(&t.user), self.c, &mut update)?;
+            let answer = transport::request(
+                p,
+                secret,
+                &input,
+                Some(&t.user),
+                self.session,
+                self.c,
+                &mut update,
+            )?;
             update(&answer.text);
             let calls = answer.calls()?;
             ensure!(used + calls.len() <= 10, "单轮工具次数达到上限，请缩小范围");

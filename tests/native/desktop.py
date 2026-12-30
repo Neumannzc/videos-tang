@@ -692,18 +692,91 @@ def panels(d):
         w.shot('storage')
         def configure(srv,label):
             btn('模型服务')
-            btn('新增')
+            before=w.api('snapshot')['models']
+            btn('新增服务商')
+            w.wait('document.querySelectorAll(".provider-option").length===14')
+            w.wait('[...document.querySelectorAll(".provider-option img")].every(i=>i.naturalWidth>0)')
+            if not srv.anthropic:
+                w.shot('provider-presets')
+                w.label('搜索服务商','kimi coding')
+                btn('Kimi Coding Plan')
+                w.has('https://api.kimi.com/coding/v1')
+                w.label('服务密钥','discard-me')
+                btn('高级设置')
+                w.select(sc+' [placeholder="https://…/v1"]',srv.profile()['baseUrl'])
+                assert w.value('服务密钥')==''
+                w.label('服务密钥','discard-me')
+                btn('更换服务商')
+            btn('Anthropic 兼容接口' if srv.anthropic else 'OpenAI 兼容接口')
+            assert w.value('服务密钥')=='' and w.value('协议')==srv.profile()['api']
             w.select(sc+' [placeholder="服务商名称"]',label)
-            w.label('协议',srv.profile()['api'])
             w.select(sc+' [placeholder="https://…/v1"]',srv.profile()['baseUrl'])
-            w.label('可用模型 ID','demo-a, demo-b')
-            w.label('服务密钥',srv.key)
-            w.button('保存并测试连接',sc)
-            w.button('信任并保存')
+            if srv.anthropic:
+                keyfile=d/'key'
+                keyfile.write_text(srv.key)
+                btn('从文件导入')
+                w.x.path('选择仅含服务商密钥',keyfile)
+                w.see('[placeholder="已导入文件密钥"]')
+            else:
+                w.label('服务密钥',srv.key)
+            srv.metadata={'demo-a':dict(context_length=131072,max_output_tokens=32768,
+                think_efforts={'valid_efforts':['low','high','max'],'default_effort':'high'}),
+                'demo-b':dict(limit={'context':32768,'output':4096},supports_reasoning=False)}
+            btn('获取模型列表')
+            w.button('信任并继续')
+            w.has('在线模型 2')
+            w.label('搜索模型','demo-a')
+            tick(w,'demo-a')
+            btn('清空搜索')
+            tick(w,'demo-b')
+            btn('设为默认模型 demo-b')
+            w.has('上下文 32,768')
+            btn('模型参数')
+            assert w.js('return query(`[aria-label="思考强度"]`).disabled')
+            w.label('配置模型参数','demo-a')
+            w.has('服务商接口 131,072')
+            assert w.js('return query(`[aria-label="思考强度"]`).options.length')==4
+            w.label('最大输出','2048')
+            w.label('思考强度','low')
+            btn('恢复自动')
+            assert w.value('最大输出')=='' and w.value('思考强度')==''
+            w.label('最大输出','2048')
+            w.label('思考强度','low')
+            btn('刷新列表')
+            until(lambda:srv.list_requests>=2)
+            btn('设为默认模型 demo-a')
+            w.has('输出 2,048')
+            btn('测试连接')
             w.has('连接成功')
+            assert w.api('snapshot')['models']==before
+            btn('保存并启用')
+            w.wait('!!btn("新增服务商")')
             a=w.api('snapshot')
             p=next(p for p in a['models']['profiles'] if p['label']==label)
             assert p['temporary'] and p['hasKey'] and srv.key not in encode(a)
+            assert p['selected']=='demo-a' and p['models']==['demo-a','demo-b']
+            assert p['parameters']['demo-a']['manual']==dict(output=2048,effort='low')
+            assert p['parameters']['demo-b']['output']==4096
+            btn('模型参数')
+            w.see('[aria-label="思考强度"]')
+            assert w.value('思考强度')=='low' and w.value('最大输出')=='2048'
+            w.js('query(".model-options").scrollIntoView({block:"center"})')
+            w.shot('provider-parameters')
+            btn('模型参数')
+            srv.catalog=['demo-a','demo-c','model-1','model-2','model-3','model-4']
+            btn('获取模型列表')
+            w.has('待确认')
+            btn('只看已选')
+            w.wait('document.querySelectorAll(".provider-model").length===2')
+            w.shot('provider-online-'+('anthropic' if srv.anthropic else 'openai'))
+            btn('查看全部')
+            btn('手动添加模型')
+            w.label('可用模型 ID','manual-model')
+            btn('添加')
+            w.has('已选 3/50')
+            btn('新增服务商')
+            btn('取消')
+            assert w.api('snapshot')['models']==a['models']
             w.shot('service-'+('anthropic' if srv.anthropic else 'openai'))
             w.dismiss('settings')
             return p['id']
@@ -711,6 +784,7 @@ def panels(d):
         m.script.append('收到。demo-a')
         send(w,'合成消息测试')
         w.has('收到。demo-a')
+        assert m.records[-1]['max_tokens']==2048 and m.records[-1]['reasoning_effort']=='low'
         w.label('选择对话模型',id+'#demo-b')
         until(lambda:next(p for p in w.api('snapshot')['models']['profiles'] if p['id']==id)['selected']=='demo-b')
         m.call('library_search',keyword='film')
@@ -718,6 +792,7 @@ def panels(d):
         send(w,'查找本地素材库的 film')
         w.has('已完成本地检索。')
         assert m.records[-1]['model']=='demo-b' and len(m.records)>=4
+        assert m.records[-1]['max_tokens']==4096 and 'reasoning_effort' not in m.records[-1]
         assert '本地素材' in w.text()
         w.shot('chat-live')
         resume=threading.Event()
@@ -741,6 +816,7 @@ def panels(d):
         alt.script.append('另一种协议的回复。')
         send(w,'测试切换')
         w.has('另一种协议的回复。')
+        assert alt.records[-1]['output_config']=={'effort':'low'} and alt.records[-1]['max_tokens']==2048
         assert '过期答复' not in w.text()
         until(lambda:not w.api('snapshot')['chat']['busy'])
         prior=w.api('snapshot')['chat']['messages']
@@ -761,6 +837,24 @@ def panels(d):
         assert [row['role'] for row in extra]==['user','assistant'] and extra[-1]['text']==body
         assert not w.api('video.list_productions')
         emit(textToolCollapsed=True,verbatim=True,toolsFromText=0)
+        w.dock('settings')
+        btn('模型服务')
+        count=len(w.api('snapshot')['models']['profiles'])
+        btn('新增服务商')
+        btn('Kimi Coding Plan')
+        w.label('服务密钥','fixture-no-network')
+        tick(w,'k3.2-flash')
+        btn('保存并启用')
+        w.wait('!!btn("新增服务商")')
+        state=w.api('snapshot')['models']
+        assert state['active']=='kimi-coding' and len(state['profiles'])==count
+        btn('新增服务商')
+        btn('Kimi Coding Plan')
+        w.has('Kimi Coding Plan (2)')
+        btn('取消')
+        w.size(940,643)
+        w.layout('.settings-page')
+        w.shot('provider-small')
         w.done()
         emit(links=True,protocols=2,openai=len(m.records),anthropic=len(alt.records),tool=True,stopped=True)
 

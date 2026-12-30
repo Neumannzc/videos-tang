@@ -9,8 +9,8 @@ use crate::{
     task::Lane,
 };
 use std::{
-    io::{self, Read, Write},
-    os::fd::AsRawFd,
+    io::{self, Read, Seek, Write},
+    os::fd::{AsRawFd, FromRawFd},
     process::Stdio,
 };
 
@@ -19,7 +19,11 @@ struct OpenSource {
     reader: Reader,
     frame: Layer,
 }
-fn decode(last: &mut Option<OpenSource>, req: V) -> Result<i64> {
+// Playback frames go back through the pipe and never enter the still cache.
+// The first field is a timestamp for a still/step, a byte count for playback.
+type Reply = (i64, Vec<u8>);
+const MAX_FRAME: usize = 4 * 1024 * 1024;
+fn decode(last: &mut Option<OpenSource>, req: V) -> Result<Reply> {
     let key = req.field("key")?;
     if last.as_ref().is_none_or(|s| s.key != key) {
         last.take();
@@ -39,27 +43,39 @@ fn decode(last: &mut Option<OpenSource>, req: V) -> Result<i64> {
     let OpenSource { reader, frame, .. } = last.as_mut().unwrap();
     let at = req.range("at", 0, 0, 604800000)?;
     if let Some(step) = req["direction"].as_i64() {
-        return reader.step(at, step);
+        return Ok((reader.step(at, step)?, vec![]));
     }
     reader.sample(at as f64, frame)?;
+    if req.b("motion") {
+        let fd = unsafe { libc::memfd_create(c"tang-preview".as_ptr(), libc::MFD_CLOEXEC) };
+        ensure!(fd >= 0, "无法创建预览缓冲区");
+        let mut buf = unsafe { File::from_raw_fd(fd) };
+        reader.write_jpeg(&buf, frame)?;
+        buf.rewind()?;
+        let mut jpeg = Vec::new();
+        buf.take(MAX_FRAME as u64 + 1).read_to_end(&mut jpeg)?;
+        ensure!((1..=MAX_FRAME).contains(&jpeg.len()), "预览帧过大");
+        return Ok((jpeg.len() as i64, jpeg));
+    }
     let f = File::options()
         .create_new(true)
         .write(true)
         .open(req.field("dest")?)?;
     reader.write_jpeg(&f, frame)?;
-    Ok(at)
+    Ok((at, vec![]))
 }
 
 pub fn worker() -> Result<()> {
     let mut input = io::stdin().lock();
     let mut last = None;
     while let Some(line) = tang_protocol::line(&mut input, 32768)? {
-        let at = decode(&mut last, serde_json::from_slice(&line)?).unwrap_or(-1);
+        let (at, jpeg) = decode(&mut last, serde_json::from_slice(&line)?).unwrap_or((-1, vec![]));
         if at < 0 {
             last.take();
         }
         let mut out = io::stdout().lock();
         out.write_all(&at.to_le_bytes())?;
+        out.write_all(&jpeg)?;
         out.flush()?;
     }
     Ok(())
@@ -68,8 +84,11 @@ pub fn worker() -> Result<()> {
 // PR_SET_PDEATHSIG is tied to the spawning thread. Reader lifetime must
 // be independent of ephemeral IPC threads.
 use std::sync::mpsc::{self, RecvTimeoutError, SyncSender};
-type Request = (V, SyncSender<Result<i64>>);
-pub struct Viewer(SyncSender<Request>);
+type Request = (V, SyncSender<Result<Reply>>);
+pub struct Viewer {
+    requests: SyncSender<Request>,
+    metadata: Mutex<Option<(String, V)>>,
+}
 impl Viewer {
     pub fn new() -> Result<Self> {
         let (tx, rx) = mpsc::sync_channel::<Request>(1);
@@ -98,11 +117,17 @@ impl Viewer {
                     let _ = reply.send(result);
                 }
             })?;
-        Ok(Self(tx))
+        Ok(Self {
+            requests: tx,
+            metadata: Mutex::new(None),
+        })
     }
     pub fn frame(&self, data: V) -> Result<i64> {
+        Ok(self.request(data)?.0)
+    }
+    fn request(&self, data: V) -> Result<Reply> {
         let (tx, rx) = mpsc::sync_channel(1);
-        self.0
+        self.requests
             .send((data, tx))
             .map_err(|_| anyhow!("取帧服务已停止"))?;
         rx.recv_timeout(Duration::from_secs(14))
@@ -123,7 +148,7 @@ impl Player {
             child: process::spawn(&mut cmd, 1800)?,
         })
     }
-    fn request(&mut self, data: &V) -> Result<i64> {
+    fn request(&mut self, data: &V) -> Result<Reply> {
         let proc = &mut self.child.0;
         tang_protocol::send(proc.stdin.as_mut().context("取帧器未连接")?, data)?;
         let stream = proc.stdout.as_mut().context("取帧器未连接")?;
@@ -140,7 +165,13 @@ impl Player {
         stream.read_exact(&mut stamp)?;
         let ms = i64::from_le_bytes(stamp);
         ensure!(ms >= 0, "无法取出目标帧");
-        Ok(ms)
+        let mut jpeg = vec![];
+        if data.b("motion") {
+            ensure!((1..=MAX_FRAME as i64).contains(&ms), "预览帧长度无效");
+            jpeg.resize(ms as usize, 0);
+            stream.read_exact(&mut jpeg)?;
+        }
+        Ok((ms, jpeg))
     }
 }
 fn view_key(a: &V) -> Result<String> {
@@ -170,8 +201,18 @@ impl Engine {
         Ok(json!(at))
     }
     fn view_request(&self, a: &V, source: &Path, at: i64, c: &Cancel) -> Result<V> {
+        let key = view_key(a)?;
+        // Older workspace rows omit rotation. Avoid starting ffprobe for
+        // every frame while a single source is playing.
         let m = if a["rotation"].is_null() {
-            self.probe(source, c)?
+            let cached = lock(&self.player.metadata).clone();
+            if let Some((_, meta)) = cached.filter(|(k, _)| *k == key) {
+                meta
+            } else {
+                let meta = self.probe(source, c)?;
+                *lock(&self.player.metadata) = Some((key.clone(), meta.clone()));
+                meta
+            }
         } else {
             a.clone()
         };
@@ -179,8 +220,22 @@ impl Engine {
         let even = |k: &str| ((m.f(k, 1.) * scale / 2.).round() as i64 * 2).max(2);
         Ok(
             json!({"lib":self.runtime.resources.join("libtangdecode.so"),"source":source,
-             "key":view_key(a)?,"rotate":m.n("rotation",0),"w":even("width"),"h":even("height"),"at":at}),
+             "key":key,"rotate":m.n("rotation",0),"w":even("width"),"h":even("height"),"at":at}),
         )
+    }
+    pub fn motion_frame(&self, request: &V) -> Result<V> {
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        let a = self.asset(request.field("id")?)?;
+        let source = self.live(&a)?;
+        ensure!(a.n("width", 0) > 0 && !picture(&source), "请选择视频");
+        let at = request.range("at", -1, 0, a.n("duration", 0) - 1)?;
+        let c = Cancel::new();
+        let _permit = self.jobs.enter(Lane::Scrub, &c)?;
+        let mut req = self.view_request(&a, &source, at, &c)?;
+        req["motion"] = json!(true);
+        let (_, jpeg) = self.player.request(req)?;
+        ensure!(self.live(&a)? == source, "播放期间素材已变化");
+        Ok(V::String(STANDARD.encode(jpeg)))
     }
     pub fn view_frame(&self, a: &V, source: &Path, ms: i64) -> Result<PathBuf> {
         ensure!(a.n("width", 0) > 0 && ms >= 0, "无效的视频时间");

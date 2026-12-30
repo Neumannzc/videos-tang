@@ -1,0 +1,74 @@
+[
+  {
+    "id": "deepseek", "catalog": "deepseek", "label": "DeepSeek", "group": "国内服务商", "aliases": "深度求索",
+    "api": "openai-completions", "baseUrl": "https://api.deepseek.com",
+    "keys": "https://platform.deepseek.com/api_keys"
+  },
+  {
+    "id": "qwen", "catalog": "alibaba-cn", "label": "通义千问", "group": "国内服务商", "aliases": "阿里云 百炼 DashScope 北京",
+    "api": "openai-completions", "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+    "keys": "https://bailian.console.aliyun.com/?tab=model#/api-key"
+  },
+  {
+    "id": "zhipu", "catalog": "zhipuai", "label": "智谱 AI", "group": "国内服务商", "aliases": "GLM BigModel",
+    "api": "openai-completions", "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+    "keys": "https://open.bigmodel.cn/usercenter/apikeys"
+  },
+  {
+    "id": "siliconflow", "catalog": "siliconflow-cn", "label": "硅基流动", "group": "国内服务商",
+    "api": "openai-completions", "baseUrl": "https://api.siliconflow.cn/v1",
+    "modelsPath": "/models?type=text&sub_type=chat",
+    "keys": "https://cloud.siliconflow.cn/account/ak"
+  },
+  {
+    "id": "moonshot", "catalog": "moonshotai-cn", "label": "Moonshot", "group": "国内服务商", "aliases": "月之暗面 Kimi",
+    "api": "openai-completions", "baseUrl": "https://api.moonshot.cn/v1",
+    "keys": "https://platform.kimi.com/console/api-keys"
+  },
+  {
+    "id": "minimax", "catalog": "minimax-cn", "label": "MiniMax 中国", "group": "国内服务商", "aliases": "按量付费",
+    "api": "openai-completions", "baseUrl": "https://api.minimax.cn/v1",
+    "keys": "https://platform.minimax.cn/user-center/basic-information/interface-key"
+  },
+  {
+    "id": "openai", "catalog": "openai", "label": "OpenAI", "group": "国际服务商", "aliases": "GPT",
+    "api": "openai-completions", "baseUrl": "https://api.openai.com/v1",
+    "keys": "https://platform.openai.com/api-keys"
+  },
+  {
+    "id": "anthropic", "catalog": "anthropic", "label": "Anthropic", "group": "国际服务商", "aliases": "Claude",
+    "api": "anthropic-messages", "baseUrl": "https://api.anthropic.com/v1",
+    "keys": "https://platform.claude.com/settings/keys"
+  },
+  {
+    "id": "openrouter", "catalog": "openrouter", "label": "OpenRouter", "group": "国际服务商",
+    "api": "openai-completions", "baseUrl": "https://openrouter.ai/api/v1",
+    "keys": "https://openrouter.ai/keys"
+  },
+  {
+    "id": "minimax-cn", "catalog": "minimax-cn-coding-plan", "label": "MiniMax Coding Plan", "group": "编程套餐", "aliases": "Token Plan 中国",
+    "api": "anthropic-messages", "baseUrl": "https://api.minimax.cn/anthropic",
+    "modelsPath": "/v1/models", "chatPath": "/v1/messages", "keys": "https://platform.minimax.cn/subscribe/token-plan",
+    "builtin": true, "models": ["DeepSeek-Flash"]
+  },
+  {
+    "id": "kimi-coding", "catalog": "kimi-code-plan-cn", "label": "Kimi Coding Plan", "group": "编程套餐", "aliases": "Kimi Code",
+    "api": "openai-completions", "baseUrl": "https://api.kimi.com/coding/v1",
+    "keys": "https://www.kimi.com/code/console",
+    "builtin": true, "models": ["k3.2-flash"]
+  },
+  {
+    "id": "opencode-go", "catalog": "opencode-go", "label": "OpenCode Go", "group": "编程套餐",
+    "api": "openai-completions", "baseUrl": "https://opencode.ai/inference/go/openai/v1",
+    "keys": "https://opencode.ai/go", "sessionHeader": "x-opencode-session",
+    "builtin": true, "models": ["deepseek-v4.1-flash"]
+  },
+  {
+    "id": "custom-openai", "label": "OpenAI 兼容接口", "group": "自定义",
+    "api": "openai-completions", "baseUrl": ""
+  },
+  {
+    "id": "custom-anthropic", "label": "Anthropic 兼容接口", "group": "自定义",
+    "api": "anthropic-messages", "baseUrl": ""
+  }
+]

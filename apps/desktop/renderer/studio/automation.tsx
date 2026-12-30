@@ -149,6 +149,7 @@ export function Batch({start}:{start:BulkStart}){
 
 function Preview({a,region}:{a:Asset;region?:{start:number;end:number}}){
   const ref=useRef<HTMLVideoElement>(null)
+  const stopAt=useRef<number|undefined>(undefined)
   const [failed,warn]=useState(false)
   useEffect(()=>{
     const el=ref.current
@@ -156,17 +157,26 @@ function Preview({a,region}:{a:Asset;region?:{start:number;end:number}}){
     const play=()=>{
       el.currentTime=region.start/1000
       if(region.end<=region.start){el.pause();return}
+      stopAt.current=region.end/1000
       void el.play().catch(()=>{})
     }
     if(el.readyState)play()
     else el.onloadedmetadata=play
-    return ()=>{el.onloadedmetadata=null;el.pause()}
+    return ()=>{stopAt.current=undefined;el.onloadedmetadata=null;el.pause()}
   },[region])
   const {app}=desk()
   useEffect(()=>{if(app!=='analyze')ref.current?.pause()},[app])
   if(isPicture(a.file)||failed)return <img alt={a.title} src={pic(a.id,region?.start)}/>
   return <Player key={a.id} playsInline controls preload="metadata" ref={ref} src={mediaUrl(a.id)} onError={()=>warn(true)}
-    onTimeUpdate={e=>{const el=e.currentTarget;if(region&&el.currentTime*1000>=region.end)el.pause()}}/>
+    onTimeUpdate={e=>{
+      const el=e.currentTarget
+      // Stop once for the selected shot or sentence. The native play button
+      // must then be able to continue through the rest of the source.
+      if(stopAt.current!==undefined&&!el.seeking&&el.currentTime>=stopAt.current){
+        stopAt.current=undefined
+        el.pause()
+      }
+    }}/>
 }
 function Draft({chosen,query}:{chosen:Hit[];query:string}){
   const {act,film}=desk()

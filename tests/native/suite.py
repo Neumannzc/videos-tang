@@ -24,7 +24,7 @@ COMMON = 'guide connections catalog health recovery space candidates text_reply 
 COMMON += 'review review_quality transcript exchange quickcut previews final_reuse'.split()
 WORKFLOWS = 'catalog_pages frame_step review_ui transcript_ui exchange_ui quickcut_ui previews_ui'.split()
 WORKFLOWS += 'studio_edits studio_layers studio_journey studio_long studio_range studio_overview studio_text'.split()
-WORKFLOWS += 'studio_projects studio_proxy studio_seek studio_voice'.split()
+WORKFLOWS += 'studio_projects studio_proxy studio_seek studio_playback studio_voice'.split()
 GROUPS = 'desktop panels daily studio gestures reconnect screens storage-ui production-ui automation background upgrade-ui'.split()
 FAULTS = 'sites transfer collection decisions story crash integrity'.split()
 VOICE = ROOT/'.build/intelligence/zh.wav'
@@ -87,6 +87,8 @@ def ui(prefix='source-',env=None):
     invoke(prefix+'ui',[*display,'tests/native/desktop.py',*GROUPS],run)
     invoke(prefix+'rates',[*display,'tests/native/rates.py'],run)
     invoke(prefix+'lifetime',[*display,'tests/native/desktop_lifetime.py'],run)
+    invoke(prefix+'native-preview',[*display,'tests/native/native_preview.py'],
+           {**run,'TANG_AUDIO_ACTIVE':'1'})
     for key in WORKFLOWS:
         invoke(prefix+key,[*display,f'tests/native/{key}.py'],run)
     if prefix=='installed-':

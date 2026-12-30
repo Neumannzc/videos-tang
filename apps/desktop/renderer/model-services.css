@@ -1,0 +1,36 @@
+.provider-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.provider-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;background:white;box-shadow:0 0 0 1px #8390a32b;color:#4b607a}
+.provider-icon img{width:22px;height:22px;object-fit:contain}
+.provider-option{justify-content:flex-start;text-align:left;gap:10px;padding:10px 12px;white-space:normal;font-weight:500;background:var(--panel);border-radius:10px;border:1px solid var(--separator)}
+.provider-option:hover{background:var(--tint);border-color:var(--accent)}
+.provider-search,.provider-key{position:relative;min-width:0}
+.provider-search>svg{position:absolute;left:10px;color:var(--dim);pointer-events:none;width:15px}
+.provider-search input,.provider-key input{width:100%;padding-right:36px}
+.provider-key{min-width:155px}
+.provider-search input{padding-left:32px}
+.provider-key .icon-btn,.provider-search .icon-btn{position:absolute;top:50%;right:3px;margin-top:-14px;width:28px;height:28px}
+.provider-models{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.provider-models>.bar{padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--separator)}
+.provider-models .provider-search{width:min(100%,195px)}
+.provider-models .provider-search input{font-size:12px;padding-block:4px}
+.provider-models>.scroll{max-height:210px;overscroll-behavior:auto}
+.provider-models p{padding:12px;text-align:center}
+.provider-model{padding:0 12px;gap:8px}
+.provider-model+.provider-model{border-top:1px solid var(--separator)}
+.provider-model label{padding:10px 0;cursor:pointer}
+.provider-model input{flex:none}
+.provider-model:hover{background:var(--panel)}
+.provider-model small{font-size:11px}
+.provider-model .unlisted{color:var(--orange)}
+.model-star{min-width:60px;height:30px;justify-content:flex-end;padding-right:4px;font-size:12px;color:var(--dim)}
+.model-star:hover,.model-star.selected{color:var(--accent)}
+.provider-form button[aria-expanded=true] svg{transform:rotate(180deg)}
+.provider-models .link{font-size:12px}
+.provider-actions{position:sticky;bottom:-1px;padding:9px 0 5px;border-top:1px solid var(--separator);background:var(--card);z-index:1}
+.model-options{border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.model-options>button{width:100%;padding:10px 12px}
+.model-options>button small{text-align:right;font-variant-numeric:tabular-nums}
+.model-options>button:hover{color:var(--accent)}
+.model-options>.stack{padding:10px 12px 12px;border-top:1px solid var(--separator)}
+.model-options .field{min-width:132px}
+.model-options .field small{overflow-wrap:anywhere}

@@ -78,7 +78,7 @@
 .source-volume{width:68px}
 .source-time{font:12px var(--mono);white-space:nowrap}
 .source-time small{font-size:inherit;color:#a9b4c5}
-.detail-media .source-frame>img,.detail-media .source-frame>video{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.detail-media .source-frame>img,.detail-media .source-frame>video,.detail-media .source-frame>canvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
 .detail-media .source-frame>img{background:#0b0e13}
 @media (max-width:1050px){.source-volume,.source-time small{display:none}}
 .detail-media video{width:100%;height:100%;object-fit:contain;min-height:0;background:#0b0e13}

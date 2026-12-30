@@ -36,6 +36,10 @@ export function SourceSelection({a,back,append}:{a:Asset;back:()=>void;append:()
     const timer=setTimeout(()=>setStill(Math.min(at,a.duration-1)),60)
     return ()=>clearTimeout(timer)
   },[at,live])
+  // WebKit can fire playing before seeked, with the old frame still visible.
+  const reveal=(v:HTMLVideoElement)=>{
+    if(!v.paused&&!v.seeking)setStill(undefined)
+  }
   const toggle=()=>{
     const v=element.current!
     if(live){v.pause();return}
@@ -49,9 +53,10 @@ export function SourceSelection({a,back,append}:{a:Asset;back:()=>void;append:()
     <div className={'source-frame '+(!a.width?'audio':'')}>
       <Player key={a.sha} playsInline preload="metadata" ref={element} src={mediaUrl(a.id)}
         onTimeUpdate={e=>{if(!e.currentTarget.paused)position(bound(e.currentTarget.currentTime*1000))}}
-        onPlaying={()=>listen(true)} onPause={e=>{if(live)position(bound(e.currentTarget.currentTime*1000));listen(false)}}
+        onPlaying={e=>{listen(true);reveal(e.currentTarget)}} onSeeked={e=>reveal(e.currentTarget)}
+        onPause={e=>{if(live)position(bound(e.currentTarget.currentTime*1000));listen(false)}}
         onError={()=>error(true)}/>
-      {!!a.width&&!live&&still!==undefined&&<img alt="素材定位画面" src={api.url!('frame',a.id,still)}/>}
+      {!!a.width&&still!==undefined&&<img alt="素材定位画面" src={api.url!('frame',a.id,still)}/>}
     </div>
     <div className="row small-gap">
       <IconButton title={live?'暂停素材':'播放素材'} disabled={failed} onClick={toggle}>{live?<Pause/>:<Play/>}</IconButton>

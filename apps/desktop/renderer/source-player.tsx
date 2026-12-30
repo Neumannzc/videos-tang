@@ -1,7 +1,9 @@
 import {useEffect,useRef,useState} from 'react'
 import {Maximize,Minimize,Pause,Play,StepBack,StepForward,Volume2,VolumeX} from 'lucide-react'
-import {api,clock,IconButton,mediaUrl,Player,type Asset} from './common'
+import {api,clock,desk,IconButton,mediaUrl,Player,type Asset} from './common'
 import {usePreview} from './preview'
+import {monitorAudio} from './monitor-audio'
+import {addMedia,project} from '../../../packages/studio/model'
 
 // For integral timebase ticks and constant-rate streams the absolute
 // frame number is exact. Round upward once to get inside its display
@@ -21,6 +23,10 @@ function adjacent(a:Asset,at:number,direction:1|-1){
 // previous sample on variable-rate streams even after firing "seeked".
 export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
   const root=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null)
+  const canvas=useRef<HTMLCanvasElement>(null)
+  const native=api.nativePreview
+  const {app}=desk()
+  const [request,restart]=useState({at:0,seeking:false})
   const [at,position]=useState(0),[playing,setPlaying]=useState(false),[volume,setVolume]=useState(1)
   const [rate,setRate]=useState(1),[full,setFull]=useState(false),[muted,mute]=useState(false)
   const pending=useRef<number|undefined>(undefined)
@@ -30,12 +36,97 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
   const end=Math.max(1,asset.duration)
   const serial=useRef(0),queue=useRef(Promise.resolve())
   const [stepError,warn]=useState('')
+  const levels=useRef({muted:false,volume:1})
+  const cursor=useRef(0)
+  const pauseAt=(ms:number)=>{
+    cursor.current=ms
+    setPlaying(false)
+    position(ms)
+    setStill(Math.min(ms,end-1))
+  }
+  useEffect(()=>{
+    if(!native||!playing)return
+    if(app!=='library'){pauseAt(at);return}
+    const origin=request.at
+    const film=project('素材预览')
+    addMedia(film,asset)
+    let closed=false,busy=false,last=-1,now=origin,timer=0,decodeMs=24
+    const failure=(message:string)=>{
+      if(closed)return
+      pauseAt(now)
+      warn('原片预览失败。'+message)
+    }
+    // One timestamp request at a time. Late frames are skipped instead of
+    // queuing IPC or writing playback thumbnails to the workspace.
+    const draw=async(clockMs:number)=>{
+      // Aim for presentation, not the time the decoder receives the
+      // request. Allow one polling interval and two paints for the canvas
+      // and compositor. Bound the estimate after seeks or slow frames.
+      const lead=Math.min(100,decodeMs+16+2*1000/60)
+      const ms=Math.min(end-1,clockMs+Math.round(lead*rate))
+      const frame=Math.floor(ms*Math.min(30/rate,asset.fps||30)/1000)
+      if(busy||closed||frame===last)return
+      busy=true
+      last=frame
+      try{
+        const img=new Image()
+        const start=performance.now()
+        await new Promise<void>((resolve,reject)=>{
+          img.onload=()=>resolve()
+          img.onerror=reject
+          img.src=api.url!('motion',asset.id,ms)
+        })
+        const out=canvas.current
+        if(closed||!out)return
+        if(out.width!==img.naturalWidth||out.height!==img.naturalHeight){
+          out.width=img.naturalWidth;out.height=img.naturalHeight
+        }
+        out.getContext('2d',{alpha:false})!.drawImage(img,0,0)
+        decodeMs=.75*decodeMs+.25*Math.min(60,performance.now()-start)
+        setStill(undefined)
+      }catch{failure('无法解码当前画面，请检查原片。')}
+      finally{busy=false}
+    }
+    const update=(ms:number)=>{
+      if(closed||ms===now)return
+      cursor.current=ms
+      now=ms
+      if(ms>=end){pauseAt(end);return}
+      position(ms)
+      void draw(ms)
+    }
+    const gain=()=>levels.current.muted?0:levels.current.volume
+    let stop:(()=>void)|undefined
+    const begin=()=>{
+      if(asset.audio){
+        stop=monitorAudio(film,origin,end,rate,gain,update,failure)
+        return
+      }
+      const start=performance.now()
+      const tick=()=>{
+        update(Math.min(end,origin+Math.round((performance.now()-start)*rate)))
+        if(!closed&&now<end)timer=requestAnimationFrame(tick)
+      }
+      tick()
+    }
+    // Do not launch a new mixer on every pixel of a drag.
+    const delay=window.setTimeout(begin,request.seeking?95:0)
+    return ()=>{closed=true;clearTimeout(delay);cancelAnimationFrame(timer);stop?.()}
+  },[native,playing,request,rate,asset.id,app])
   useEffect(()=>()=>{serial.current++},[])
   const seek=(ms:number,stepping=false)=>{
     if(!stepping)serial.current++
     warn('')
     const v=video.current!
     ms=Math.max(0,Math.min(end,Math.round(ms)))
+    if(native){
+      cursor.current=ms
+      position(ms)
+      setStill(Math.min(end-1,ms))
+      if(playing&&ms<end)restart({at:ms,seeking:true})
+      else setPlaying(false)
+      return
+    }
     position(ms)
     const cue=preview.cue(v)
     if(cue){cue.time=ms/1000;cue.positioned=false;return}
@@ -45,21 +136,32 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
   }
   const step=(direction:1|-1)=>{
     const el=video.current!
-    if(preview.cue(el)||!el.paused){
+    if(native){
+      if(playing)pauseAt(at)
+    }else if(preview.cue(el)||!el.paused){
       const time=preview.pause(el)
       seek(time*1000)
       setPlaying(false)
     }
     const ticket=serial.current
     queue.current=queue.current.then(async()=>{
-      if(ticket!==serial.current||!video.current)return
-      const ms=Math.min(end-1,pending.current??at)
+      if(ticket!==serial.current||!root.current)return
+      const ms=Math.min(end-1,native?cursor.current:pending.current??at)
       const next=adjacent(asset,ms,direction)??await api.call<number>('source.step',{id:asset.id,at:ms,direction})
-      if(ticket===serial.current&&video.current)seek(Math.min(end-1,next),true)
+      if(ticket===serial.current&&root.current){
+        if(native)pauseAt(Math.min(end-1,next))
+        else seek(Math.min(end-1,next),true)
+      }
     }).catch(e=>{if(ticket===serial.current)warn((e as Error).message)})
   }
   const toggle=()=>{
     serial.current++
+    if(native){
+      warn('')
+      if(playing)pauseAt(at)
+      else {restart({at:at>=end?0:at,seeking:false});setPlaying(true)}
+      return
+    }
     const el=video.current!
     if(preview.cue(el)){
       const time=preview.pause(el)
@@ -75,10 +177,10 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
     setPlaying(true)
   }
   const changeRate=(value:number)=>{
-    preview.speed(video.current!,value)
+    if(native)restart({at,seeking:false})
+    else preview.speed(video.current!,value)
     setRate(value)
   }
-  const levels=useRef({muted:false,volume:1})
   const syncLevels=()=>{
     const el=video.current
     if(!el)return
@@ -90,7 +192,7 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
   const changeMute=(value:boolean)=>{
     const el=video.current!
     levels.current.muted=value
-    el.defaultMuted=value
+    if(el)el.defaultMuted=value
     syncLevels()
     mute(value)
   }
@@ -114,7 +216,7 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
     }
   }}>
     <div className="source-frame" onClick={()=>{root.current?.focus();toggle()}} onDoubleClick={toggleScreen}>
-      <Player ref={video} playsInline preload="none" src={mediaUrl(asset.id)} onError={fallback}
+      {native?<canvas ref={canvas} aria-label="原片预览"/>:<Player ref={video} playsInline preload="none" src={mediaUrl(asset.id)} onError={fallback}
         onCanPlay={e=>preview.ready(e.currentTarget)} onSeeked={e=>preview.ready(e.currentTarget)}
         onLoadedMetadata={syncLevels} onPlay={syncLevels} onPlaying={e=>{
           if(e.currentTarget.paused)return
@@ -133,8 +235,8 @@ export function SourcePlayer({asset,fallback}:{asset:Asset;fallback:()=>void}){
           position(ms);setStill(Math.min(end-1,ms));setPlaying(false)
         }}
         onVolumeChange={syncLevels} onRateChange={syncLevels}
-        />
-      {still!==undefined&&<img src={api.url!('frame',asset.id,still)} draggable={false} alt={asset.title} onError={()=>failed(true)}/>}
+        />}
+      {still!==undefined&&<img src={api.url!('frame',asset.id,still)} draggable={false} alt={asset.title} onError={()=>native?warn('无法读取当前静帧。'):failed(true)}/>}
     </div>
     <div className="source-controls">
       {stepError&&<small role="alert">{stepError}</small>}

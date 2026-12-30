@@ -410,6 +410,7 @@ impl Engine {
             "create_rough_cut" | "export_film" | "open_film" | "list_films" => {
                 self.studio_action(method, a)?
             }
+            "models.discover" => self.agent.discover(a)?,
             "models" => {
                 let r = self.agent.settings(a)?;
                 self.notify("models", r.clone());

@@ -725,6 +725,7 @@ impl Engine {
     }
     pub fn media_action(self: &Arc<Self>, method: &str, a: &V) -> Result<V> {
         match method {
+            "file" if a["kind"] == "motion" => self.motion_frame(a),
             "file" => Ok(json!(self.file(
                 a.s("id"),
                 a.name("kind", "file"),

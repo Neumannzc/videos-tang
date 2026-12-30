@@ -304,8 +304,25 @@ impl Desk {
                 launch(u.as_str().into())?;
                 return Ok(V::Null);
             }
-            "models" => {
-                if a["keyFile"] == true {
+            "models.keys" => {
+                let preset = tang_protocol::provider_presets()
+                    .iter()
+                    .find(|p| p["id"] == a["id"])
+                    .context("未知服务商")?;
+                let url = preset["keys"]
+                    .as_str()
+                    .context("此服务商未提供密钥申请地址")?;
+                ensure!(url.starts_with("https://"), "无效的密钥申请地址");
+                launch(url.into())?;
+                return Ok(V::Null);
+            }
+            "models.importKey" | "models" | "models.discover" | "pi.test" => {
+                if method == "models.importKey" && a["release"].is_string() {
+                    // A delayed cleanup must never discard a newer import.
+                    lock(&self.imported_key).take_if(|k| k.token == a["release"]);
+                    return Ok(V::Null);
+                }
+                if method == "models.importKey" || (method == "models" && a["keyFile"] == true) {
                     let Some(file) =
                         choose(w, "选择仅含服务商密钥的纯文本文件", Choose::File, "key")?.pop()
                     else {
@@ -313,10 +330,35 @@ impl Desk {
                     };
                     let content = String::from_utf8(files::read(&file, 4096)?)?;
                     ensure!(!content.trim().is_empty(), "密钥文件为空");
+                    if method == "models.importKey" {
+                        let token = uid();
+                        *lock(&self.imported_key) = Some(ImportedKey {
+                            token: token.clone(),
+                            workspace: c.workspace.clone(),
+                            url: get(&a, "baseUrl").into(),
+                            api: get(&a, "api").into(),
+                            secret: content.trim().into(),
+                            at: Instant::now(),
+                        });
+                        return Ok(json!(token));
+                    }
                     a["key"] = json!(content.trim());
+                } else if !get(&a, "keyToken").is_empty() {
+                    let pending = lock(&self.imported_key);
+                    let key = pending
+                        .as_ref()
+                        .filter(|k| {
+                            k.token == a["keyToken"]
+                                && k.workspace == c.workspace
+                                && k.url == a["baseUrl"]
+                                && k.api == a["api"]
+                                && k.at.elapsed() < Duration::from_secs(900)
+                        })
+                        .context("文件密钥已失效，请重新导入")?;
+                    a["key"] = json!(key.secret);
                 }
             }
-            "pi.send" | "pi.test" => a["confirmAI"] = lock(&self.prefs)["confirmAI"].clone(),
+            "pi.send" => a["confirmAI"] = lock(&self.prefs)["confirmAI"].clone(),
             "runtime.configure" => {
                 if a["action"] == "external" {
                     let Some(dir) = folder(w, "选择包含 ffmpeg 和 ffprobe 的可信目录")?

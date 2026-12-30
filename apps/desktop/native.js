@@ -3,7 +3,7 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
 ;(() => {
   const {core,event}=window.__TAURI__
   const listeners=new Set()
-  let cursor=0,busy=false,generation=0,scope=''
+  let cursor=0,busy=false,generation=0,scope='',nativePreview=false
   function publish(m){for(const cb of listeners)cb(m)}
   async function call(method,args={}){
     try{
@@ -30,6 +30,7 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
       }
       if(method==='workspace'&&v){generation++;cursor=0}
       if(v?.mediaScope&&(method==='workspace'||method==='snapshot'))scope=v.mediaScope
+      if(method==='snapshot')nativePreview=v.nativePreview===true
       if((method==='snapshot'||method==='workspace')&&v?.sequence&&!cursor)cursor=v.sequence
       return v
     }catch(err){throw new Error(typeof err==='string'?err:String(err))}
@@ -37,7 +38,9 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
   window.tang=Object.freeze({
     call,listen(cb){listeners.add(cb);return ()=>listeners.delete(cb)},
     native:true,
-    url:(kind,id,at)=>(kind==='thumb'||kind==='poster'||kind==='image'||kind==='scrub'||kind==='frame'?'thumb':'tangmedia')+'://localhost/'+scope+'/'+kind+'/'+id+(at===undefined?'':'?at='+Math.round(at))
+    get nativePreview(){return nativePreview},
+    monitor:args=>core.invoke('monitor_audio',{args:{...args,scope}}),
+    url:(kind,id,at)=>(kind==='thumb'||kind==='poster'||kind==='image'||kind==='scrub'||kind==='frame'||kind==='motion'?'thumb':'tangmedia')+'://localhost/'+scope+'/'+kind+'/'+id+(at===undefined?'':'?at='+Math.round(at))
   })
   event.listen('tang-event',m=>publish(m.payload)).catch(console.warn)
   async function tick(){

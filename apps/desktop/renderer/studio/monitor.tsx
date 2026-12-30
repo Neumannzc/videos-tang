@@ -8,6 +8,7 @@ import {useCanvasEdit} from './canvas-edit'
 import type {Painted} from '../../../../packages/studio/regions'
 import {cutDesk} from './cut'
 import {PreviewPanel,type Band} from './previews'
+import {monitorAudio} from '../monitor-audio'
 
 const timeKey=(ms:number)=>Math.round(ms/100)*100
 const make=(width:number,height:number)=>Object.assign(document.createElement('canvas'),{width,height})
@@ -21,9 +22,11 @@ function useSound(f:Film,playing:boolean,ms:number,muted:boolean){
   const {time,play}=cutDesk()
   const {toast}=desk()
   const level=useRef<HTMLDivElement>(null)
+  const waitingForAudio=useRef(false)
   const audio=useRef<AudioContext|undefined>(undefined)
   useEffect(()=>()=>{void audio.current?.close()},[])
   useEffect(()=>{
+    waitingForAudio.current=false
     if(!playing){if(level.current)level.current.style.width='0';return}
     let closed=false,id=0,from=ms
     const length=total(f)
@@ -44,6 +47,21 @@ function useSound(f:Film,playing:boolean,ms:number,muted:boolean){
       }
       id=requestAnimationFrame(tick)
       return ()=>cancelAnimationFrame(id)
+    }
+    // Let video decoders seek, but don't run past the still while the
+    // initial mix is loading and the timeline clock is stopped.
+    waitingForAudio.current=true
+    if(api.nativePreview){
+      return monitorAudio(f,ms,length,1,()=>1,(at,peak)=>{
+        if(at>ms)waitingForAudio.current=false
+        if(level.current)level.current.style.width=limit(peak*100,0,100)+'%'
+        if(at>=length){time(length);play(false)}
+        else advance(at)
+      },message=>{
+        waitingForAudio.current=false
+        play(false)
+        toast('声音预览失败。'+message,true)
+      })
     }
     const nodes=new Set<AudioBufferSourceNode>()
     const ctx=audio.current??=new AudioContext({sampleRate:48000})
@@ -98,6 +116,7 @@ function useSound(f:Film,playing:boolean,ms:number,muted:boolean){
         if(hasAudio)await fill()
         if(closed)return
         if(!origin)origin=ctx.currentTime
+        waitingForAudio.current=false
         id=requestAnimationFrame(tick)
       }catch(e){if(!closed){toast((e as Error).message,true);play(false)}}
     })()
@@ -108,7 +127,7 @@ function useSound(f:Film,playing:boolean,ms:number,muted:boolean){
       if(ctx.state==='running')void ctx.suspend().catch(()=>{})
     }
   },[playing,f,muted])
-  return level
+  return {level,waitingForAudio}
 }
 
 export function Monitor(){
@@ -152,7 +171,7 @@ export function Monitor(){
   }
   useEffect(()=>{if(segment)stopSegment()},[f,ms,app,resolution])
   useEffect(()=>{if(playing&&segment)stopSegment()},[playing])
-  const meter=useSound(f,playing&&!narrating,ms,muted)
+  const {level:meter,waitingForAudio}=useSound(f,playing&&!narrating,ms,muted)
   const ratio=Math.min(1,resolution/Math.max(f.width,f.height))
   const w=Math.round(f.width*ratio),h=Math.round(f.height*ratio)
   const redraw=useRef<()=>void>(()=>{})
@@ -247,9 +266,11 @@ export function Monitor(){
     if(forward){
       const speed=rateAt(i,dt)
       if(Math.abs(el.playbackRate-speed)>.001)el.playbackRate=speed
-      if(el.paused&&!el.ended)void el.play().catch(()=>{})
+      if(!waitingForAudio.current&&el.paused&&!el.ended)void el.play().catch(()=>{})
     }else if(!el.paused)el.pause()
-    if(narrating&&el.seeking)return
+    // WebKit may still expose frame zero while seeking on play/resume.
+    // Keep the last composite until the forward decoder reaches the seek.
+    if((forward||narrating)&&el.seeking)return
     if(preview&&(el.seeking||Math.abs(el.currentTime-v)>.003))return
     if(el.videoWidth&&el.readyState>=2)return {image:el,width:el.videoWidth,height:el.videoHeight}
   }

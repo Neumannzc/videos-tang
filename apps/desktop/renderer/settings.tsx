@@ -1,9 +1,10 @@
 import {useEffect,useState} from 'react'
+import {ModelServices} from './model-services'
 import {LocalModels} from './local-models'
 import {flushStudio} from './studio/saving'
-import {Activity,AlertCircle,Archive,Boxes,CheckCircle2,ChevronDown,CloudDownload,Database,Folder,FolderOpen,
-  HardDrive,History,Lock,MonitorCog,Plug,Plus,QrCode,RefreshCw,RotateCcw,Scan,ShieldCheck,SlidersHorizontal,Trash2,UserRound} from 'lucide-react'
-import {bytes,Choice,desk,Notice,Section,Select,Spinner,call,type DesktopMethod,type SettingsTab,type Health,type AISettings,type Input,type Part} from './common'
+import {Activity,AlertCircle,Archive,Boxes,ChevronDown,CloudDownload,Database,Folder,FolderOpen,
+  HardDrive,History,MonitorCog,Plug,QrCode,RefreshCw,RotateCcw,Scan,ShieldCheck,SlidersHorizontal,Trash2,UserRound} from 'lucide-react'
+import {bytes,Choice,desk,Notice,Section,Select,Spinner,call,type DesktopMethod,type SettingsTab,type Health,type Input,type Part} from './common'
 
 const panels=[['general','通用',SlidersHorizontal],['runtime','运行环境',MonitorCog],['local','本地模型',Database],['model','模型服务',Boxes],['platform','平台接入',Plug],['storage','工作区与备份',HardDrive]] as const
 const privateParts:Part[]=['python','media','base','bili']
@@ -147,91 +148,8 @@ function RuntimePanel(){
   </>
 }
 function Models(){
-  const {data,act,toast,ask}=desk()
-  const {profiles,active,secure,available}=data.models
-  const [id,setId]=useState(active)
-  const [name,setName]=useState(''),[url,setUrl]=useState(''),[api,setApi]=useState('anthropic-messages')
-  const [models,setModels]=useState(''),[selected,setSelected]=useState(''),[key,setKey]=useState('')
-  const [busy,setBusy]=useState(false),[result,setResult]=useState(''),[good,setGood]=useState(false)
-  const current=profiles.find(p=>p.id===id)
-  const builtin=['minimax-cn','opencode-go','kimi-coding'].includes(id)
-  const ids=[...new Set(models.split(/[\s,，]+/).filter(Boolean))]
-  useEffect(()=>{
-    setName(current?.label||'');setUrl(current?.baseUrl||'');setApi(current?.api||'openai-completions')
-    setModels(current?.models.join(', ')||'');setSelected(current?.selected||'');setKey('')
-  },[id,current?.selected])
-  const save=async(keyFile=false)=>{
-    if(!builtin&&(!current||current.baseUrl!==url||current.api!==api)){
-      if(!await ask({title:'确认服务地址',description:'对话和授权的查询摘要将发送到\n'+url+'\n\n更换地址或协议时，请重新填写密钥。',accept:'信任并保存'}))return
-    }
-    const updated=await act<AISettings>('models',{action:'save',id,label:name,baseUrl:url,api,models,selected,key,keyFile})
-    if(updated){
-      setKey('');setId(updated.active)
-      const p=updated.profiles.find(p=>p.id===updated.active)
-      setSelected(p?.selected||'')
-      toast(p?.temporary?'已保存配置，密钥仅本次运行可用':'已保存并设为当前服务')
-    }
-    return updated
-  }
-  const test=async()=>{
-    setBusy(true);setResult('')
-    try{
-      const updated=await save()
-      if(!updated)return
-      const ms=await call('pi.test')
-      setGood(true);setResult('连接成功 · '+(ms/1000).toFixed(2)+' 秒')
-    }catch(e){setResult((e as Error).message);setGood(false)}
-    finally{setBusy(false)}
-  }
-  const remove=async(action:string)=>{
-    if(!await ask({title:action==='reset'?'清除已保存的密钥':'删除该服务商',description:'已保存的对话仍可查看。',accept:'确定',danger:true}))return
-    const state=await act<AISettings>('models',{action,id})
-    if(state){setId(state.active);setResult('');setKey('')}
-  }
-  if(data.models.problem)return <Section name="模型服务">
-    <Notice>{data.models.problem}</Notice>
-    <button className="btn" onClick={async()=>{
-      if(!await ask({title:'保留原文件并重置模型配置',description:'在原目录保留一份完整配置，再恢复内置服务商。自定义服务需要重新填写。会话和系统密钥环不变。',accept:'保留并重置'}))return
-      const result=await act<AISettings>('models',{action:'repair'})
-      if(result){setId(result.active);setKey('');setResult('');toast('已保留原配置 · '+result.backup)}
-    }}>保留原文件并重置</button>
-  </Section>
   return <>
-    <div className="bar wrap">
-      <div className="row"><Select label="服务商配置" value={id} change={value=>{setId(value);setResult('')}} disabled={busy}>
-        {profiles.map(p=><option key={p.id} value={p.id}>{p.label}{active===p.id?' · 当前':''}</option>)}
-        {!id&&<option value="">新服务商</option>}</Select>
-        <button disabled={busy} className="btn small" onClick={()=>{setId('');setResult('')}}><Plus/>新增</button>
-      </div>
-      <small className="row small-gap">{available?<><CheckCircle2 className="positive"/>助手已就绪</>:<><AlertCircle/>请先连接工作区</>}</small>
-    </div>
-    <div className="provider-form" onChange={()=>setResult('')}>
-      <div className="row">
-        <label className="field grow">服务商名称<input value={name} placeholder="服务商名称" disabled={builtin||busy} onChange={e=>setName(e.target.value)}/></label>
-        <div className="field grow">接口协议<Select value={api} label="协议" change={setApi} disabled={builtin||busy}>
-          <option value="anthropic-messages">Anthropic Messages</option><option value="openai-completions">OpenAI 兼容接口</option></Select>
-        </div>
-      </div>
-      <label className="field">接口地址<input value={url} placeholder="https://…/v1" disabled={builtin||busy} onChange={e=>setUrl(e.target.value)}/></label>
-      <label className="field">可用模型 ID · 用逗号分隔<input aria-label="可用模型 ID" disabled={busy} value={models} onChange={e=>setModels(e.target.value)}/></label>
-      <div className="field">默认模型<Select value={ids.includes(selected)?selected:ids[0]||''} label="默认模型" change={setSelected} disabled={busy}>
-        {ids.map(t=><option key={t}>{t}</option>)}</Select>
-        {id==='minimax-cn'&&<small>DeepSeek V4.1 Flash 的请求 ID 为 DeepSeek-Flash。</small>}
-      </div>
-      <div className="field">服务密钥<div className="row">
-        <input className="grow" aria-label="服务密钥" autoComplete="off" spellCheck={false} type="password" disabled={busy} value={key} onChange={e=>setKey(e.target.value)} placeholder={current?.hasKey?'已配置，留空保持原密钥':'输入 API 密钥'}/>
-        <button className="btn" disabled={busy} onClick={()=>save(true)}><FolderOpen/>从文件导入</button>
-        {current?.hasKey&&<button className="link" onClick={()=>remove('reset')}>清除</button>}
-      </div></div>
-      <small className="row small-gap"><Lock/>{secure&&!current?.temporary?'密钥由系统凭据服务保护。':'系统凭据服务不可用，密钥只在本次运行中保留。'}</small>
-      <div className="row">
-        {id&&!builtin&&<button className="btn flat negative" disabled={busy} onClick={()=>remove('delete')}>删除配置</button>}
-        <div className="spacer"/>
-        {busy?<button className="btn" onClick={()=>act('pi.stop')}>停止测试</button>:<button className="btn" disabled={data.chat.busy} onClick={test}>保存并测试连接</button>}
-        <button disabled={busy||data.chat.busy} className="btn primary" onClick={()=>save()}>保存并启用</button>
-      </div>
-      {result&&<Notice good={good}>{result}</Notice>}
-    </div>
+    <ModelServices/>
     <Section name="授权与隐私">
       <PreferenceToggle id="confirmAI">每次由 Agent 提交下载前都请我确认</PreferenceToggle>
       <p>模型会收到本会话文字、工具返回的候选摘要和按需查询的库内标题。切换服务商再发送时，会附带当前会话上下文。原始视频和平台凭据留在本机。</p>

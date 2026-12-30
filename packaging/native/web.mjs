@@ -1,7 +1,8 @@
 import {build} from 'esbuild'
-import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
+import {cpSync,mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
 const web='apps/desktop/web'
 mkdirSync(web,{recursive:true})
+cpSync('apps/desktop/assets/providers',web+'/providers',{recursive:true})
 await build({
   entryPoints:['apps/desktop/renderer/main.tsx'],outfile:web+'/ui.js',
   external:['wallpaper.svg'],bundle:true,minify:true,format:'iife',platform:'browser',

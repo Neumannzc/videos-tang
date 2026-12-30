@@ -33,7 +33,7 @@ pub struct Reply {
     thinking: BTreeMap<u64, V>,
     finished: bool,
 }
-fn message(code: u32, s: &str) -> &'static str {
+pub(super) fn message(code: u32, s: &str) -> &'static str {
     let t = s.to_lowercase();
     if code == 401
         || t.contains("401")
@@ -202,7 +202,7 @@ impl Reply {
 fn payload(profile: &V, input: &[V], user: Option<&str>) -> V {
     let anth = profile["api"] == "anthropic-messages";
     let mut list = input.to_vec();
-    let mut data = json!({"model":profile["selected"],"max_tokens":if user.is_none(){1024}else{8192},"stream":true});
+    let mut data = json!({"model":profile["selected"],"stream":true});
     if let Some(user) = user {
         let menu = super::intent::suggested_tools(user);
         let instructions = if menu == super::intent::DELIVERY {
@@ -278,22 +278,40 @@ impl Stream {
         Ok(self.reply)
     }
 }
+pub(super) fn auth_headers(anth: bool, secret: &str) -> Result<List> {
+    let mut headers = List::new();
+    if anth {
+        headers.append(&format!("x-api-key: {secret}"))?;
+        headers.append("anthropic-version: 2023-06-01")?;
+    } else {
+        headers.append(&format!("Authorization: Bearer {secret}"))?;
+    }
+    Ok(headers)
+}
+
 pub fn request(
     p: &V,
     secret: &str,
     input: &[V],
     user: Option<&str>,
+    session: &str,
     c: &Cancel,
     mut delta: impl FnMut(&str),
 ) -> Result<Reply> {
     super::providers::validate(p)?;
     let anth = p["api"] == "anthropic-messages";
-    let url = format!(
-        "{}/{}",
-        p.field("baseUrl")?,
-        if anth { "messages" } else { "chat/completions" }
-    );
-    let body = serde_json::to_vec(&payload(p, input, user))?;
+    let preset = super::providers::preset(p);
+    let path = preset
+        .and_then(|x| x["chatPath"].as_str())
+        .unwrap_or(if anth {
+            "/messages"
+        } else {
+            "/chat/completions"
+        });
+    let url = format!("{}{path}", p.field("baseUrl")?);
+    let mut data = payload(p, input, user);
+    super::parameters::apply(&mut data, p, user.is_none())?;
+    let body = serde_json::to_vec(&data)?;
     ensure!(body.len() < 2 * 1024 * 1024, "上下文过长，请新建对话");
     let mut h = Easy::new();
     h.url(&url)?;
@@ -302,15 +320,13 @@ pub fn request(
     h.connect_timeout(Duration::from_secs(20))?;
     h.timeout(Duration::from_secs(if user.is_none() { 45 } else { 240 }))?;
     h.useragent("TangVideo/1.0")?;
-    let mut headers = List::new();
+    let mut headers = auth_headers(anth, secret)?;
+    if let Some(name) = preset.and_then(|x| x["sessionHeader"].as_str()) {
+        // Use an opaque, stable conversation tag. Tests have their own random id.
+        headers.append(&format!("{name}: {}", sha(session)))?;
+    }
     headers.append("Content-Type: application/json")?;
     headers.append("Accept: text/event-stream, application/json")?;
-    if anth {
-        headers.append(&format!("x-api-key: {secret}"))?;
-        headers.append("anthropic-version: 2023-06-01")?;
-    } else {
-        headers.append(&format!("Authorization: Bearer {secret}"))?;
-    }
     h.http_headers(headers)?;
     h.post_fields_copy(&body)?;
     let mut stream = Stream::default();

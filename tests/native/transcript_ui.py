@@ -21,6 +21,16 @@ def run(d):
         btn('导入字幕')
         w.x.path('导入字幕',sub)
         w.has('3 条字幕')
+        # Auto-pause at the end of one sentence, then allow ordinary playback.
+        w.click('.speech-time')
+        w.wait('!query(".analysis-screen video").paused')
+        w.wait('query(".analysis-screen video").paused')
+        stop=w.js('return query(".analysis-screen video").currentTime')
+        assert 1.4<=stop<2.1,stop
+        w.async_js('await query(".analysis-screen video").play()')
+        w.wait('query(".analysis-screen video").currentTime>arguments[0]+.7',stop,timeout=6)
+        w.js('query(".analysis-screen video").pause()')
+        emit(case='sentence-resume',stoppedAt=stop,resumed=True)
         w.click('.speech-lines .speech-text',2)
         w.select('.shade [role=dialog] input','深秋 海边')
         w.button('应用','.shade')

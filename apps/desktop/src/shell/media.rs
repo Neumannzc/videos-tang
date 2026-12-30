@@ -193,6 +193,29 @@ pub fn image(desk: &Desk, req: Request<Vec<u8>>) -> Result<Response<Vec<u8>>> {
         .query()
         .and_then(|query| query.strip_prefix("at="))
         .and_then(|v| v.parse().ok());
+    if let [scope, "motion", id] = uri
+        .path()
+        .trim_start_matches('/')
+        .split('/')
+        .collect::<Vec<_>>()
+        .as_slice()
+    {
+        use base64::{engine::general_purpose::STANDARD, Engine as _};
+        ensure!(
+            valid_id(scope) && valid_id(id) && at.is_some(),
+            "无效的预览请求"
+        );
+        let data = desk
+            .bound(scope)?
+            .call("file", json!({"kind":"motion","id":id,"at":at}))?;
+        desk.bound(scope)?;
+        let jpeg = STANDARD.decode(data.as_str().context("预览画面不可用")?)?;
+        return Ok(Response::builder()
+            .header("Content-Type", "image/jpeg")
+            .header("Access-Control-Allow-Origin", "tauri://localhost")
+            .header("Cache-Control", "no-store")
+            .body(jpeg)?);
+    }
     let (f, ext) = resolve(desk, uri.path().trim_start_matches('/'), at, false)?;
     let mime = match ext.as_str() {
         "jpg" | "jpeg" => "image/jpeg",
@@ -252,6 +275,9 @@ pub fn plugins() -> Result<()> {
     // Keep decode buffers outside WebKit's general object cache and allow
     // the allocator to return large frame pools when the player detaches.
     for (key, value) in [
+        // The GL sink can return black frames to drawImage even as the
+        // video clock advances. Use WebKit's software video sink by default.
+        ("WEBKIT_GST_DISABLE_GL_SINK", "1"),
         ("WEBKIT_GST_DISABLE_FAST_MALLOC", "1"),
         ("MALLOC_ARENA_MAX", "2"),
         ("MALLOC_TRIM_THRESHOLD_", "262144"),

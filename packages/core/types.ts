@@ -36,8 +36,16 @@ export type Environment = {local?:{vision?:string;voice?:string};notice?:string;
 export type CandidateQuery={kind:'keyword'|'author'|'hot'|'rank'|'detail';query?:string;order?:'latest'|'views'|'relevance';days?:number;limit?:number;page?:number}
 export type DownloadRequest={links:string[];category?:string;height?:number;folder?:string;project?:string;session?:string}
 export type EditRequest={quickCut?:boolean;source:string;start:number;end:number;mode:Mode;boxes:Rect[];title:string;category:string;sub?:string;project?:string;review?:string}
-export type Provider={id:string; label:string; baseUrl:string; api:'anthropic-messages'|'openai-completions';models:string[];selected:string;hasKey?:boolean;temporary?:boolean}
-export type AISettings={problem?:string;backup?:string;profiles:Provider[];active:string;secure:boolean;available:boolean}
+export type ModelOverrides={context?:number;output?:number;effort?:string}
+export type ModelParameters={
+  context?:number;output?:number;reasoning?:boolean;efforts?:string[];defaultEffort?:string
+  sources?:Partial<Record<'context'|'output'|'efforts'|'reasoning','wenpai'|'docs'|'snapshot'>>
+  manual?:ModelOverrides
+}
+export type ModelCatalog=Record<string,ModelParameters>
+export type Provider={parameters?:ModelCatalog;id:string; label:string; baseUrl:string; api:'anthropic-messages'|'openai-completions';models:string[];selected:string;hasKey?:boolean;temporary?:boolean}
+export type ProviderPreset=Pick<Provider,'id'|'label'|'api'|'baseUrl'> & {group:string;aliases?:string;keys?:string;builtin?:boolean;models?:string[]}
+export type AISettings={presets?:ProviderPreset[];problem?:string;backup?:string;profiles:Provider[];active:string;secure:boolean;available:boolean}
 export type ShotResult={asset:string;title:string;label:string;start:number;end:number}
 export type ChatItem={hits?:ShotResult[];role:'assistant'|'user'|'tool'|'error';text:string;results?:Candidate[];jobs?:string[];film?:string;production?:string;tool?:string}
 export type Session={archivedSource?:boolean;id:string;title:string;updated:number;workspace:string;profile:string;model:string}
@@ -50,6 +58,8 @@ export type Input=Record<string,any>
 export type {DesktopMethod} from './native-contracts'
 export type DesktopAPI={
   native?:boolean
+  nativePreview?:boolean
+  monitor?:(args:Input)=>Promise<{at:number;level:number}|null>
   url?:(kind:string,id:string,at?:number)=>string
   call:<T=any>(method:import('./native-contracts').DesktopMethod,args?:Input)=>Promise<T>
   listen:(cb:(message:EventMessage)=>void)=>()=>void

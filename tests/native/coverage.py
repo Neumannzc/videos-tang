@@ -166,7 +166,7 @@ def main():
         assert version==json.loads((ROOT/f).read_text())['version'],f
     schema=(ROOT/'packages/core/native-contracts.ts').read_text()
     sizes=[len(re.findall(r"^  \| '",part.split('\nexport ')[0],re.M)) for part in schema.split(' =\n')[1:4]]
-    assert sizes==[95,29,12],sizes
+    assert sizes==[98,29,12],sizes
     md=generate()
     if options.write:DOC.write_text(md)
     assert DOC.read_text()==md,'回归清单已过期，请执行 python3 tests/native/coverage.py --write'

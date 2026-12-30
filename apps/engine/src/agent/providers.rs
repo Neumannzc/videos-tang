@@ -1,18 +1,32 @@
-use super::Agent;
+use super::{parameters, Agent};
 use crate::{common::*, vault};
 use std::collections::HashSet;
 use std::os::unix::fs::OpenOptionsExt;
 
+use tang_protocol::provider_presets;
+
+pub(super) fn preset(profile: &V) -> Option<&'static V> {
+    provider_presets()
+        .iter()
+        .find(|p| p["baseUrl"] == profile["baseUrl"] && p["api"] == profile["api"])
+}
+
 fn defaults() -> V {
-    json!({"profiles":[
- {"id":"minimax-cn","label":"MiniMax 中国","api":"anthropic-messages","baseUrl":"https://api.minimax.cn/anthropic","models":["DeepSeek-Flash"],"selected":"DeepSeek-Flash"},
- {"id":"kimi-coding","label":"Kimi Coding","api":"openai-completions","baseUrl":"https://api.kimi.com/coding/v1","models":["k3.2-flash"],"selected":"k3.2-flash"},
- {"id":"opencode-go","label":"OpenCode Go","api":"openai-completions","baseUrl":"https://opencode.ai/inference/go/openai/v1","models":["deepseek-v4.1-flash"],"selected":"deepseek-v4.1-flash"}],"active":"minimax-cn"})
+    let profiles: Vec<_> = provider_presets()
+        .iter()
+        .filter(|p| p.b("builtin"))
+        .map(|p| {
+            let mut profile = fields(p, &["id", "label", "api", "baseUrl", "models"]);
+            profile["selected"] = p["models"][0].clone();
+            profile
+        })
+        .collect();
+    json!({"profiles":profiles,"active":"minimax-cn"})
 }
 fn slot(p: &V) -> String {
     format!("provider|{}|{}|{}", p.s("id"), p.s("api"), p.s("baseUrl"))
 }
-pub fn validate(p: &V) -> Result<()> {
+fn validate_endpoint(p: &V) -> Result<()> {
     let url = text(p.s("baseUrl"), 2000)?;
     let base = url::Url::parse(url).context("接口地址格式无效")?;
     ensure!(
@@ -31,10 +45,9 @@ pub fn validate(p: &V) -> Result<()> {
         matches!(p.s("api"), "openai-completions" | "anthropic-messages"),
         "请选择支持的模型协议"
     );
-    if let Some(d) = defaults()
-        .arr("profiles")
+    if let Some(d) = provider_presets()
         .iter()
-        .find(|x| x["id"] == p["id"])
+        .find(|x| x.b("builtin") && x["id"] == p["id"])
     {
         ensure!(
             d["api"] == p["api"] && d["baseUrl"] == p["baseUrl"],
@@ -43,18 +56,67 @@ pub fn validate(p: &V) -> Result<()> {
     } else {
         id(p.s("id"))?;
     }
+    Ok(())
+}
+pub(super) fn model_id(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 160
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"._/:+-".contains(&b))
+}
+pub fn validate(p: &V) -> Result<()> {
+    validate_endpoint(p)?;
     text(p.s("label"), 48)?;
     let list = p.arr("models");
     ensure!(
         (1..=50).contains(&list.len())
             && list.contains(&p["selected"])
-            && list.iter().all(|v| v.as_str().is_some_and(|s| !s.is_empty()
-                && s.len() <= 160
-                && s.bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b"._/:+-".contains(&b)))),
+            && list.iter().all(|v| v.as_str().is_some_and(model_id)),
         "请选择有效的模型 ID"
     );
     Ok(())
+}
+fn checked_key(a: &V) -> Result<&str> {
+    let secret = a.s("key").trim();
+    ensure!(
+        secret.len() <= 4096 && secret.bytes().all(|c| c.is_ascii_graphic()),
+        "密钥不能含空格或换行"
+    );
+    Ok(secret)
+}
+
+// Resolve an unsaved draft without changing the active account or the vault.
+// A stored key is usable only for the exact saved id, protocol and address.
+pub(super) fn draft(a: &V) -> Result<(V, String)> {
+    let mut profile = fields(a, &["id", "api", "baseUrl", "selected"]);
+    profile["baseUrl"] = json!(a.s("baseUrl").trim().trim_end_matches('/'));
+    if a.s("id").is_empty() {
+        profile["id"] = json!(uid());
+    }
+    validate_endpoint(&profile)?;
+    profile["label"] = json!("连接测试");
+    profile["models"] = json!([a["selected"]]);
+    if a.b("draft") {
+        parameters::attach(&mut profile, &a["parameters"])?;
+    }
+    let key = checked_key(a)?;
+    if !key.is_empty() {
+        return Ok((profile, key.to_owned()));
+    }
+    let saved = config()?;
+    let current = saved
+        .arr("profiles")
+        .iter()
+        .find(|p| {
+            p["id"] == profile["id"]
+                && p["baseUrl"] == profile["baseUrl"]
+                && p["api"] == profile["api"]
+        })
+        .context("请填写服务密钥")?;
+    Ok((
+        profile,
+        vault::get(&slot(current)).context("请重新填写服务密钥")?,
+    ))
 }
 fn config() -> Result<V> {
     let path = vault::data_dir()?.join("providers.json");
@@ -72,10 +134,9 @@ fn config() -> Result<V> {
     for p in v.arr("profiles") {
         validate(p)?;
         ensure!(seen.insert(p.s("id")), "服务商重复");
-        profiles.push(fields(
-            p,
-            &["id", "label", "api", "baseUrl", "models", "selected"],
-        ));
+        let mut profile = fields(p, &["id", "label", "api", "baseUrl", "models", "selected"]);
+        parameters::attach(&mut profile, &p["parameters"])?;
+        profiles.push(profile);
     }
     ensure!(
         seen.contains(v.s("active"))
@@ -115,6 +176,7 @@ impl Agent {
             p["hasKey"] = json!(vault::get(&key).is_some());
             p["temporary"] = json!(vault::transient(&key));
         }
+        v["presets"] = json!(provider_presets());
         v["secure"] = json!(vault::secure());
         v["available"] = json!(true);
         Ok(v)
@@ -207,17 +269,26 @@ impl Agent {
                 } else {
                     key.to_owned()
                 };
-                let p = json!({"id":id,"label":a.s("label").trim(),"baseUrl":a.s("baseUrl").trim().trim_end_matches('/'),"api":a["api"],"models":models,"selected":selected});
+                let mut p = json!({"id":id,"label":a.s("label").trim(),"baseUrl":a.s("baseUrl").trim().trim_end_matches('/'),"api":a["api"],"models":models,"selected":selected});
                 validate(&p)?;
+                let previous = old
+                    .as_ref()
+                    .filter(|x| slot(x) == slot(&p))
+                    .map(|x| &x["parameters"]);
+                if let Some(params) = a.get("parameters").or(previous) {
+                    parameters::attach(&mut p, params)?;
+                }
+                let size = serde_json::to_vec(&v)?.len()
+                    - old.as_ref().map_or(0, |s| s.to_string().len())
+                    + p.to_string().len()
+                    + id.len()
+                    + 1;
+                ensure!(size <= 2 * 1024 * 1024, "模型配置过大，请减少选中的模型");
                 ensure!(
                     index.is_some() || v.arr("profiles").len() < 64,
                     "已达到服务商数量上限"
                 );
-                let secret = a.s("key").trim();
-                ensure!(
-                    secret.len() <= 4096 && secret.bytes().all(|c| c.is_ascii_graphic()),
-                    "密钥不能含空格或换行"
-                );
+                let secret = checked_key(a)?;
                 if !secret.is_empty() {
                     vault::set(&slot(&p), Some(secret))?;
                 }
