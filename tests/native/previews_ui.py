@@ -10,12 +10,22 @@ def run(d):
     with UI(d,s.root) as w:
         w.ready()
         w.size(1270,880)
+        # Click at the first opportunity, before a late mount effect could
+        # overwrite the user's choice. Do not click again to mask a lost open.
+        w.js("""
+          const first=new MutationObserver(()=>{
+            const button=query('.monitor .zone-tools button[title="后台预览"]')
+            if(!button || button.disabled)return
+            first.disconnect()
+            button.click()
+          })
+          first.observe(document.body,{subtree:true,childList:true})
+        """)
         w.dock('studio')
         w.wait('query(".film-name")?.innerText.includes("预览区间")')
         pop=lambda:w.button('后台预览','.monitor')
         action=lambda name:w.button(name,'.zone-pop')
         ready=lambda:w.wait('document.querySelectorAll(".rail-band.ready").length===3',timeout=60)
-        pop()
         action('准备全片')
         w.see('.rail-band.rendering')
         ready()
@@ -44,7 +54,7 @@ def run(d):
         action('隐藏区间')
         w.gone('.rail-band')
         w.done()
-        emit(case='previews-ui',count=3,continuous=True,dirty=[1],changedResolution=True,proxyToggle=True)
+        emit(case='previews-ui',firstOpen=True,count=3,continuous=True,dirty=[1],changedResolution=True,proxyToggle=True)
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory(prefix='tang-preview-ui-') as d:run(Path(d))

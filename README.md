@@ -1,20 +1,20 @@
 # 棠剪 · 本地视频工作台
 
-**1.4.0 · Ubuntu 26.04 amd64**　导入素材、编排镜头、生成可修改的审片。确认后交付 MP4、逐段来源表和可继续编辑的多轨工程。基础制作可以完全离线使用。
+**1.4.1 · Ubuntu 26.04 amd64**　导入素材、编排镜头、生成可修改的审片。确认后交付 MP4、逐段来源表和可继续编辑的多轨工程。基础制作可以完全离线使用。
 
 [使用说明](docs/原生版使用说明.md) · [本地模型](docs/原生版使用说明.md#本地模型) · [模型实测](docs/benchmarks/1.4.0/README.md) · [回归对照](docs/原生版回归对照.md) · [构建与复测](docs/原生版构建与复测.md)
 
 ## 安装棠剪
 
-下载[标准版安装包](release/tang-video_1.4.0_amd64.deb)和[校验清单](release/SHA256SUMS)。在包含这些文件的目录运行以下命令。
+下载[标准版安装包](release/tang-video_1.4.1_amd64.deb)和[校验清单](release/SHA256SUMS)。在包含这些文件的目录运行以下命令。
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS
-sudo apt install ./tang-video_1.4.0_amd64.deb
+sudo apt install ./tang-video_1.4.1_amd64.deb
 tang-video
 ```
 
-安装包自带视频处理和采集所需的私有运行组件。[媒体修复包](release/tang-video_1.4.0_ubuntu26.04_amd64.tangkit)仅在需要单独恢复时使用。安装应用所需的 Ubuntu 系统依赖由 apt 处理。
+安装包自带视频处理和采集所需的私有运行组件。[媒体修复包](release/tang-video_1.4.1_ubuntu26.04_amd64.tangkit)仅在需要单独恢复时使用。安装应用所需的 Ubuntu 系统依赖由 apt 处理。
 
 ## 本地模型管理中心
 
@@ -53,6 +53,12 @@ tang-video
 
 [可运行的命令行示例](docs/原生版使用说明.md#命令行示例)包括导入、生成审片、按版本确认及列出任务。源码目录已有构建产物时，可用 `./启动.sh` 启动，或使用 `./native-dist/tang-video-cli --help`。
 
+## 桌面操作
+
+单击选中桌面图标、素材或工程，双击或按回车打开。程序坞单击即可启动应用或切换窗口。右键点程序坞可进入「桌面与程序坞」设置，调整图标大小、位置和自动隐藏。也可以拖动分隔线改变大小，拖动应用图标排序。
+
+[桌面操作与快捷键](docs/原生版使用说明.md#桌面与程序坞) · [与 macOS 的交互对照](docs/桌面交互对照.md)
+
 ## 架构与开发
 
 - `apps/desktop` 使用 Tauri 2、系统 WebKitGTK 和 React。窗口负责交互、文件选择、录音和预览。
@@ -62,6 +68,6 @@ tang-video
 
 ## 测试与素材工具
 
-运行 `python3 -B tests/native/verify_release.py --models release/models` 可核对应用安装包、媒体修复包以及七个独立组件。
+运行 `npm run package:deb` 后，用 `python3 -B tests/native/verify_release.py --packages .build/native/packages --models release/models` 核对当前源码的安装包、媒体修复包和七个独立组件。核对归档包自身的摘要可用 `(cd release && sha256sum -c SHA256SUMS)`。当前版本以 `SHA256SUMS` 为准。保留的旧版使用 `SHA256SUMS-版本号` 单独校验。
 
 [独立下载器](dowloud-materials/README.md)和 [B 站素材库](bilibili-materials/README.md)可分别用 `./dowloud-materials/启动.sh` 和 `./bilibili-materials/启动棠爬-B站.sh` 打开。直接保存到指定目录可用 `./dowloud-materials/下载.sh '作品链接' -o '目标文件夹'`。发布时只取 `release/` 中所需的文件，避免打包个人工作区。

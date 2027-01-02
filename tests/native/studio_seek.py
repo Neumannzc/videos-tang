@@ -5,7 +5,7 @@ import random, statistics, tempfile, time
 from pathlib import Path
 from desktop import UI, open_edit, saved, key, emit
 from visible import Screen,p95
-from patterns import film, item, Service, load, folder
+from patterns import film, item, Service, load, folder, until
 
 
 def run(d):
@@ -15,9 +15,12 @@ def run(d):
         item(f,a,length=12000)
         f=s('studio.create',dict(film=f))
     screen=Screen()
+    daemon=None
     try:
         with UI(d,d/'workspace') as w:
             open_edit(w)
+            daemon=Path('/proc',str(w.api('video.info')['pid']),'exe')
+            assert daemon.exists()
             w.see('.lane-clip.video')
             w.label('预览清晰度',480)
             w.wait('query(".viewbox canvas")?.dataset.frame==="0"&&query(".viewbox canvas").width===480',timeout=30)
@@ -135,7 +138,13 @@ def run(d):
             assert [i['start'] for i in parts]==[0,2000],parts
             emit(case='hover',rapidSeeks=10,restoredFrame=50,lateIgnored=True,splitAt=2000)
             w.done()
-    finally:screen.close()
+    finally:
+        screen.close()
+        # The split starts thumbnail work that can outlive the window and
+        # recreate the cache after TemporaryDirectory removes the workspace.
+        if daemon is not None:
+            until(lambda:not daemon.exists(),timeout=20,delay=.1)
+    emit(case='cleanup',daemonExited=True)
 
 
 if __name__=='__main__':

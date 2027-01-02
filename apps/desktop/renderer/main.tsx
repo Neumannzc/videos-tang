@@ -1,9 +1,11 @@
-import {useCallback,useEffect,useRef,useState,type ReactNode,type PointerEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react'
 import {createRoot} from 'react-dom/client'
-import {AlertCircle,ArrowDownToLine,CheckCircle2,ChevronRight,FolderOpen,Image as ImageIcon,
-  LayoutGrid,ListChecks,Maximize2,MessageCircle,Minus,PanelTop,Play,RefreshCw,Settings as Gear,
-  Film,Clapperboard,Folders,ScanSearch,Layers3,Sparkles,Square,SquareStack,SunMoon,X} from 'lucide-react'
-import {api,call,clamp,IconButton,labels,running,Spinner,Studio,triggerDialog,type AppName,type Asset,type Context,type Data,
+import {AlertCircle,Check,CheckCircle2,ChevronRight,Dock as DockIcon,FolderOpen,LayoutGrid,Maximize2,
+  Minus,PanelTop,RefreshCw,Square,SquareStack,SunMoon,X} from 'lucide-react'
+import {DesktopIcons,Dock,icons,PopupMenu,popupAt,WindowSwitcher,type DesktopItem,type Popup} from './desktop'
+import {tools,useDesktopOptions} from './desktop-options'
+import {DesktopFrame,newFrame,type WindowState} from './window-frame'
+import {Checkbox,api,call,useWindowKeydown,IconButton,labels,running,Spinner,Studio,triggerDialog,type AppName,type Asset,type Context,type Data,
   type DesktopMethod,type Dialog,type Environment,type Input,type Job,type SettingsTab,type EditPoint} from './common'
 import type {Start} from './studio/cut'
 import {Library} from './library'
@@ -17,71 +19,46 @@ import {flushStudio,unsaved} from './studio/saving'
 import {Workbench} from './studio/workbench'
 import {Projects} from './studio/projects'
 import {Batch,Analyze} from './studio/automation'
+import {readCatalog} from './catalog'
 import './style.css'
 import './studio/studio.css'
 import './production.css'
+import './desktop.css'
 
-const icons={produce:Film,agent:Sparkles,library:ImageIcon,download:ArrowDownToLine,editor:Play,studio:Clapperboard,projects:Folders,batch:Layers3,analyze:ScanSearch,settings:Gear,tasks:ListChecks}
-const tools:AppName[]=['agent','download','library','editor','studio','projects','analyze','batch']
-const dock:AppName[]=[...tools,'produce','settings']
-function Mark({name}:{name:AppName}){
-  const Icon=icons[name]
-  return <span className={'mark '+name}>{name==='editor'?<img src="icon.png"/>:name==='agent'?<>
-    <MessageCircle className="bubble" fill="white" strokeWidth={0}/><Sparkles className="stars" fill="currentColor" strokeWidth={1.5}/></>:
-    name==='library'?<><i/><ImageIcon className="gallery" fill="#daefff" color="#0b73ed" strokeWidth={2.1}/></>:<Icon strokeWidth={name==='settings'?1.9:2.7}/>}</span>
-}
-function FolderIcon({kind}:{kind:'clip'|'raw'}){
-  return <span className={'folder-art '+kind}><span/></span>
-}
-type WindowState={name:AppName;min:boolean;max:boolean;x:number;y:number;w:number;h:number}
-const preset:Record<AppName,[number,number]>={produce:[1270,826],library:[1210,806],agent:[987,745],download:[902,708],settings:[934,714],editor:[1280,812],studio:[1400,920],projects:[1100,750],analyze:[1240,830],batch:[1090,750],tasks:[822,680]}
-function clampWin(w:WindowState,cw:number,ch:number){
-  const width=clamp(w.w,Math.min(cw,['editor','studio'].includes(w.name)?850:700),cw),height=clamp(w.h,Math.min(ch,470),ch)
-  return {...w,w:width,h:height,x:clamp(w.x,0,cw-width),y:clamp(w.y,0,ch-height)}
-}
-function DesktopFrame({state,active,update,focus,close,children}:{state:WindowState;active:boolean;update:(s:Partial<WindowState>)=>void;focus:()=>void;close:()=>void;children:ReactNode}){
-  const ref=useRef<HTMLElement>(null)
-  const {name,min,max,x,y,w,h}=state
-  const maximize=()=>update({max:!max})
+// The software WebKit compositor otherwise paints the detailed SVG behind
+// every changing video frame. Keep one static surface, never upscale it.
+function Wallpaper(){
+  const layer=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    if(!min)return
-    ref.current?.querySelectorAll('video').forEach(v=>v.pause())
-  },[min])
-  const start=(e:PointerEvent,resize=false)=>{
-    if(max||e.button!==0||(e.target as HTMLElement).closest('button'))return
-    const el=ref.current!.parentElement!,sx=e.clientX,sy=e.clientY
-    const move=(ev:globalThis.PointerEvent)=>{
-      const dx=ev.clientX-sx,dy=ev.clientY-sy
-      const result=resize?{...state,w:Math.min(w+dx,el.clientWidth-x),h:Math.min(h+dy,el.clientHeight-y)}:{...state,x:x+dx,y:y+dy}
-      const n=clampWin(result,el.clientWidth,el.clientHeight)
-      update({x:n.x,y:n.y,w:n.w,h:n.h})
+    const canvas=layer.current!
+    const image=new Image(1920,1200)
+    const fits=matchMedia('(max-width: 1920px) and (max-height: 1200px) and (max-resolution: 1dppx)')
+    const paint=()=>{
+      canvas.hidden=true
+      if(!fits.matches||!image.naturalWidth){canvas.width=0;return}
+      canvas.width=image.width;canvas.height=image.height
+      const ctx=canvas.getContext('2d',{alpha:false})
+      if(!ctx)return
+      ctx.drawImage(image,0,0,canvas.width,canvas.height)
+      canvas.hidden=false
     }
-    const end=()=>{window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',end);window.removeEventListener('blur',end)}
-    window.addEventListener('pointermove',move);window.addEventListener('pointerup',end);window.addEventListener('blur',end)
-  }
-  const Icon=icons[name]
-  return <article ref={ref} className={'frame '+name+'-frame '+(active?'focused ':'')+(max?'maximized':'')}
-    onPointerDownCapture={()=>{if(!active)focus()}} style={max?undefined:{width:w,height:h,top:y,left:x}} hidden={min} aria-label={labels[name]}>
-    <header className="traffic" onPointerDown={e=>start(e)} onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))maximize()}}>
-      <div className="lights">
-        <button title="关闭窗口" onClick={close}><X/></button><button title="最小化窗口" onClick={()=>update({min:true})}><Minus/></button>
-        <button title={max?'还原窗口':'最大化窗口'} onClick={maximize}><Maximize2/></button>
-      </div>
-      <strong><Icon/>{labels[name]}</strong>
-      <div className="trailing">{name==='editor'?'棠剪':name==='agent'?'视频助手':''}</div>
-    </header>
-    <div className="frame-content">{children}</div>
-    {!max&&<i className="resize-edge" onPointerDown={e=>start(e,true)}/>}
-  </article>
+    image.onload=paint
+    image.src='wallpaper.svg'
+    fits.addEventListener('change',paint)
+    return ()=>{image.onload=null;fits.removeEventListener('change',paint)}
+  },[])
+  return <div className="wallpaper" aria-hidden="true"><canvas hidden ref={layer}/></div>
 }
-import {readCatalog} from './catalog'
 
 function Desk(){
   const [state,setState]=useState<Data>()
   const [status,setStatus]=useState('正在启动桌面')
   const [fault,setFault]=useState('')
   const [windows,setWindows]=useState<WindowState[]>([])
-  const [menu,setMenu]=useState(false)
+  const [menu,setMenu]=useState<'brand'|'windows'|Popup>()
+  const [selected,select]=useState<DesktopItem>()
+  const [desktopVisible,showDesktop]=useState(false)
+  const [bounds,setBounds]=useState({width:innerWidth,height:innerHeight})
   const [timed,setTimed]=useState(new Date())
   const [notice,setNotice]=useState<{text:string;bad?:boolean}>()
   const [qr,setQr]=useState<Context['qr']>()
@@ -98,7 +75,9 @@ function Desk(){
   const [auto,setAuto]=useState('')
   const area=useRef<HTMLDivElement>(null)
   const refreshed=useRef(0),alertTimer=useRef<number>(0),refreshTimer=useRef<number>(0)
-  const app=windows.findLast(w=>!w.min)?.name||''
+  const front=windows.findLast(w=>!w.min)
+  const showing=!!front&&desktopVisible
+  const app=showing?'':front?.name||''
   const lib=state?.lib
   const jobs=lib?.jobs.filter(running)||[]
   const [launchRequest,requestLaunch]=useState(0)
@@ -116,6 +95,8 @@ function Desk(){
       return result
     }catch(e){toast((e as Error).message,true)}
   },[toast])
+  const desktop=useDesktopOptions(state?.prefs,act)
+  const {options,flush:flushDesktop}=desktop
   const latest=useRef<Data['lib']>(undefined)
   latest.current=lib
   const refresh=useCallback(async()=>{
@@ -167,19 +148,29 @@ function Desk(){
     }).catch(e=>{if(!gone)setFault((e as Error).message)})
     return ()=>{gone=true}
   },[lib?.next,state?.problem,refresh])
-  const ask=(d:Dialog)=>new Promise<string|undefined>(finish=>setDialog({...d,finish}))
+  const opener=useRef<HTMLElement|null>(null)
+  const blocked=!!dialog||importing
+  const ask=(d:Dialog)=>new Promise<string|undefined>(finish=>{
+    opener.current=document.activeElement instanceof HTMLElement?document.activeElement:null
+    setMenu(undefined)
+    setDialog({...d,finish})
+  })
+  useLayoutEffect(()=>{
+    if(blocked)return
+    opener.current?.focus({preventScroll:true})
+    opener.current=null
+  },[blocked])
   const open=useCallback((name:AppName)=>{
-    setMenu(false)
+    setMenu(undefined)
+    select(undefined)
+    showDesktop(false)
+    const areaEl=area.current
+    if(!areaEl)return
     setWindows(list=>{
       const found=list.find(w=>w.name===name)
+      if(found&&!found.min&&found===list.at(-1))return list
       if(found)return [...list.filter(w=>w!==found),{...found,min:false}]
-      const box=area.current
-      const aw=box?.clientWidth||window.innerWidth,ah=box?.clientHeight||window.innerHeight-120
-      const w=Math.min(preset[name][0],aw-(aw<980?18:174)),h=Math.min(preset[name][1],ah-(ah<590?14:50))
-      const shift=20*(list.length%3)
-      const next=clampWin({name,x:Math.floor((aw-w)/2-(aw>980?29:0)+shift),y:Math.floor((ah-h)/2+shift/2),
-        w,h,max:['editor','studio','produce'].includes(name)||aw<930||ah<485,min:false},aw,ah)
-      return [...list,next]
+      return [...list,newFrame(name,list.length,areaEl)]
     })
   },[])
   const settings=(v:SettingsTab='general')=>{setTab(v);open('settings')}
@@ -232,7 +223,7 @@ function Desk(){
     const result=await act<Data&{upgrade?:{report:string;warnings:number;stats:{assets:number;films:number;chats:number}}}>('workspace',{op:upgrade?'upgrade':op,fromSaved,withChat:choice==='checked'}).finally(()=>setImporting(false))
     if(result?.lib){
       refreshed.current++
-      setWindows([]);setProduction({seq:0});setState(result);setEditor({seq:0});setCut({seq:0});setBulk({seq:0});setInsight({seq:0});setLibrary({seq:0});setAuto('');setJobId(undefined)
+      showDesktop(false);select(undefined);setWindows([]);setProduction({seq:0});setState(result);setEditor({seq:0});setCut({seq:0});setBulk({seq:0});setInsight({seq:0});setLibrary({seq:0});setAuto('');setJobId(undefined)
       const u=result.upgrade
       if(u)void ask({title:'已打开新版副本',description:`已核验 ${u.stats.assets} 个素材和 ${u.stats.films} 个工程，导入 ${u.stats.chats} 条旧会话。有 ${u.warnings} 项提示。报告保存在 ${u.report}`,accept:'知道了'})
       else toast('已打开工作区')
@@ -255,7 +246,7 @@ function Desk(){
       if(event==='prepare-exit'){
         if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
         document.body.inert=true
-        void flushStudio().then(ok=>call('window.flushed',{token:data,ok})).catch(()=>{document.body.inert=false})
+        void Promise.all([flushStudio(),flushDesktop()]).then(([ok])=>call('window.flushed',{token:data,ok})).catch(()=>{document.body.inert=false})
       }else if(event==='resume'){document.body.inert=false}
       else if(event==='runtime'){setStatus((data as Environment).busy||'正在连接素材库');patch({env:data})}
       else if(event==='prefs')patch({prefs:data})
@@ -282,19 +273,16 @@ function Desk(){
         if(!job.workflow&&job.state==='done'&&['export','download','migration','backup','scan','render','pack','unpack'].includes(job.kind))toast(job.message||job.name+' · 已完成')
       }
     })
-    const resize=()=>{
-      const el=area.current
-      if(el)setWindows(list=>list.map(w=>clampWin(w,el.clientWidth,el.clientHeight)))
-    }
     const time=setInterval(()=>setTimed(new Date()),10000)
-    window.addEventListener('resize',resize)
     void refresh()
-    return ()=>{unlisten();clearInterval(time);window.removeEventListener('resize',resize)}
-  },[open,refresh,toast])
+    return ()=>{unlisten();clearInterval(time)}
+  },[open,refresh,toast,flushDesktop])
   useEffect(()=>{
     const box=area.current
     if(!box)return
-    const observer=new ResizeObserver(()=>setWindows(list=>list.map(w=>clampWin(w,box.clientWidth,box.clientHeight))))
+    const observer=new ResizeObserver(()=>{
+      setBounds({width:box.clientWidth,height:box.clientHeight})
+    })
     observer.observe(box)
     return ()=>observer.disconnect()
   },[])
@@ -302,25 +290,51 @@ function Desk(){
     if(!state)return
     document.documentElement.dataset.theme=state.prefs.theme
   },[state?.prefs.theme])
-  useEffect(()=>{
-    const keyboard=(e:KeyboardEvent)=>{
-      if(dialog){
-        if(e.key==='Escape'){dialog.finish();setDialog(undefined)}
-        return
-      }
-      if(e.key==='Escape'&&menu){setMenu(false);return}
-      if(!e.ctrlKey&&!e.metaKey||e.isComposing)return
-      if(e.key==='q'){e.preventDefault();os('close')}
-      if(e.key===','){e.preventDefault();settings()}
-      if(e.key==='o'&&lib){e.preventDefault();void openLocal(true)}
-      if(e.key==='j'&&lib){e.preventDefault();open('tasks')}
-      if(e.key==='m'&&app){e.preventDefault();change(app,{min:true})}
-      if(/^[1-8]$/.test(e.key)&&lib){e.preventDefault();open(dock[Number(e.key)-1])}
+  useWindowKeydown(e=>{
+    if(e.defaultPrevented||e.isComposing)return
+    if(dialog){
+      if(e.key==='Escape'){e.preventDefault();dialog.finish();setDialog(undefined)}
+      return
     }
-    window.addEventListener('keydown',keyboard)
-    return ()=>window.removeEventListener('keydown',keyboard)
+    if(e.key==='Escape'&&selected){select(undefined);return}
+    if(e.key==='Escape'&&showing){showDesktop(false);return}
+    if(!e.ctrlKey&&!e.metaKey||importing)return
+    if(e.altKey&&e.code==='KeyD'&&state){e.preventDefault();if(!e.repeat)toggleDock();return}
+    if(e.altKey||e.shiftKey)return
+    if(e.key==='q'){e.preventDefault();os('close')}
+    if(e.key===','){e.preventDefault();settings()}
+    if(e.key==='o'&&lib){e.preventDefault();void openLocal(true)}
+    if(e.key==='j'&&lib){e.preventDefault();open('tasks')}
+    if(e.key==='m'&&app){e.preventDefault();if(!e.repeat)minimize(app)}
+    if(e.key==='w'&&app){
+      e.preventDefault()
+      if(!e.repeat&&!document.querySelector('.focused .shade,.focused [role=dialog]'))void close(app)
+    }
+    if(/^[1-8]$/.test(e.key)&&lib){e.preventDefault();open(tools[Number(e.key)-1])}
   })
-  const change=(name:AppName,p:any)=>setWindows(list=>list.map(w=>w.name===name?{...w,...p}:w))
+  useEffect(()=>{
+    if(!menu)return
+    const hide=()=>setMenu(undefined)
+    const escape=(e:KeyboardEvent)=>{
+      if(e.key!=='Escape')return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const selector=typeof menu==='string'?'.menu-zone>button[aria-expanded=true]':
+        menu.source==='dock'?menu.item?'[data-app="'+menu.item+'"]':'.dock-divider':
+        menu.item?'[data-shortcut="'+menu.item+'"]':'.desktop-link'
+      document.querySelector<HTMLElement>(selector)?.focus({preventScroll:true})
+      hide()
+    }
+    window.addEventListener('blur',hide)
+    window.addEventListener('resize',hide)
+    window.addEventListener('keydown',escape,true)
+    return ()=>{
+      window.removeEventListener('blur',hide)
+      window.removeEventListener('resize',hide)
+      window.removeEventListener('keydown',escape,true)
+    }
+  },[menu])
+  const change=(name:AppName,p:Partial<WindowState>)=>setWindows(list=>list.map(w=>w.name===name?{...w,...p}:w))
   const close=async(name:AppName)=>{
     if(name==='studio'){
       if(!await flushStudio()&&!await ask({title:'仍有内容未保存',description:unsaved,accept:'放弃并关闭',danger:true}))return
@@ -331,7 +345,13 @@ function Desk(){
     if(name==='analyze')setInsight({seq:0})
     setWindows(list=>list.filter(w=>w.name!==name))
   }
-  const minimize=()=>setWindows(list=>list.map(w=>({...w,min:true})))
+  const toggleDesktop=()=>{
+    setMenu(undefined)
+    select(undefined)
+    showDesktop(!!front&&!showing)
+  }
+  const minimize=(name:AppName)=>change(name,{min:true})
+  const toggleDock=()=>desktop.change({dockAutoHide:!options.dockAutoHide})
   const os=(action:string)=>void act('window',{action})
   const selectProject=(lastProject:string)=>void act('prefs',{lastProject})
   const contents=(name:AppName)=>{
@@ -350,27 +370,56 @@ function Desk(){
     }
   }
   const dismiss=(v?:string)=>{dialog?.finish(v);setDialog(undefined)}
-  return <Studio.Provider value={{data:state!,lib:lib!,app,project,selectProject,open,view,edit,film,analyze,batch,settings,produce,task,toast,act,ask,refresh,qr,openLocal,workspace}}>
-    <main className={'desktop '+(['studio','produce'].includes(app)?'in-studio':'')} onPointerDown={e=>{if(menu&&!(e.target as HTMLElement).closest('.menu-zone'))setMenu(false)}}>
-      <div className="wallpaper"/>
-      <div className="topbar" onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))os('maximize')}}>
+  const popup=typeof menu==='object'?menu:undefined
+  const item=popup?.item
+  const target=windows.find(w=>w.name===item)
+  const opened=windows.map(w=>w.name)
+  const dockStyle={
+    '--preferred-size':options.dockSize+'px','--magnify':options.dockMagnification/100,
+    '--dock-count':options.dockOrder.length+1+Number(opened.includes('tasks'))
+  } as CSSProperties
+  const showLabel=showing?'恢复窗口':'显示桌面'
+  return <Studio.Provider value={{desktop,data:state!,lib:lib!,app,project,selectProject,open,view,edit,film,analyze,batch,settings,produce,task,toast,act,ask,refresh,qr,openLocal,workspace}}>
+    <main className="desktop" data-dock={options.dockPosition} data-autohide={options.dockAutoHide} style={dockStyle}
+      onPointerDownCapture={e=>{
+        const el=e.target as Element
+        if(menu&&el!==area.current&&!el.closest('.menu-zone,.desktop-pop'))setMenu(undefined)
+        if(selected&&!el.closest('[data-item=desktop],.desktop-pop')&&el!==area.current)select(undefined)
+      }}>
+      <Wallpaper/>
+      <div className="topbar" inert={blocked} onDoubleClick={e=>{if(!(e.target as HTMLElement).closest('button'))os('maximize')}}>
         <div className="menu-zone">
-          <button className="brand" onClick={()=>setMenu(!menu)}><img src="icon.png"/>棠剪</button>
-          {menu&&<div className="top-menu pop">
+          <button className="brand" aria-expanded={menu==='brand'} onClick={()=>setMenu(menu==='brand'?undefined:'brand')}><img src="icon.png"/>棠剪</button>
+          {menu==='brand'&&<PopupMenu className="top-menu" dismiss={()=>setMenu(undefined)}>
             <strong>棠剪 · 视频工作台 <small>v{state?.version}</small></strong>
-            <button disabled={!lib} onClick={()=>{setMenu(false);void openLocal(true)}}><FolderOpen/>打开本地文件 <kbd>Ctrl O</kbd></button>
+            <button disabled={!lib} onClick={()=>void openLocal(true)}><FolderOpen/>打开本地文件 <kbd>Ctrl O</kbd></button>
             <button onClick={()=>settings('runtime')} disabled={!state}><RefreshCw/>运行环境</button>
             <button onClick={()=>settings('storage')} disabled={!state}><SquareStack/>工作区与备份</button>
             <hr/>
-            <button onClick={()=>{minimize();setMenu(false)}}><PanelTop/>显示桌面</button>
+            <button onClick={()=>settings('desktop')} disabled={!state}><DockIcon/>桌面与程序坞</button>
+            <button onClick={toggleDesktop} disabled={!front}><PanelTop/>{showLabel}</button>
             <button onClick={()=>os('close')}><X/>关闭棠剪 <kbd>Ctrl Q</kbd></button>
             {api.native&&lib&&<button onClick={async()=>{
-              setMenu(false)
               if(await ask({title:'停止后台任务并退出',description:'中断本工作区的制作和下载。下次打开后可检查并继续制作。只关闭窗口可让任务在后台继续。',danger:true,accept:'停止并退出'}))os('interrupt')
             }}><AlertCircle/>停止后台任务并退出</button>}
-          </div>}
+          </PopupMenu>}
         </div>
-        <button className="desktop-link" onClick={minimize}><LayoutGrid/>桌面</button>
+        <button className="desktop-link" title={showLabel} aria-pressed={showing} onClick={toggleDesktop}><LayoutGrid/>{showing?'恢复窗口':'桌面'}</button>
+        <div className="menu-zone">
+          <button aria-expanded={menu==='windows'} onClick={()=>setMenu(menu==='windows'?undefined:'windows')}>窗口</button>
+          {menu==='windows'&&<PopupMenu className="top-menu window-menu" dismiss={()=>setMenu(undefined)}>
+            <button disabled={!app} onClick={()=>app&&minimize(app)}><Minus/>最小化<kbd>Ctrl M</kbd></button>
+            <button disabled={!app} onClick={()=>app&&change(app,{max:!front?.max})}><Maximize2/>{front?.max?'还原':'填充'}</button>
+            <button disabled={!app} onClick={()=>app&&close(app)}><X/>关闭窗口<kbd>Ctrl W</kbd></button>
+            <hr/><button disabled={!front} onClick={toggleDesktop}><PanelTop/>{showLabel}</button>
+            {windows.length>0&&<hr/>}
+            {windows.map(w=>{
+              const Icon=icons[w.name]
+              return <button key={w.name} onClick={()=>open(w.name)}><Icon/>{labels[w.name]}
+                {app===w.name?<Check className="spacer"/>:w.min?<small className="spacer">已最小化</small>:null}</button>
+            })}
+          </PopupMenu>}
+        </div>
         <button disabled={!lib} onClick={()=>open('produce')}>制作中心</button>
         <button disabled={!lib} onClick={()=>open('tasks')}>任务{jobs.length>0&&<b className="count">{jobs.length}</b>}</button>
         <button disabled={!state} onClick={()=>settings()}>设置</button>
@@ -389,14 +438,18 @@ function Desk(){
           <IconButton title="退出棠剪" onClick={()=>os('close')}><X/></IconButton>
         </div>
       </div>
-      <div className="window-area" ref={area}>
-        {lib&&!app&&<ProductionHome/>}
-        {lib&&!app&&state?.prefs.shortcuts!==false&&<nav aria-label="桌面快捷方式" className="desktop-apps">
-          {tools.map(name=><button key={name} aria-label={'打开'+labels[name]} onClick={()=>open(name)}>
-            <Mark name={name}/><span>{labels[name]}</span>
-          </button>)}
-        </nav>}
-        {lib&&<div className="folders">{(['raw','clip'] as const).map(k=><button key={k} onClick={()=>view(undefined,k)}><FolderIcon kind={k}/>{k==='raw'?'原始素材':'个人素材'}</button>)}</div>}
+      <div className="window-area" ref={area} inert={blocked}
+        onClick={e=>{
+          if(e.target!==e.currentTarget)return
+          if(menu)setMenu(undefined)
+          else if(selected)select(undefined)
+          else if(front&&options.wallpaperClick)toggleDesktop()
+        }}
+        onContextMenu={e=>{if(state&&e.target===e.currentTarget){select(undefined);setMenu(popupAt(e,'desktop'))}}}>
+        {lib&&<div key={lib.id} className="desktop-items">
+          <div hidden={!!app||!options.desktopComposer}><ProductionHome/></div>
+          <DesktopIcons selected={selected} select={select} showMenu={setMenu}/>
+        </div>}
         {!lib&&<div className="welcome">
           <img src="icon.png"/><h1>棠剪</h1>
           {!state&&!fault?<><p><Spinner/> {status}</p><p>正在连接本地视频引擎</p></>:state?.legacyFormat?
@@ -412,27 +465,40 @@ function Desk(){
               <small>{state.prefs.workspace||state.suggested}</small></>:
             <><p>{fault}</p><button className="btn" onClick={refresh}>重新连接</button></>}
         </div>}
-        {state&&windows.filter(w=>lib||w.name==='settings').map(w=><DesktopFrame key={w.name} state={w} active={w.name===app}
+        {state&&windows.filter(w=>lib||w.name==='settings').map(w=><DesktopFrame key={w.name} state={showing?{...w,min:true}:w} bounds={bounds} active={w.name===app}
           update={p=>change(w.name,p)} close={()=>close(w.name)} focus={()=>open(w.name)}>{contents(w.name)}</DesktopFrame>)}
       </div>
-      <div className="dock-area">
-        <nav className="dock" aria-label="应用程序">
-          {dock.map(name=><button title={labels[name]} data-app={name} key={name} disabled={!lib&&name!=='settings'||!state} className={app===name?'active':''}
-            onClick={()=>app===name?change(name,{min:true}):open(name)}><Mark name={name}/><span>{labels[name]}</span>
-            {windows.some(w=>w.name===name)&&<i className="running-dot"/>}
-            {name==='download'&&jobs.some(j=>j.kind==='download')&&<b className="badge">{jobs.filter(j=>j.kind==='download').length}</b>}
-            {name==='agent'&&state?.chat.busy&&<b className="badge"><Spinner/></b>}
-          </button>)}
-        </nav>
-      </div>
-      {notice&&<button role="status" className={'toast '+(notice.bad?'bad':'')} onClick={()=>setNotice(undefined)}>{notice.bad?<AlertCircle/>:<CheckCircle2/>}<span>{notice.text}</span><X/></button>}
+      <Dock opened={opened} blocked={blocked} minimize={minimize} menu={popup?.source==='dock'} showMenu={setMenu}/>
+      <WindowSwitcher opened={opened} blocked={!!menu||blocked}/>
+      {popup&&<PopupMenu at={popup} dismiss={()=>setMenu(undefined)}>
+        {item&&<>
+          <button disabled={!lib&&item!=='settings'} onClick={()=>item==='raw'||item==='clip'?view(undefined,item):open(item)}>
+            <FolderOpen/>{target?(target.min||showing?'恢复窗口':'置于前台'):'打开'}
+          </button>
+          {target&&!target.min&&!showing&&<button onClick={()=>minimize(target.name)}><Minus/>最小化窗口</button>}
+          {target&&<button onClick={()=>close(target.name)}><X/>关闭窗口</button>}
+          <hr/>
+        </>}
+        {popup.source==='dock'?<button onClick={toggleDock}><PanelTop/>{options.dockAutoHide?'关闭自动隐藏':'开启自动隐藏'}<kbd>Ctrl Alt D</kbd></button>:
+          <button onClick={()=>desktop.change({desktopComposer:!options.desktopComposer})}><LayoutGrid/>{options.desktopComposer?'隐藏':'显示'}「制作新视频」</button>}
+        <button onClick={()=>settings('desktop')}><DockIcon/>桌面与程序坞设置…</button>
+      </PopupMenu>}
+      {notice&&<button role="status" inert={blocked} className={'toast '+(notice.bad?'bad':'')} onClick={()=>setNotice(undefined)}>{notice.bad?<AlertCircle/>:<CheckCircle2/>}<span>{notice.text}</span><X/></button>}
       {importing&&<div className="shade"><div className="modal" role="status"><h2>正在导入副本</h2><p>正在复制素材并逐项校验，请保持工作盘连接。原目录会保留。</p></div></div>}
       {dialog&&<div className="shade" onPointerDown={e=>{if(e.target===e.currentTarget)dismiss()}}>
-        <div className="modal" role="dialog" aria-label={dialog.title}>
+        <div className="modal" role="dialog" aria-modal="true" aria-label={dialog.title} onKeyDown={e=>{
+          if(e.key!=='Tab'&&e.code!=='Tab')return
+          const items=e.currentTarget.querySelectorAll<HTMLElement>('input:enabled,button:enabled')
+          const first=items[0],last=items[items.length-1]
+          if(document.activeElement===(e.shiftKey?first:last)){
+            e.preventDefault()
+            ;(e.shiftKey?last:first).focus()
+          }
+        }}>
           <h2>{dialog.title}</h2>{dialog.description&&<p>{dialog.description}</p>}
-          {dialog.option&&<label className="row"><input type="checkbox" checked={!!dialog.checked} onChange={e=>setDialog({...dialog,checked:e.target.checked})}/>{dialog.option}</label>}
+          {dialog.option&&<label className="row"><Checkbox checked={!!dialog.checked} change={checked=>setDialog({...dialog,checked})}/>{dialog.option}</label>}
           {dialog.value!==undefined&&<input value={dialog.value} aria-label={dialog.title} autoFocus onChange={e=>setDialog({...dialog,value:e.target.value})} onKeyDown={e=>triggerDialog(e,()=>dismiss(dialog.value?.trim()))}/>}
-          <footer className="row end"><button className="btn" onClick={()=>dismiss()}>取消</button>
+          <footer className="row end"><button autoFocus={dialog.value===undefined&&dialog.danger} className="btn" onClick={()=>dismiss()}>取消</button>
             <button autoFocus={dialog.value===undefined&&!dialog.danger} className={'btn '+(dialog.danger?'danger':'primary')} disabled={dialog.value!==undefined&&!dialog.value.trim()} onClick={()=>dismiss(dialog.checked?'checked':dialog.value===undefined?'yes':dialog.value.trim())}>{dialog.accept||'确认'}</button></footer>
         </div>
       </div>}

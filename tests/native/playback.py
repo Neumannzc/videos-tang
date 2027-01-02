@@ -17,7 +17,7 @@ def trace(count,delay,rate,mute,with_audio,env):
                 const params=arguments[0], marks={}, start=performance.now()
                 const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve))
                 function mark(name){marks[name]??=Math.round(performance.now()-start)}
-                document.querySelector('.open-asset').click()
+                document.querySelector('.open-asset').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}))
                 let el
                 for(let k=0;k<500;k++){
                   if(el=document.querySelector('.detail-media video'))break

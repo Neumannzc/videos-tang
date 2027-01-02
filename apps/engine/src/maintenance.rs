@@ -45,20 +45,51 @@ fn meta_for(rel: &Path) -> Result<V> {
     }
     Ok(meta)
 }
-fn old_extra(path: PathBuf, name: &str) -> V {
-    if !fs::symlink_metadata(&path).is_ok_and(|m| m.is_file() && m.len() < MAX_JSON) {
+fn legacy_assignment(source: &str, name: &str) -> Option<V> {
+    // The old viewer writes a const followed by plain JSON. Its notes file
+    // starts with an explanatory comment. Never evaluate the script.
+    let mut rest = source.trim_start_matches('\u{feff}').trim_start();
+    loop {
+        if let Some(comment) = rest.strip_prefix("//") {
+            rest = comment
+                .split_once(['\n', '\r', '\u{2028}', '\u{2029}'])?
+                .1
+                .trim_start();
+        } else if let Some(comment) = rest.strip_prefix("/*") {
+            rest = comment.split_once("*/")?.1.trim_start();
+        } else {
+            break;
+        }
+    }
+    let (key, data) = rest.split_once('=')?;
+    if key.split_whitespace().ne(["const", name]) {
+        return None;
+    }
+    let value: V = serde_json::from_str(data.trim().trim_end_matches(';')).ok()?;
+    match name {
+        "catalog" if value.is_array() => Some(value),
+        "extras" if value.is_object() => Some(value),
+        _ => None,
+    }
+}
+fn old_extra(path: PathBuf, name: &str, issues: &mut Vec<String>) -> V {
+    use std::io::Read;
+    if matches!(path.try_exists(), Ok(false)) {
         return V::Null;
     }
-    fs::read_to_string(path)
-        .ok()
-        .and_then(|s| {
-            let (key, data) = s.split_once('=')?;
-            if key.split_whitespace().collect::<Vec<_>>() != ["const", name] {
-                return None;
-            }
-            serde_json::from_str(data.trim().trim_end_matches(';')).ok()
-        })
-        .unwrap_or_default()
+    let mut source = String::new();
+    let result = open_regular(&path).ok().and_then(|file| {
+        let bytes = file.take(MAX_JSON).read_to_string(&mut source).ok()?;
+        if bytes as u64 >= MAX_JSON {
+            return None;
+        }
+        legacy_assignment(&source, name)
+    });
+    result.unwrap_or_else(|| {
+        let file = path.file_name().unwrap_or_default().to_string_lossy();
+        issues.push(format!("无法读取 {file}，部分笔记、评论或作品信息可能缺失"));
+        V::Null
+    })
 }
 fn read_legacy(root: &Path) -> Result<V> {
     let mut rows = vec![];
@@ -69,18 +100,27 @@ fn read_legacy(root: &Path) -> Result<V> {
         let notes = old_extra(
             inside(root, "bilibili-materials/assets/notes.js")?,
             "extras",
+            &mut issues,
         );
         let videos = old_extra(
             inside(root, "bilibili-materials/assets/videos.js")?,
             "catalog",
+            &mut issues,
         );
         let bv = regex::Regex::new(r"^BV[A-Za-z0-9]{10}$")?;
-        for line in fs::read_to_string(catalog)?
-            .lines()
-            .filter(|s| !s.trim().is_empty())
-        {
+        for (index, line) in fs::read_to_string(catalog)?.lines().enumerate() {
+            if line.trim().is_empty() {
+                continue;
+            }
             let r = (|| -> Result<V> {
-                let row: V = serde_json::from_str(line)?;
+                let mut row: V = serde_json::from_str(line)?;
+                if let Some(part) = row["page"].as_str() {
+                    ensure!(
+                        !part.starts_with('0') && part.bytes().all(|b| b.is_ascii_digit()),
+                        "分 P 无效"
+                    );
+                    row["page"] = json!(part.parse::<i64>().context("分 P 无效")?);
+                }
                 let page = row.range("page", 0, 1, 100000)?;
                 ensure!(bv.is_match(row.s("bvid")), "作品编号无效");
                 let rel = Path::new(row.field("path")?);
@@ -121,7 +161,7 @@ fn read_legacy(root: &Path) -> Result<V> {
             })();
             match r {
                 Ok(v) => rows.push(v),
-                Err(e) => issues.push(e.to_string()),
+                Err(e) => issues.push(format!("索引.jsonl 第 {} 行无效（{e}）", index + 1)),
             }
         }
     }
@@ -163,7 +203,7 @@ fn read_legacy(root: &Path) -> Result<V> {
                 .map(|m| (m.len(), m.ino(), m.mtime(), m.mtime_nsec())),
         );
     }
-    let signature = sha(serde_json::to_vec(&(&rows, states))?);
+    let signature = sha(serde_json::to_vec(&(&rows, states, &issues))?);
     Ok(json!({"root":root,"signature":signature,"rows":rows,"issues":issues}))
 }
 fn legacy_origin(row: &V) -> String {
@@ -845,6 +885,38 @@ impl Engine {
             "pack" => self.pack(input, c),
             "unpack" => self.unpack(input, c),
             _ => bail!("未知维护操作"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn legacy_json_accepts_commented_assignments() {
+        let text = "\u{feff}// 作品=编号\r\n/* 旧库 */\n// 第二行\nconst extras = {\"text\":\"a=b // 原样保留\"};\n";
+        assert_eq!(
+            legacy_assignment(text, "extras"),
+            Some(json!({"text":"a=b // 原样保留"}))
+        );
+        assert_eq!(
+            legacy_assignment("const catalog=[];", "catalog"),
+            Some(json!([]))
+        );
+    }
+
+    #[test]
+    fn legacy_json_rejects_expressions_and_incorrect_shapes() {
+        for invalid in [
+            "// const extras = {};",
+            "/* const extras = {};",
+            "const extras = readNotes();",
+            "const extras = {}; readNotes();",
+            "const extras = [];",
+            "const other = {};",
+        ] {
+            assert!(legacy_assignment(invalid, "extras").is_none(), "{invalid}");
         }
     }
 }

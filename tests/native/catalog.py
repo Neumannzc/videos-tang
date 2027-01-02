@@ -124,6 +124,14 @@ def legacy():
         idx=src/'索引.jsonl'
         row=dict(path='视频/作品.mp4',bvid='BV0000000011',page=2,topic='城市',title='开场',author='作者')
         idx.write_text(encode(row)+'\n')
+        # The original web library prefixes its JSON assignment with a comment.
+        # The part-specific notes have different fields from the base record.
+        assets=src/'assets';assets.mkdir()
+        key=row['bvid']+':2'
+        extras={key:dict(comments=[dict(name='读者',text='第二段')],note=dict(point='起点',clips=[[2,'街道']]))}
+        notes=assets/'notes.js'
+        notes.write_text('\ufeff// BV = 作品号，分 P 使用冒号。\r\nconst extras = '+encode(extras)+';\n')
+        (assets/'videos.js').write_text('/* 旧列表 */\nconst catalog = '+encode([dict(key=key,description='素材说明')])+';\n')
         with sqlite3.connect(db) as con:
             con.execute("CREATE TABLE clips(id TEXT,deleted INTEGER,cat TEXT, sub TEXT,name TEXT,source TEXT,start INT,end INT,cleanup TEXT)")
             con.execute("INSERT INTO clips VALUES('01',NULL,'城市','片头','片段',?,100,1010,?)",(str(raw),encode(dict(mode="original",boxes=[]))))
@@ -142,8 +150,18 @@ def legacy():
         a=next(it for it in current.values() if it['kind']=='raw')
         b=next(it for it in current.values() if it['kind']=='clip')
         assert a['title']=='重命名' and a['page']==2 and a['author']=='作者'
+        assert a['note']=='起点\n\n2 秒 · 街道' and a['comments']==extras[key]['comments']
+        assert a['description']=='素材说明'
         assert b['clip']['source']==a['id'] and b['clip']['start']==100 and b['sub']=='片头',b
+        idx.write_text(encode(dict(row,title='重命名',page='2'))+'\n')
+        assert not preview()['issues']
         assert not migrate(preview())['skipped'] and len(media(s))==2
+        saved_notes=notes.read_bytes()
+        notes.write_text('const extras = readNotes();\n')
+        bad=preview()
+        assert any('notes.js' in warning for warning in bad['issues'])
+        notes.write_bytes(saved_notes)
+        s('migration',dict(signature=bad['signature']),True,fail=True)
         original=sha(raw)
         shutil.copyfile(fixture(s.folder,2),raw)
         other=fixture(s.folder,5).rename(folder/'第二段.mp4')
@@ -153,7 +171,8 @@ def legacy():
         assert stale['skipped']==1 and sha(path(s,a))==original and len(media(s))==3,stale
         newest=next(x for x in media(s).values() if x['title']=='第二段')
         assert not newest.get('clip') and clip.exists() and other.exists()
-        emit(step='legacy',changedPreviewBlocked=True,source=True,versionsSeparated=True,reimport=True)
+        emit(step='legacy',changedPreviewBlocked=True,source=True,versionsSeparated=True,reimport=True,
+             notesAndComments=True,malformedExtrasReported=True)
 def pages():
     from catalog_scale import PROJECT,execute,identity,seed
     with Service() as s:

@@ -378,13 +378,16 @@ impl Engine {
         ensure!(a.is_object(), "请提供参数对象");
         let r = match method {
             "snapshot" => {
+                // Replay changes that arrive while the snapshot is assembled,
+                // including a job that finishes after we read the catalog.
+                let sequence = self.stamp();
                 let lib = self.snapshot(a)?;
                 let env = self.runtime.state();
                 let models = self.agent.models()?;
                 let chat = self.agent.state();
                 let busy = self.busy();
                 json!({"lib":lib,"env":env,"chat":chat,"logged":self.runtime.logged(),"temporaryLogin":self.runtime.temporary(),"models":models,
-      "busy":busy,"version":VERSION,"sequence":self.stamp(),"problem":""})
+      "busy":busy,"version":VERSION,"sequence":sequence,"problem":""})
             }
             "source.step" => self.adjacent(a)?,
             "review.compare" => self.compare_review(a)?,

@@ -3,7 +3,7 @@
   const local = location.protocol === 'file:';
   const origin = 'http://127.0.0.1:18766';
   const link = $('link'), folder = $('folder'), mode = $('mode');
-  let key, poll, debounce, busy = false, online = false, revision = 0;
+  let key, job, poll, debounce, busy = false, online = false, revision = 0;
 
   function loadKey() {
     return new Promise((resolve, reject) => {
@@ -27,7 +27,7 @@
       return request(name, body, false);
     }
     const data = await response.json();
-    if (!response.ok && !(response.status === 409 && data.status === 'running')) {
+    if (!response.ok) {
       throw new Error(data.message || '操作未完成。');
     }
     return data;
@@ -79,9 +79,9 @@
     } catch(e) { report(e); }
     finally { $('choose').disabled = false; }
   };
-  $('open').onclick = () => request('open', {}).catch(report);
+  $('open').onclick = () => request('open', {job}).catch(report);
 
-  function render(state) {
+  function render(state, pollStatus = true) {
     clearTimeout(poll);
     busy = state.status === 'running';
     $('fields').disabled = busy || !online;
@@ -101,10 +101,11 @@
           message += ' / ' + bytes(state.total);
         }
       }
-      poll = setTimeout(check, 900);
+      if (pollStatus) poll = setTimeout(check, 900);
     } else if (state.path) {
       message = [state.status === 'existing' ? '文件已存在' : '已保存', state.site,
-        state.width && state.width + ' × ' + state.height, state.size && bytes(state.size)].filter(Boolean).join(' · ');
+        state.width && state.width + ' × ' + state.height, state.size && bytes(state.size),
+        state.warning].filter(Boolean).join(' · ');
     }
     $('message').textContent = message || '';
   }
@@ -112,18 +113,29 @@
     online = false;
     key = null;
     $('fields').disabled = true;
+    $('support').hidden = true;
     $('offline').hidden = false;
     clearTimeout(poll);
   }
   async function check() {
-    try { render(await request('status')); }
-    catch { offline(); }
+    try {
+      const state = await request('status');
+      if (job && job !== state.job) {
+        job = null;
+        render({status:'error', message:'下载任务已切换，请在原保存目录核对结果。'});
+        return;
+      }
+      job = state.job;
+      render(state);
+    } catch { offline(); }
   }
   async function connect() {
+    $('retry').disabled = true;
     try {
       const config = await request('config');
       online = true;
-      $('offline').hidden = $('support').hidden = false;
+      $('offline').hidden = true;
+      $('support').hidden = false;
       $('sites').textContent = config.sites.join('、');
       $('topics').replaceChildren(...(config.topics || []).map(t => new Option(t, t)));
       let last;
@@ -131,15 +143,18 @@
       folder.value ||= last || config.folder;
       await check();
     } catch { offline(); }
+    finally { $('retry').disabled = false; }
   }
   $('retry').onclick = connect;
   $('form').onsubmit = async e => {
     e.preventDefault();
     if (busy || !online) return;
     const data = {link:link.value, ...(mode.checked ? {topic:$('topic').value} : {folder:folder.value})};
-    $('fields').disabled = true;
+    job = null;
+    render({status:'running', stage:'正在提交'}, false);
     try {
       const state = await request('download', data);
+      job = state.job;
       if (data.folder) {
         try { localStorage.setItem('tang.download.folder', data.folder); } catch {}
       }

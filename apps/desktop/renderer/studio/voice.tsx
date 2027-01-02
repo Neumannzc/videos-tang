@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react'
 import {Mic,Square} from 'lucide-react'
-import {call,clock,desk,Spinner,type Asset} from '../common'
+import {Checkbox,call,clock,desk,useWindowKeydown,Spinner,type Asset} from '../common'
 import {cutDesk,type PreparedTake} from './cut'
 import {beforeLeaving} from './saving'
 
 // 48 kHz, mono, 16-bit PCM stays below the desktop's 96 MiB recording cap.
-const rate=48000,maximum=17*60*1000
+const rate=48000,maximum=17*60*1000,checkAfter=8000
 function wave(blocks:Int16Array[],frames:number){
   const bytes=new Uint8Array(44+frames*2),view=new DataView(bytes.buffer)
   const word=(at:number,n:number)=>view.setUint16(at,n,true)
@@ -25,13 +25,53 @@ function wave(blocks:Int16Array[],frames:number){
   return bytes
 }
 
-type Capture={dispose:()=>void;finish:()=>void}
+// A Worklet can receive delayed microphone samples even with a continuous
+// frame counter. Compare against the same authorized track, never a second
+// device. The reference is optional and is discarded on cancellation.
+function startReference(stream:MediaStream){
+  try{
+    const recorder=new MediaRecorder(stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:128000})
+    const parts:Blob[]=[]
+    let size=0,valid=true
+    const discard=()=>{valid=false;parts.length=0}
+    recorder.onerror=discard
+    recorder.ondataavailable=e=>{
+      if(!valid||!e.data.size)return
+      size+=e.data.size
+      if(size>32*1024*1024){discard();return}
+      parts.push(e.data)
+    }
+    const started=performance.now()
+    recorder.start(100)
+    return {started,stop(keep=false){
+      if(recorder.state==='inactive')return
+      if(!keep||!valid){
+        discard()
+        try{recorder.stop()}catch{/* The input may have ended already. */}
+        return
+      }
+      return new Promise<Uint8Array|undefined>(resolve=>{
+        const timer=window.setTimeout(()=>{discard();resolve(undefined)},3000)
+        recorder.onstop=async()=>{
+          try{
+            resolve(valid&&size>=25?new Uint8Array(await new Blob(parts).arrayBuffer()):undefined)
+          }catch{resolve(undefined)}
+          finally{clearTimeout(timer);discard()}
+        }
+        recorder.stop()
+      }).catch(()=>undefined)
+    }}
+  }catch{return undefined}
+}
+
+type Recording=Asset&{voiceSync?:{status:'stable'|'review'|'aligned'|'unchecked';driftMs?:number}}
+type Capture={dispose:()=>void;finish:(libraryOnly?:boolean)=>void}
 export function Voice({close}:{close:()=>void}){
   const c=cutDesk(),{app,toast,refresh}=desk()
   const [at]=useState(c.ms),[follow,choose]=useState(false)
   const [elapsed,update]=useState(0),[phase,set]=useState<'ready'|'asking'|'running'|'writing'>('ready')
   const [error,show]=useState('')
-  const [lagged,warn]=useState(false)
+  const [warning,warn]=useState<''|'delay'|'clock'>('')
   const meter=useRef<HTMLMeterElement>(null)
   const active=useRef<Capture|null>(null)
   const cancel=()=>{
@@ -42,18 +82,21 @@ export function Voice({close}:{close:()=>void}){
   useEffect(()=>()=>{active.current?.dispose()},[])
   useEffect(()=>beforeLeaving(async()=>!active.current),[])
   useEffect(()=>{
-    if(app!=='studio'&&phase!=='writing')cancel()
+    if(app==='studio'||phase==='writing')return
+    // Stop capture on a window switch, but keep the take. Only an explicit
+    // finish in the editor should change the timeline.
+    if(phase==='running')active.current?.finish(true)
+    else cancel()
   },[app])
-  useEffect(()=>{
-    const escape=(e:KeyboardEvent)=>{if(e.key==='Escape')cancel()}
-    window.addEventListener('keydown',escape)
-    return ()=>window.removeEventListener('keydown',escape)
+  useWindowKeydown(e=>{
+    if(e.key==='Escape'&&app==='studio'&&!e.defaultPrevented&&!e.isComposing&&!document.querySelector('.desktop>.shade'))cancel()
   })
   const start=async()=>{
     if(active.current)return
-    set('asking');show('');update(0);warn(false)
-    let delayed=false
+    set('asking');show('');update(0);warn('')
+    let delayed=false,discontinuous=false,libraryOnly=false
     let prepared:PreparedTake|undefined
+    let reference:ReturnType<typeof startReference>,leadMs=-1
     let stream:MediaStream|undefined,audio:AudioContext|undefined,node:AudioWorkletNode|undefined,record:MediaRecorder|undefined
     let raf=0,timer=0,deadline=0,finished=false,disposed=false
     const alive=()=>!disposed&&active.current===session
@@ -62,6 +105,7 @@ export function Voice({close}:{close:()=>void}){
       c.take.current.at=undefined;c.take.current.lead=undefined;c.take.current.painted=undefined
       prepared?.release();prepared=undefined
       if(node){node.port.onmessage=null;node.port.close();node.disconnect();node=undefined}
+      reference?.stop();reference=undefined
       if(record){
         record.ondataavailable=record.onerror=record.onstop=null
         if(record.state!=='inactive')record.stop()
@@ -80,19 +124,33 @@ export function Voice({close}:{close:()=>void}){
       if(!alive())return
       session.dispose();c.play(false);c.following(false);c.seek(at)
       show(reason);set('ready')
+      if(libraryOnly)toast('切换窗口后未能保存旁白。'+reason,true)
     }
-    const write=async(bytes:Uint8Array)=>{
+    const write=async(bytes:Uint8Array,guide?:Promise<Uint8Array|undefined>)=>{
       if(!alive())return
       set('writing')
       release();c.play(false);c.following(false)
       try{
-        const a=await call<Asset>('studio.record',{bytes})
+        const companion=await guide
+        if(!alive())return
+        const a=await call<Recording>('studio.record',companion?{bytes,reference:companion,leadMs}:{bytes})
         await refresh()
         if(!alive())return
-        const inserted=c.add(a,at)
+        const status=a.voiceSync?.status
+        const review=libraryOnly||discontinuous||status==='review'
+        const unchecked=follow&&(bytes.length-44)>=checkAfter*96&&(!status||status==='unchecked')
+        if(review)c.seek(at)
+        const inserted=!review&&c.add(a,at)
         session.dispose();close()
-        toast(!inserted?'录音已保存到个人素材库，请手动添加。':delayed?
-          '旁白已插入。跟录时画面出现延迟，请回放核对。':'旁白已保存到个人素材库并插入时间线',!inserted||delayed)
+        toast(discontinuous?'录音时钟中断，已保存到个人素材库，未自动插入。请回听核对。':
+          status==='review'?'跟录有时间偏差，原声已保存到个人素材库，未自动插入。请回听核对。':
+          status==='aligned'?'检测到跟录偏移，已将同一麦克风的同步录音'+(inserted?'插入时间线':'保存到个人素材库')+'。请回听核对。':
+          libraryOnly?'切换窗口已停止录音，旁白已保存到个人素材库，未插入时间线。':
+          !inserted?'录音已保存到个人素材库，请手动添加。':
+          unchecked?'旁白已插入，未能核对录音时钟，请回听开头和结尾。':
+          delayed?'旁白已插入。跟录时画面出现延迟，请回放核对。':
+          follow?'旁白已插入，请回放核对开头和结尾的声画同步。':
+          '旁白已保存到个人素材库并插入时间线',discontinuous||status==='review'||(!inserted&&!libraryOnly)||delayed||unchecked)
       }catch(e){fail((e as Error).message)}
     }
     const arm=(ms:number,message:string)=>{
@@ -115,6 +173,7 @@ export function Voice({close}:{close:()=>void}){
       const track=stream.getAudioTracks()[0]
       if(!track||track.readyState!=='live')throw Error('没有可用的输入设备。')
       track.onended=interrupted;track.onmute=interrupted
+      if(follow&&c.length-at>=checkAfter)reference=startReference(stream)
       audio=new AudioContext({sampleRate:rate})
       await audio.resume()
       if(!alive())return
@@ -139,7 +198,8 @@ export function Voice({close}:{close:()=>void}){
           if(frame!==lastFrame){
             const t=at+Math.round(now)
             if(!delayed&&t-(c.take.current.painted??at)>Math.max(160,4000/c.film.fps)){
-              delayed=true;warn(true)
+              delayed=true
+              if(!discontinuous)warn('delay')
             }
             c.take.current.at=t
             c.take.current.frame?.(t)
@@ -149,8 +209,9 @@ export function Voice({close}:{close:()=>void}){
           }
           raf=requestAnimationFrame(tick)
         }
-        session.finish=()=>{
+        session.finish=(saveOnly=false)=>{
           if(!alive()||finished||origin<0)return
+          libraryOnly=saveOnly
           finished=true;stopAt=samples()
           c.play(false);c.time(at+Math.round(stopAt*1000/rate));c.following(false)
           set('writing');clearInterval(timer)
@@ -161,6 +222,7 @@ export function Voice({close}:{close:()=>void}){
         node.port.onmessage=({data})=>{
           if(!alive())return
           if(data.error){interrupted();return}
+          if(data.clockError){discontinuous=true;warn('clock')}
           if(data.ready)void (async()=>{
             try{
               const lead=await prepared?.roll()
@@ -171,6 +233,7 @@ export function Voice({close}:{close:()=>void}){
           })()
           if(data.started!=null){
             origin=data.started;clearTimeout(deadline)
+            if(reference)leadMs=Math.round(performance.now()-reference.started+1000*(origin/rate-audio!.currentTime))
             c.take.current.at=at
             c.following(true);c.play(true);set('running')
             timer=window.setInterval(()=>{update(samples()*1000/rate);sampleMeter()},100)
@@ -179,10 +242,12 @@ export function Voice({close}:{close:()=>void}){
           if(data.block)blocks.push(data.block)
           if(data.limit)session.finish()
           if(data.done!=null){
-            const frames=Math.min(stopAt,data.done)
+            if(stopAt-data.done>rate/c.film.fps)discontinuous=true
+            const frames=discontinuous?data.done:Math.min(stopAt,data.done)
             if(frames<rate*.08){fail('录音时间太短。');return}
-            if(Math.abs(frames-stopAt)>rate/c.film.fps){fail('录音时钟发生中断，请重试。');return}
-            try{void write(wave(blocks,frames))}catch(e){fail((e as Error).message)}
+            const guide=reference?.stop(!discontinuous&&frames>=checkAfter*rate/1000&&leadMs>=0&&leadMs<=8000)
+            reference=undefined
+            try{void write(wave(blocks,frames),guide)}catch(e){fail((e as Error).message)}
           }
         }
         arm(8000,'等待首个音频块超时，可重试暂停录音。')
@@ -192,8 +257,9 @@ export function Voice({close}:{close:()=>void}){
         const recorder=record=new MediaRecorder(stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:128000})
         const parts:Blob[]=[]
         const origin=performance.now()
-        session.finish=()=>{
+        session.finish=(saveOnly=false)=>{
           if(!alive()||finished)return
+          libraryOnly=saveOnly
           finished=true;set('writing')
           arm(5000,'录音没有正常结束。')
           recorder.stop()
@@ -216,20 +282,20 @@ export function Voice({close}:{close:()=>void}){
   }
   return <header className="cut-header bar voice-bar">
     <div className="row"><Mic/><strong>录制旁白</strong>
-      <label className="tick row small-gap" title="等待首帧，静音跟画面录音，最长 17 分钟">
-        <input type="checkbox" aria-label="跟画面录音" disabled={phase!=='ready'||c.length-at<100} checked={follow} onChange={e=>choose(e.target.checked)}/>
+      <label className="tick row small-gap" title="静音跟画面录音，最长 17 分钟。使用同一麦克风的临时录音在本机核对时间，必要时校正。高负载下建议分段录制。">
+        <Checkbox aria-label="跟画面录音" disabled={phase!=='ready'||c.length-at<100} checked={follow} change={choose}/>
         跟画面 · 试用
       </label>
     </div>
     {error?<small role="alert" className="negative selectable ellipsis" title={error}>{error}</small>:
-      lagged?<small role="status" className="caution ellipsis">画面有延迟 · 录完请回放核对</small>:
-      <small className="voice-position">从 {clock(at,true)} 插入 · {follow?'高负载时画面可能延迟 · 最多 17 分钟':'暂停录音'}</small>}
+      warning?<small role="status" className="caution ellipsis">{warning==='clock'?'录音时钟中断 · 仅保存至素材库':'画面有延迟 · 录完请回放核对'}</small>:
+      <small className="voice-position">从 {clock(at,true)} 插入 · {follow?'高负载时声画可能不同步 · 最多 17 分钟':'暂停录音'}</small>}
     <div className="voice-monitor"><strong>{clock(elapsed,true)}</strong><meter ref={meter} min="0" max="120"/></div>
     <div className="row">
       <button className="btn small" disabled={phase==='writing'} onClick={cancel}>取消</button>
       <button className="btn small primary" disabled={phase==='writing'||phase==='asking'}
         onClick={()=>phase==='running'?active.current?.finish():void start()}>
-        {phase==='running'?<><Square fill="currentColor"/>完成并插入</>:phase==='ready'?'开始录音':<><Spinner/>{phase==='writing'?'保存中':'准备中'}</>}</button>
+        {phase==='running'?<><Square fill="currentColor"/>{warning==='clock'?'完成并保存':'完成并插入'}</>:phase==='ready'?'开始录音':<><Spinner/>{phase==='writing'?'保存中':'准备中'}</>}</button>
     </div>
   </header>
 }

@@ -1,7 +1,7 @@
 //! Preserve explicit output requirements before showing the production card.
 //! Only literal, bounded forms in this user turn are considered. This code
 //! never grants a download, identifies a source by ID or approves delivery.
-use super::intent::{local, number};
+use super::intent::{has, local, number, prior};
 use crate::common::*;
 use regex::Regex;
 use std::sync::LazyLock;
@@ -18,7 +18,7 @@ static OUTPUT: LazyLock<Regex> = LazyLock::new(|| {
 });
 static COUNT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(concat!(
-        r"^(?:共|共计|一共|总共|合计|用|要|从中选|(?:按画面)?(?:选|选择|选取|挑选))?",
+        r"^(?:共|共计|一共|总共|合计|(?:只|仅)?(?:用|要)|从中选|(?:按画面|只|仅)?(?:选|选择|选取|挑选))?",
         r"([0-9]+|[一二两三四五六七八九十]+)个(?:分镜|镜头)$"
     ))
     .unwrap()
@@ -66,15 +66,79 @@ fn unique<T: PartialEq>(current: &mut Option<T>, next: T) -> Result<()> {
     Ok(())
 }
 
-pub(super) fn apply(user: &str, a: &mut V) -> Result<Option<usize>> {
-    let text: String = user.nfkc().collect();
+// Keep a marker for quoted titles and captions. Punctuation inside them
+// must not start an instruction, nor should the words on either side join.
+fn output_text(user: &str) -> String {
+    let mut text = String::with_capacity(user.len());
+    let mut end = None;
+    let mut escaped = false;
+    let mut nested = 0;
+    let mut chars = user.nfkc().peekable();
+    let mut in_word = false;
+    while let Some(c) = chars.next() {
+        let apostrophe = matches!(c, '\'' | '’')
+            && in_word
+            && chars.peek().is_some_and(char::is_ascii_alphanumeric);
+        in_word = c.is_ascii_alphanumeric();
+        if let Some((open, close)) = end {
+            if escaped {
+                escaped = false;
+            } else if c == '\\' {
+                escaped = true;
+            } else if c == close && !apostrophe {
+                if nested == 0 {
+                    end = None;
+                } else {
+                    nested -= 1;
+                }
+            } else if c == open && open != close {
+                nested += 1;
+            }
+            continue;
+        }
+        let close = match c {
+            '「' => '」',
+            '『' => '』',
+            '“' => '”',
+            '‘' => '’',
+            '《' => '》',
+            '〈' => '〉',
+            '"' | '`' => c,
+            '\'' if !apostrophe => c,
+            _ => {
+                text.push(c);
+                continue;
+            }
+        };
+        end = Some((c, close));
+        text.push('"');
+    }
+    text
+}
+
+pub(super) fn apply(user: &str, a: &mut V, listed: bool) -> Result<Option<usize>> {
+    let text = output_text(user);
     let mut seconds = None;
     let mut ratio = None;
     let mut count = None;
+    let mut silent = None;
     let mut topics = None;
     let mut recent = None;
     for part in text.split([',', '。', ';', '!', '\n']) {
         let clause: String = part.split_whitespace().collect();
+        // Only standalone, whole-film audio instructions. A title or a
+        // request to mute one particular shot is not a global switch.
+        match clause.as_str() {
+            "保留原声" | "保留原音" | "保留原片声音" | "保留原始音频" | "不要静音" | "不静音" =>
+            {
+                unique(&mut silent, false)?;
+            }
+            "静音" | "全片静音" | "去掉原声" | "移除原声" | "不要原声" | "不保留原声" =>
+            {
+                unique(&mut silent, true)?;
+            }
+            _ => {}
+        }
         // Avoid treating a quoted title, an input URL or a discarded option as output metadata.
         if clause.contains(['“', '”', '「', '」', '"', '不', '勿', '别']) || clause.contains("://")
         {
@@ -122,6 +186,20 @@ pub(super) fn apply(user: &str, a: &mut V) -> Result<Option<usize>> {
             a.arr("localNumbers").len() <= n,
             "指定候选超过本次允许的本地素材条数"
         );
+        // After a platform download a model can repeat the search ordinal
+        // as a local list index even if no local list has ever been shown.
+        // Only resolve the unambiguous, single most recent local item here.
+        if n == 1
+            && !listed
+            && a.arr("localNumbers").len() == 1
+            && !prior(user)
+            && !has(
+                &text,
+                r"编号|序号|列表|[0-9一二两三四五六七八九十]\s*号|#\s*\d",
+            )
+        {
+            a["localNumbers"] = json!([]);
+        }
         a["localLimit"] = json!(n);
     }
     if let Some(v) = seconds {
@@ -129,6 +207,9 @@ pub(super) fn apply(user: &str, a: &mut V) -> Result<Option<usize>> {
     }
     if let Some(v) = ratio {
         a["ratio"] = json!(v);
+    }
+    if let Some(v) = silent {
+        a["silent"] = json!(v);
     }
     if let Some(n) = count {
         a["count"] = json!(n);
@@ -142,6 +223,19 @@ pub(super) fn apply(user: &str, a: &mut V) -> Result<Option<usize>> {
             a["queries"] = json!(words);
         }
     }
+    // A plain cut of the latest clip needs no semantic matching. A model's
+    // unsolicited vision flag must not force installation of the CLIP kit.
+    if recent == Some(1)
+        && count == Some(1)
+        && a.b("vision")
+        && a.arr("queries").is_empty()
+        && a.arr("numbers").is_empty()
+        && a.arr("links").is_empty()
+        && a.n("maxDownloads", 0) == 0
+        && !has(&text, "画面|图文|视觉|语义|分析|识别|检索|clip|vision")
+    {
+        a["vision"] = json!(false);
+    }
     Ok(recent)
 }
 
@@ -152,13 +246,13 @@ mod tests {
     #[test]
     fn explicit_output_fields_win_over_generated_defaults() {
         let mut a = json!({"seconds":30,"count":8,"ratio":"9:16","localLimit":10,"silent":false});
-        apply("用最近六条本地素材剪一条 4.5 秒的 1：1 方形短片。按画面选三个镜头，依次是小猫、New York 街道、湖面。",&mut a).unwrap();
+        apply("用最近六条本地素材剪一条 4.5 秒的 1：1 方形短片。按画面选三个镜头，依次是小猫、New York 街道、湖面。",&mut a,false).unwrap();
         assert_eq!(
             a,
             json!({"seconds":4.5,"count":3,"ratio":"1:1","localLimit":6,"silent":false,"queries":["小猫","New York 街道","湖面"]})
         );
         let mut a = json!({});
-        apply("制作一条两分钟横屏短片，共 12 个镜头", &mut a).unwrap();
+        apply("制作一条两分钟横屏短片，共 12 个镜头", &mut a, false).unwrap();
         assert_eq!(a, json!({"seconds":120.0,"count":12,"ratio":"16:9"}));
     }
 
@@ -168,11 +262,104 @@ mod tests {
         apply(
             "用 8 秒的竖屏视频制作短片，每条一个镜头，第3个镜头用公园。标题「做一条2秒视频」",
             &mut a,
+            false,
         )
         .unwrap();
         assert_eq!(a, json!({"seconds":45,"count":10}));
-        assert!(apply("做一条3秒1:1横屏短片", &mut a).is_err());
-        assert!(apply("做一条短片，3个镜头，依次是街景、海边", &mut a).is_err());
+        assert!(apply("做一条3秒1:1横屏短片", &mut a, false).is_err());
+        assert!(apply("做一条短片，3个镜头，依次是街景、海边", &mut a, false).is_err());
+    }
+
+    #[test]
+    fn recent_count_is_not_a_previous_list_selection() {
+        let mut a = json!({"localNumbers":[2],"localLimit":10,"count":8,"delivery":"review","silent":true,"vision":true});
+        let n = apply(
+            "用本项目最近 1 条本地素材做一条 2 秒的 16:9 横屏短片，只用 1 个镜头，保留原声，先审片。",
+            &mut a,
+            false,
+        )
+        .unwrap();
+        assert_eq!(n, Some(1));
+        assert!(a.arr("localNumbers").is_empty());
+        assert_eq!(a["localLimit"], 1);
+        assert_eq!(a["count"], 1);
+        assert_eq!(a["silent"], false);
+        assert_eq!(a["vision"], false);
+        assert_eq!(a["delivery"], "review");
+
+        let mut a = json!({"localNumbers":[1],"numbers":[2]});
+        apply("用最近一条本地素材中刚才列表的第一条做视频", &mut a, false).unwrap();
+        assert_eq!(a["localNumbers"], json!([1]));
+        assert_eq!(a["numbers"], json!([2]));
+        apply("用最近一条本地素材做视频", &mut a, true).unwrap();
+        assert_eq!(a["localNumbers"], json!([1]));
+        apply("用最近三条本地素材做视频", &mut a, false).unwrap();
+        assert_eq!(a["localNumbers"], json!([1]));
+        assert_eq!(a["numbers"], json!([2]));
+    }
+
+    #[test]
+    fn preserve_requested_vision_matching() {
+        let mut a = json!({"vision":true});
+        apply(
+            "用最近一条本地素材做视频，只用一个镜头，启用图文检索",
+            &mut a,
+            false,
+        )
+        .unwrap();
+        assert_eq!(a["vision"], true);
+        a["queries"] = json!(["天空"]);
+        apply(
+            "用最近一条本地素材做视频，只用一个镜头，选择天空",
+            &mut a,
+            false,
+        )
+        .unwrap();
+        assert_eq!(a["vision"], true);
+    }
+
+    #[test]
+    fn audio_instructions_are_explicit_and_consistent() {
+        let mut a = json!({"silent":false});
+        apply("做视频，开头静音，标题「全片静音」", &mut a, false).unwrap();
+        assert_eq!(a["silent"], false);
+        apply("做视频，全片静音。", &mut a, false).unwrap();
+        assert_eq!(a["silent"], true);
+        apply("做视频，不要静音。", &mut a, false).unwrap();
+        assert_eq!(a["silent"], false);
+        assert!(apply("做视频，保留原声，静音。", &mut a, false).is_err());
+    }
+
+    #[test]
+    fn title_with_punctuation_is_not_a_command() {
+        let a = json!({"silent":false,"seconds":7,"count":1,"ratio":"16:9"});
+        for user in [
+            "做视频，标题「图「层」，静音，夜晚」。",
+            "做视频，标题 'Bob's house,静音,夏日'。",
+            "做视频，标题 ‘Bob’s house,静音,夏日’。",
+            "做视频，书名《落日；静音；海湾》。",
+            "做视频，片名是‘海风，静音，海浪’。",
+            "做视频，标题『晴天，静音，晴天』。",
+            r#"做视频，标题"风\"，静音，虫鸣"。"#,
+            "做视频，静「风景」音。",
+            "做视频，标题「夏天，静音，夜晚」。",
+            "做视频，片名为“开场。做一条2秒竖屏短片。结束”。",
+            r#"做视频，字幕写"一，二，共五个镜头，结束"。"#,
+        ] {
+            let mut b = a.clone();
+            apply(user, &mut b, false).unwrap();
+            assert_eq!(a, b, "{user}");
+        }
+        let mut b = a.clone();
+        apply(
+            "做视频，标题「片段，保留原声，结束」，全片静音。",
+            &mut b,
+            false,
+        )
+        .unwrap();
+        assert_eq!(b["silent"], true);
+        apply("做视频，标题 Bob's cat，保留原声。", &mut b, false).unwrap();
+        assert_eq!(b, a);
     }
 
     #[test]
@@ -181,6 +368,7 @@ mod tests {
         apply(
             "用最近五条本地素材做一条 4 秒视频，2个镜头，依次是街景、海边。",
             &mut a,
+            false,
         )
         .unwrap();
         assert_eq!(

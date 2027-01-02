@@ -82,7 +82,7 @@ def run(seconds=0,plays=8):
                     for i in range(1,plays+1):
                         w.wait('!!document.querySelector(".open-asset")')
                         t=time.perf_counter()
-                        w.js('document.querySelector(".open-asset").click()')
+                        w.open_asset()
                         w.wait('!!document.querySelector(".detail-media video")')
                         initial=w.js("""
                             const panel=document.querySelector(".source-controls")

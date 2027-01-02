@@ -24,14 +24,14 @@ HOME="$run" XDG_RUNTIME_DIR="$run" LD_LIBRARY_PATH="$pulse/lib/x86_64-linux-gnu/
  -L "module-native-protocol-unix socket=$run/native auth-anonymous=1" \
  -L "module-null-sink sink_name=tang rate=48000 channels=2" &
 server=$!
-for i in {1..70}; do if [[ -S "$run/native" ]] && pactl list short sinks |grep -q tang; then break; fi; sleep .1; done
+for _ in {1..70}; do if [[ -S "$run/native" ]] && pactl list short sinks |grep -q tang; then break; fi; sleep .1; done
 pactl list short sinks |grep -q tang || { cat "$run/pulse.log"; exit 1; }
 # Optional active-device control. The idle null sink otherwise queues up
 # to two seconds of simulated audio between independent clients.
 if [[ "${TANG_AUDIO_ACTIVE:-0}" == 1 ]]; then
  HOME="$run" XDG_RUNTIME_DIR="$run" pacat --playback --raw --rate=48000 --channels=2 --format=s16le --latency-msec=25 </dev/zero &
  silence=$!
- for i in {1..50}; do if pactl list short sink-inputs |grep -q .; then break; fi; sleep .1; done
+ for _ in {1..50}; do if pactl list short sink-inputs |grep -q .; then break; fi; sleep .1; done
  kill -0 "$silence"
 fi
 "$@"

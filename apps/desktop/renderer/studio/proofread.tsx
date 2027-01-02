@@ -62,6 +62,6 @@ export function Proofread({i}:{i:Item}){
       {enabled&&<small>这句已有多行，保留原文。整理成两行后即可分栏校对。</small>}
       {raw}
     </>}
-    <LayoutHint i={i}/>
+    <div className="proofread-status scroll" role="status"><LayoutHint i={i}/></div>
   </section>
 }

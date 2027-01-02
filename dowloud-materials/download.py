@@ -75,10 +75,22 @@ def safe(value, length):
     return name.encode()[:length].decode(errors="ignore").strip(" .") or "作品"
 
 
+def publication_time(stamp):
+    """An optional date from an extractor is not evidence of a broken file."""
+    try:
+        return datetime.fromtimestamp(float(stamp), TZ) if stamp else None
+    except (TypeError, ValueError, OSError, OverflowError):
+        return None
+
+
 def verified_identity(post, info):
     """Use the extractor's work and part, never the requested URL as evidence."""
     if post.site != "B站":
-        return post.key or str(info.get("id") or ""), post.page
+        actual = str(info.get("id") or "")
+        # Reddit post ids can differ from the id of an embedded video.
+        if post.key and post.site in {"抖音", "快手", "小红书", "西瓜视频", "YouTube"} and actual != post.key:
+            raise ValueError("下载结果与请求的作品编号不一致，或缺少可核对的编号，已停止保存。")
+        return post.key or actual, post.page
     # yt-dlp identifies a part as BV…_pN. A bare BV without a separate
     # part number only identifies the default first part.
     match = re.fullmatch(rf"({BV})(?:_p([1-9][0-9]{{0,4}}))?", str(info.get("id") or info.get("bvid") or ""))
@@ -88,8 +100,15 @@ def verified_identity(post, info):
     bvid, part = match.groups()
     if (info.get("bvid") and info["bvid"] != bvid) or (post.key.startswith("BV") and post.key != bvid):
         raise ValueError(error)
-    if post.key.startswith("av") and info.get("aid") is not None and post.key != "av" + str(info["aid"]):
-        raise ValueError(error)
+    if post.key.startswith("av"):
+        # The bundled yt-dlp exposes the numeric id in its legacy archive id.
+        aid = post.key[2:]
+        archive = f"bilibili {aid}_part{post.page}"
+        if info.get("aid") is not None:
+            if str(info["aid"]) != aid:
+                raise ValueError(error)
+        elif not isinstance(ids := info.get("_old_archive_ids"), (list, tuple)) or archive not in ids:
+            raise ValueError(error)
     page = info.get("page")
     if page is not None and (not re.fullmatch(r"[1-9][0-9]{0,4}", str(page)) or (part and str(page) != part)):
         raise ValueError(error)
@@ -99,9 +118,10 @@ def verified_identity(post, info):
     return bvid, actual
 
 
-def existing(directory, prefix, audio_only=False):
+def existing(directory, prefix, audio_only=False, height=None):
     if not prefix:
         return
+    oversized = False
     for p in directory.iterdir():
         if (p.name.startswith(prefix + " - ") and p.suffix[1:] in TYPES and not p.is_symlink()
                 and p.is_file() and p.stat().st_size):
@@ -109,7 +129,12 @@ def existing(directory, prefix, audio_only=False):
                 info = check_media(p, audio_only)
             except (ValueError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
                 continue
+            if height and (info["height"] or 0) > height:
+                oversized = True
+                continue
             return dict(status="existing", path=str(p), title=p.stem.split(" - ", 1)[1], **info)
+    if oversized:
+        raise ValueError("已有视频超过指定高度，原文件已保留。请更换保存目录或调整画质上限。")
 
 
 class Log:
@@ -177,7 +202,7 @@ def download(text, folder, height=None):
     folder.mkdir(parents=True, exist_ok=True)
     if not all(shutil.which(cmd) for cmd in ("ffmpeg", "ffprobe")):
         raise ValueError("请先安装 FFmpeg 和 ffprobe。")
-    old = existing(folder, post.prefix, audio_only)
+    old = existing(folder, post.prefix, audio_only, height)
     if old:
         return dict(site=post.site, **old)
     last = 0
@@ -199,13 +224,18 @@ def download(text, folder, height=None):
         if height and (media["height"] or 0) > height:
             raise ValueError("视频超过指定高度，未保存。")
         prefix = post.prefix or f"{post.site}_{safe(info['id'], 60)}"
-        title = info.get("title") or prefix
+        title = str(info.get("title") or prefix)
         target = folder / (prefix + " - " + safe(title, 138) + file.suffix)
+        published = publication_time(info.get("timestamp"))
+        receipt = dict(status="done", site=post.site, path=str(target), title=title,
+                       author=info.get("uploader"), views=info.get("view_count"), likes=info.get("like_count"),
+                       published=published.date().isoformat() if published else None,
+                       description=str(info.get("description") or "")[:500], **media)
         # Commit only complete files. Serialize simultaneous CLI and web submissions.
         fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY)
         try:
             fcntl.flock(fd, fcntl.LOCK_EX)
-            old = existing(folder, prefix, audio_only)
+            old = existing(folder, prefix, audio_only, height)
             if old:
                 return dict(site=post.site, **old)
             if os.path.lexists(target):
@@ -213,11 +243,7 @@ def download(text, folder, height=None):
             file.rename(target)
         finally:
             os.close(fd)
-        return dict(status="done", site=post.site, path=str(target), title=title,
-                    author=info.get("uploader"), views=info.get("view_count"), likes=info.get("like_count"),
-                    published=(datetime.fromtimestamp(info["timestamp"], TZ).date().isoformat()
-                               if info.get("timestamp") else None),
-                    description=(info.get("description") or "")[:500], **media)
+        return receipt
 
 
 def main():

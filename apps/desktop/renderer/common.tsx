@@ -1,20 +1,21 @@
 import {SourcePlayer} from './source-player'
 import {isPicture} from '../../../packages/studio/model'
-import {createContext,useContext,useEffect,useState,useRef,useLayoutEffect,useImperativeHandle,type ComponentPropsWithRef,type ReactNode} from 'react'
+import {createContext,useContext,useEffect,useEffectEvent,useState,useRef,useLayoutEffect,useImperativeHandle,type ComponentPropsWithRef,type ReactNode} from 'react'
 import {AlertCircle, Check, ChevronDown, LoaderCircle, Play} from 'lucide-react'
-import type {DesktopMethod,DesktopAPI,Environment,AISettings,Preference,ChatState,LibraryState,Job,Asset,Input} from '../../../packages/core/types'
+import type {DesktopMethod,DesktopAPI,DesktopPreferences,Environment,AISettings,Preference,ChatState,LibraryState,Job,Asset,Input} from '../../../packages/core/types'
 export type * from '../../../packages/core/types'
 declare global {interface Window{tang:DesktopAPI}}
 export const api=window.tang
 export const call=api.call
 export const labels={produce:'制作中心',library:'素材库',agent:'Agent 对话',download:'素材下载',editor:'视频处理',studio:'专业剪辑',projects:'工程管理',analyze:'智能分析',batch:'批量处理',tasks:'任务中心',settings:'设置'}
 export type AppName=keyof typeof labels
-export type SettingsTab='general'|'runtime'|'local'|'model'|'platform'|'storage'
+export type SettingsTab='general'|'desktop'|'runtime'|'local'|'model'|'platform'|'storage'
 export type EditPoint={film:string;revision:number;at:number;production?:string;item?:string;clip?:string;asset?:string}
 export type Data={lib?:LibraryState;problem?:string;legacyFormat?:2|3|null;env:Environment;models:AISettings;logged:boolean;temporaryLogin:boolean;version:string;
   chat:ChatState&{streaming:boolean;approval?:{action?:string;draft?:boolean;category:string;links:string[];titles:string[];token:string}};prefs:Preference;suggested:string;maximized:boolean}
 export type Dialog={title:string;description?:string;value?:string;accept?:string;danger?:boolean;option?:string;checked?:boolean}
 export type Context={
+  desktop:{options:DesktopPreferences;change:(patch:Partial<DesktopPreferences>,continuous?:boolean)=>void;flush:()=>Promise<void>}
   data:Data;lib:LibraryState;app:AppName|'';project:string;selectProject:(v:string)=>void;
   open:(name:AppName)=>void;settings:(tab?:SettingsTab)=>void;edit:(a:Asset,review?:Job)=>void;view:(asset?:Asset,kind?:Asset['kind'])=>void
   produce:(id?:string,brief?:string,ids?:string[],resume?:EditPoint)=>void;film:(id?:string,asset?:Asset,focus?:EditPoint)=>void;analyze:(id?:string,region?:{start:number;end:number})=>void;batch:(ids?:string[])=>void
@@ -25,6 +26,15 @@ export type Context={
 }
 export const Studio=createContext<Context>(null!)
 export const desk=()=>useContext(Studio)
+// WebKit can process a React update between listeners for the same key.
+// Keep one subscription through renders and read the latest committed state.
+export function useWindowKeydown(handle:(e:KeyboardEvent)=>void,capture=false){
+  const onKey=useEffectEvent(handle)
+  useLayoutEffect(()=>{
+    window.addEventListener('keydown',onKey,capture)
+    return ()=>window.removeEventListener('keydown',onKey,capture)
+  },[capture])
+}
 export const pic=(id:string,at?:number)=>api.url?.('thumb',id,at)??('thumb/'+id+(at===undefined?'':'?at='+Math.round(at)))
 export const mediaUrl=(id:string,proxy=false,image=false)=>api.url?.(image?'image':proxy?'proxy':'file',id)??((proxy?'proxy/':'file/')+id)
 export const running=(j:Job)=>j.state==='running'||j.state==='queued'
@@ -63,6 +73,12 @@ export function Empty({icon,title,info,children}:{icon?:ReactNode;title:string;i
 }
 export function Select({value,change,children,label,disabled,css=''}:{value:string;change:(s:string)=>void;children:ReactNode;label:string;disabled?:boolean;css?:string}){
   return <label className={'select '+css}><select aria-label={label} value={value} onChange={e=>change(e.target.value)} disabled={disabled}>{children}</select><ChevronDown/></label>
+}
+// An intervening render can restore checked before React detects a change.
+// Mouse, label and Space each activate the input with one click. Use that
+// event alone, leaving the controlled field's change handler inert.
+export function Checkbox({checked,change,disabled,'aria-label':label}:{checked:boolean;change:(next:boolean)=>void;disabled?:boolean;'aria-label'?:string}){
+  return <input type="checkbox" aria-label={label} disabled={disabled} checked={checked} onClick={()=>change(!checked)} onChange={()=>{}}/>
 }
 export function Notice({children,good}:{children:ReactNode;good?:boolean}){return <div className={'notice '+(good?'good':'')} >{good?<Check/>:<AlertCircle/>}<div>{children}</div></div>}
 export function Section({name,children,extra}:{name:string;children:ReactNode;extra?:ReactNode}){return <section className="section"><header><h3>{name}</h3>{extra}</header>{children}</section>}

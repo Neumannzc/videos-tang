@@ -28,6 +28,13 @@ class Platform:
         return [row.get('key',row.get('query')) for row in rows if row['op']==op]
 @contextmanager
 def site():
+    # A shipping build ignores TANG_TEST_PLATFORM. Check before even
+    # starting the service so a fixture can never fall back to a live site.
+    peer_code=Path(__file__).with_name('platform_peer.py').read_bytes()
+    engine=(BIN/'tangd').read_bytes()
+    if (b'TANG_TEST_PLATFORM' not in engine or peer_code not in engine
+            or b'network disabled during platform regression' not in peer_code):
+        raise SystemExit('站点模拟只能使用当前源码的专用离线验收引擎，请运行 npm run test:faults')
     with tempfile.TemporaryDirectory(prefix='tang-site-',dir='/tmp') as d:
         folder=Path(d)
         peer=Platform(folder)

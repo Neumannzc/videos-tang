@@ -20,7 +20,11 @@ class Browser:
             sock.bind(('127.0.0.1',0))
             port=sock.getsockname()[1]
         self.base=f'http://127.0.0.1:{port}'
-        self.proc=subprocess.Popen(['WebKitWebDriver','--host=127.0.0.1','--port='+str(port)],
+        # The driver owns a private process group for normal teardown. If the
+        # test runner dies first, that group won't receive its termination
+        # signal. Ask the kernel to end the driver with its parent as well.
+        self.proc=subprocess.Popen(['setpriv','--pdeathsig','TERM','--',
+                                    'WebKitWebDriver','--host=127.0.0.1','--port='+str(port)],
                                     stdin=subprocess.DEVNULL,env=self.env,start_new_session=True)
         try:
             self.wait_for_driver()
@@ -60,6 +64,11 @@ class Browser:
         return out.get('result')
     def api(self,method,params=None):
         return self.async_js("return await window.tang.call(arguments[0],arguments[1])",method,params or {})
+    def open_asset(self,selector='.open-asset'):
+        self.wait('!!document.querySelector(arguments[0])',selector)
+        self.js('''const el=document.querySelector(arguments[0])
+            el.click()
+            if(el.isConnected)el.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}))''',selector)
     def text(self):
         return self.js("return document.body?.innerText || ''")
     def wait(self,script,*args,timeout=30):

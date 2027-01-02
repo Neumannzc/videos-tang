@@ -1,6 +1,6 @@
 import {useMemo,useState} from 'react'
 import {Copy,Trash2} from 'lucide-react'
-import {desk,IconButton,Select} from '../common'
+import {Checkbox,desk,IconButton,Select} from '../common'
 import {Pick,useShelf} from './fields'
 import {cutDesk} from './cut'
 import {captureAttributes,attributeTargets,applyAttributes,groupedStyle,type Group,type Scope} from '../../../../packages/studio/attributes'
@@ -73,11 +73,11 @@ export function AttributesPanel({i}:{i:Item}){
     </>}
     {(scope!=='current'||from)&&<>
       <div className="row wrap small-gap">{(a.kind==='text'?textGroups:visualGroups).map(g=>
-        <label className="tick row small-gap" key={g}><input aria-label={labels[g]} type="checkbox" checked={groups.includes(g)}
-          onChange={e=>check(e.target.checked?[...groups,g]:groups.filter(k=>k!==g))}/>{labels[g]}</label>)}</div>
+        <label className="tick row small-gap" key={g}><Checkbox aria-label={labels[g]} checked={groups.includes(g)}
+          change={next=>check(prev=>next?[...prev,g]:prev.filter(k=>k!==g))}/>{labels[g]}</label>)}</div>
       {inferred.length>0&&<details><summary>未标用途的旧文字 · {inferred.length} 条</summary>
         <div className="attr-legacy scroll">{inferred.map(v=><p key={v.id}>{v.text||'空文字'}</p>)}</div>
-        <label className="tick row small-gap"><input type="checkbox" checked={legacy} onChange={e=>include(e.target.checked)}/>包含以上旧文字</label></details>}
+        <label className="tick row small-gap"><Checkbox checked={legacy} change={include}/>包含以上旧文字</label></details>}
       {legacy&&<small>已包含 {inferred.length} 条未标用途的旧文字</small>}
       {groups.includes('position')&&targets.some(v=>v.keys.length>0)&&<small>已有位置关键帧会整体平移。</small>}
       <button className="btn small apply-attributes" disabled={!count||!groups.length} onClick={apply}>应用到 {groups.length?count:0} 个{subtitle?'字幕片段':'片段'}</button>

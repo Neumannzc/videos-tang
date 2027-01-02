@@ -6,6 +6,7 @@ class NarrationInput extends AudioWorkletProcessor {
     this.start=Infinity
     this.max=Infinity
     this.count=0
+    this.discontinuous=false
     this.done=false
     this.seen=false
     this.buffer=new Int16Array(2048)
@@ -30,6 +31,7 @@ class NarrationInput extends AudioWorkletProcessor {
   }
   process(inputs){
     if(this.done)return false
+    if(this.count>=this.max)return true
     const mono=inputs[0]?.[0]
     if(!mono){
       if(this.count>0){this.port.postMessage({error:true});this.done=true;return false}
@@ -39,12 +41,19 @@ class NarrationInput extends AudioWorkletProcessor {
       this.seen=true
       this.port.postMessage({ready:true})
     }
-    if(currentFrame+mono.length<=this.start||this.count>=this.max)return true
+    let offset=0
     if(!this.count){
+      if(currentFrame+mono.length<=this.start)return true
       this.start=Math.max(currentFrame,this.start)
+      offset=this.start-currentFrame
       this.port.postMessage({started:this.start})
+    }else if(!this.discontinuous&&currentFrame!==this.start+this.count){
+      // Keep all received samples. Neither silence nor a time stretch can
+      // recover a missing block or establish the intended alignment.
+      this.discontinuous=true
+      this.port.postMessage({clockError:true})
     }
-    for(let k=Math.max(0,this.start-currentFrame);k<mono.length&&this.count<this.max;k++){
+    for(let k=offset;k<mono.length&&this.count<this.max;k++){
       const sample=Math.max(-1,Math.min(1,mono[k]))
       this.buffer[this.used++]=Math.round(sample*(sample<0?32768:32767))
       this.count++

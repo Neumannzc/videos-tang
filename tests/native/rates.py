@@ -140,7 +140,7 @@ def run(short,rounds=0):
                 cases=[(1,True,True,0)]*len(STRESS)*rounds
                 emit(sha256=sha(BIN/'tang-video'),rounds=rounds)
             for i,(speed,silent,hot,jump) in enumerate(cases):
-                click(w,'.open-asset')
+                w.open_asset()
                 w.wait('!!document.querySelector(".detail-media video")')
                 args=dict(speed=speed,silent=silent,hot=hot,jump=jump)
                 if rounds:args.update(scenario=STRESS[i%len(STRESS)])

@@ -77,6 +77,37 @@ impl Desk {
                 return Ok(V::Null);
             }
             "prefs" => {
+                for (key, min, max) in [("dockSize", 28, 76), ("dockMagnification", 100, 160)] {
+                    if let Some(value) = a.get(key) {
+                        ensure!(
+                            value.as_u64().is_some_and(|n| (min..=max).contains(&n)),
+                            "程序坞大小超出范围"
+                        );
+                    }
+                }
+                if a.get("dockPosition").is_some() {
+                    ensure!(
+                        matches!(get(&a, "dockPosition"), "left" | "bottom" | "right"),
+                        "程序坞位置无效"
+                    );
+                }
+                if a.get("titleBarAction").is_some() {
+                    ensure!(
+                        matches!(get(&a, "titleBarAction"), "fill" | "minimize" | "none"),
+                        "标题栏操作无效"
+                    );
+                }
+                if let Some(order) = a.get("dockOrder") {
+                    let items = order.as_array().context("程序坞图标顺序无效")?;
+                    ensure!(
+                        items.len() <= 24
+                            && items
+                                .iter()
+                                .all(|id| id.as_str().is_some_and(|s| (1..=24).contains(&s.len())
+                                    && s.bytes().all(|b| b.is_ascii_lowercase()))),
+                        "程序坞图标顺序无效"
+                    );
+                }
                 for k in ["category", "sub"] {
                     if let Some(v) = a.get(k) {
                         let v = v.as_str().context("分类无效")?;
@@ -90,9 +121,27 @@ impl Desk {
                     if matches!(get(&a, "theme"), "system" | "light" | "dark") {
                         v["theme"] = a["theme"].clone();
                     }
-                    for k in ["confirmAI", "shortcuts"] {
+                    for k in [
+                        "confirmAI",
+                        "shortcuts",
+                        "desktopComposer",
+                        "wallpaperClick",
+                        "dockAutoHide",
+                        "dockIndicators",
+                    ] {
                         if a[k].is_boolean() {
                             v[k] = a[k].clone();
+                        }
+                    }
+                    for k in [
+                        "dockSize",
+                        "dockMagnification",
+                        "dockPosition",
+                        "titleBarAction",
+                        "dockOrder",
+                    ] {
+                        if let Some(value) = a.get(k) {
+                            v[k] = value.clone();
                         }
                     }
                     for k in ["category", "sub"] {
@@ -418,8 +467,15 @@ impl Desk {
                 let f = lock(&self.recordings)
                     .remove(get(&a, "token"))
                     .context("录音授权已过期")?;
-                f.finish()?;
-                return c.call(method, json!({"path":f.path}));
+                f.audio.finish()?;
+                let mut input = json!({"path":f.audio.path});
+                if let (Some(reference), Some(ms)) = (&f.reference, a["leadMs"].as_u64()) {
+                    if ms <= 8000 && reference.finish().is_ok() {
+                        input["reference"] = json!(reference.path);
+                        input["leadMs"] = json!(ms);
+                    }
+                }
+                return c.call(method, input);
             }
             "video.create_video"
             | "video.production_status"

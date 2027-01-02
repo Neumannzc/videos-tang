@@ -47,7 +47,7 @@ def inspect_links(data):
 
 
 def fetch(data):
-    from download import check_media, extract, verified_identity
+    from download import check_media, extract, publication_time, verified_identity
     post = resolve(parse(data["url"]))
     last = 0.0
 
@@ -69,9 +69,10 @@ def fetch(data):
     media = check_media(file, post.site == "SoundCloud", info)
     if height and (media.get("height") or 0) > height:
         raise ValueError("此作品不提供指定画质。")
+    published = publication_time(info.get("timestamp"))
     return dict(file=file.name, title=text(info.get("title") or post.key), author=text(info.get("uploader")),
                 description=text(info.get("description"), 1000), likes=info.get("like_count"), views=info.get("view_count"),
-                published=datetime.fromtimestamp(info["timestamp"], TZ).isoformat() if info.get("timestamp") else None,
+                published=published.isoformat() if published else None,
                 key=key, page=page, site=post.site, url=post.url)
 
 
@@ -110,21 +111,27 @@ async def login():
 
 
 def normalize(row, page=1):
+    if not isinstance(row, dict):
+        return None
     bvid = row.get("bvid", "")
-    stat = row.get("stat") or {}
-    owner = row.get("owner") or {}
+    if not isinstance(bvid, str) or not re.fullmatch(BV, bvid):
+        return None
+    stat = row["stat"] if isinstance(row.get("stat"), dict) else {}
+    owner = row["owner"] if isinstance(row.get("owner"), dict) else {}
     stamp = row.get("pubdate") or row.get("created") or row.get("ctime")
     duration = row.get("duration") or row.get("length")
-    if not re.fullmatch(BV, bvid):
-        return None
+    try:
+        published = datetime.fromtimestamp(int(stamp), TZ).isoformat() if stamp else None
+    except (TypeError, ValueError, OSError, OverflowError):
+        published = None
     def metric(value):
         try:
             return int(value)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             return 0
     return dict(title=text(row.get("title")), bvid=bvid, page=page, author=text(owner.get("name") or row.get("author")),
                 views=metric(stat.get("view") or row.get("play")), likes=metric(stat.get("like")),
-                published=datetime.fromtimestamp(int(stamp), TZ).isoformat() if stamp else None,
+                published=published,
                 seconds=duration if isinstance(duration, int) else None, durationText=str(duration or ""),
                 url=f"https://www.bilibili.com/video/{bvid}/?p={page}", description=text(row.get("description") or row.get("desc")))
 
@@ -154,7 +161,8 @@ async def query(data):
             users = await client.search_user(word)
             if not users:
                 return []
-            exact = next((u for u in users if text(u["uname"]) == word), None)
+            exact = next((u for u in users if isinstance(u, dict) and text(u.get("uname")) == word
+                          and re.fullmatch(r"[1-9][0-9]*", str(u.get("mid")))), None)
             if not exact:
                 raise ValueError("没有精确匹配到该 UP 主，请使用 UID 或完整用户名。")
             word = str(exact["mid"])
@@ -173,7 +181,10 @@ async def query(data):
         else:
             info = await client.get_video_info(post.key, credential=credential)
             row = normalize(info, post.page)
-            row["pages"] = [dict(page=p["page"], title=text(p.get("part"))) for p in info.get("pages", [])][:60]
+            if not row or row["bvid"] != post.key:
+                raise ValueError("作品详情缺少匹配的 BV 号。")
+            row["pages"] = [dict(page=p["page"], title=text(p.get("part"))) for p in info.get("pages") or []
+                            if isinstance(p, dict) and type(p.get("page")) is int and 1 <= p["page"] <= 99999][:60]
         try:
             from bilibili_api import bvid2aid, comment
             res = await asyncio.wait_for(comment.get_comments(
@@ -192,7 +203,8 @@ async def query(data):
         row = normalize(item)
         if not row:
             continue
-        if since and kind not in ("hot","rank") and (not row["published"] or datetime.fromisoformat(row["published"]) < since):
+        if since and kind not in ("hot","rank") and (not row["published"] or
+                not since <= datetime.fromisoformat(row["published"]) <= now):
             continue
         rows.setdefault(row["bvid"], row)
     values = list(rows.values())

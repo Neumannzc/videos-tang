@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Check,Clapperboard,Columns3,Expand,
   FolderOpen,Keyboard,MonitorPlay,Pause,Play,RefreshCcw,RotateCcw,Save,
   Scissors,SquareDashed,StepBack,StepForward,Volume2,VolumeX,WandSparkles} from 'lucide-react'
-import {call,Choice,clamp,clock,desk,type QuickCut,Empty,IconButton,Player,mediaUrl,ProjectPicker,Select,running,Spinner,usePreviousJob,
+import {Checkbox,call,Choice,useWindowKeydown,clamp,clock,desk,type QuickCut,Empty,IconButton,Player,mediaUrl,ProjectPicker,Select,running,Spinner,usePreviousJob,
  type Asset,type Job,type Mode,type Rect,type EditRequest} from './common'
 import {Timeline} from './timeline'
 import {usePreview} from './preview'
@@ -197,21 +197,18 @@ function Cutter({list,file,clip,prior}:{list:Asset[];file:Asset;clip?:Asset;prio
   useEffect(()=>{
     if(app!=='editor')pause()
   },[app])
-  useEffect(()=>{
+  useWindowKeydown(e=>{
     if(app!=='editor'||show)return
-    const key=(e:KeyboardEvent)=>{
-      if(e.isComposing||document.querySelector('.desktop>.shade')||e.target instanceof Element&&e.target.closest('input,textarea,select'))return
-      const k=e.key.toLowerCase()
-      const actions:Record<string,()=>void>={
-        i:()=>mark(true),o:()=>mark(false),p:()=>void play(true),' ':toggle,m:()=>mute(!muted),f:()=>setFull(!full),
-        arrowleft:()=>seek(ms()-(e.shiftKey?5000:step)),arrowright:()=>seek(ms()+(e.shiftKey?5000:step)),
-        '?':()=>guide(!guides),escape:()=>{guide(false);setFull(false)}
-      }
-      const fn=e.ctrlKey||e.metaKey?k==='s'?()=>submit(false):undefined:actions[k]
-      if(fn){e.preventDefault();fn()}
+    if(e.isComposing||e.defaultPrevented||document.querySelector('.desktop>.shade')||e.target instanceof Element&&e.target.closest('input,textarea,select,[data-item=desktop],.menu-zone,.desktop-pop,.dock'))return
+    if(e.key===' '&&e.target instanceof Element&&e.target.closest('button,summary'))return
+    const k=e.key.toLowerCase()
+    const actions:Record<string,()=>void>={
+      i:()=>mark(true),o:()=>mark(false),p:()=>void play(true),' ':toggle,m:()=>mute(!muted),f:()=>setFull(!full),
+      arrowleft:()=>seek(ms()-(e.shiftKey?5000:step)),arrowright:()=>seek(ms()+(e.shiftKey?5000:step)),
+      '?':()=>guide(!guides),escape:()=>{guide(false);setFull(false)}
     }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
+    const fn=e.ctrlKey||e.metaKey?k==='s'?()=>submit(false):undefined:actions[k]
+    if(fn){e.preventDefault();fn()}
   })
   const proxyVideo=async()=>{
     const j=await act<Job>('proxy',{id:file.id})
@@ -290,8 +287,8 @@ function Cutter({list,file,clip,prior}:{list:Asset[];file:Asset;clip?:Asset;prio
           </div>
           <div className="edit-block">
             <h3><Clapperboard/>保存到个人素材库</h3>
-            <label className="tick row small-gap"><input type="checkbox" aria-label="优先无损快剪" checked={quick&&canCopy} disabled={!canCopy||busy}
-              onChange={e=>enableQuick(e.target.checked)}/>优先无损快剪</label>
+            <label className="tick row small-gap"><Checkbox aria-label="优先无损快剪" checked={quick&&canCopy} disabled={!canCopy||busy}
+              change={enableQuick}/>优先无损快剪</label>
             {quick&&canCopy&&<div className="quick-check">
               <b>实际入点 {clock(start,true)}</b>
               {!check||check.start!==start||check.end!==end?<p>正在检查原片关键帧…</p>:check.eligible?

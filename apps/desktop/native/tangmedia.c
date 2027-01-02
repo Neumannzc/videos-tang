@@ -233,4 +233,4 @@ static gboolean register_source(GstPlugin *plugin) {
     return gst_element_register(plugin,"tangmediasrc",GST_RANK_PRIMARY+20,tang_media_get_type());
 }
 GST_PLUGIN_DEFINE(GST_VERSION_MAJOR,GST_VERSION_MINOR,tangmedia,"Tang Video workspace source",
-                  register_source,"1.4.0","LGPL","tang-video","https://localhost/")
+                  register_source,TANG_VERSION,"LGPL","tang-video","https://localhost/")

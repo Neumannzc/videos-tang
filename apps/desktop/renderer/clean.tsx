@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState,type PointerEvent} from 'react'
 import {Check,Pause,Play,Trash2,Volume2,VolumeX,X} from 'lucide-react'
-import {clamp,clock,cssPercent,desk,IconButton,Player,mediaUrl,type Asset,type Job,type Mode,type Rect} from './common'
+import {clamp,clock,useWindowKeydown,cssPercent,desk,IconButton,Player,mediaUrl,type Asset,type Job,type Mode,type Rect} from './common'
 import {modeName} from './library'
 export const modes:Mode[]=['original','repair','crop']
 const even=(x:number)=>Math.round(x/2)*2
@@ -95,21 +95,26 @@ export function BoxPanel({file,boxes,index,set,select}:BoxInput){
 }
 export function Compare({job,selected,choose,close}:{job:Job;selected:Mode;choose:(m:Mode)=>void;close:()=>void}){
   const videos=useRef<Array<HTMLVideoElement|null>>([])
+  const attempt=useRef(0)
   const [at,time]=useState(0),[duration,total]=useState(0)
   const [playing,play]=useState(false),[muted,mute]=useState(true)
   const [mode,set]=useState(selected)
   const [error,warn]=useState(false)
-  const {toast}=desk()
+  const {app,toast}=desk()
   const each=(f:(v:HTMLVideoElement)=>void)=>videos.current.forEach(v=>{if(v)f(v)})
-  const pause=()=>{each(v=>v.pause());play(false)}
+  const pause=()=>{attempt.current++;each(v=>v.pause());play(false)}
   const jump=(ms:number)=>{each(v=>{v.currentTime=ms/1000});time(ms)}
   const toggle=async()=>{
     if(playing){pause();return}
+    const request=++attempt.current
     if(at>=duration-60)jump(0)
     try{
       await Promise.all(videos.current.map(v=>v?.play()))
-      play(true)
-    }catch{pause();toast('无法同步播放，可等待预览就绪后重试。',true)}
+      if(request===attempt.current)play(true)
+    }catch{
+      if(request!==attempt.current)return
+      pause();toast('无法同步播放，可等待预览就绪后重试。',true)
+    }
   }
   useEffect(()=>{
     if(!playing)return
@@ -122,11 +127,15 @@ export function Compare({job,selected,choose,close}:{job:Job;selected:Mode;choos
     return ()=>clearInterval(timer)
   },[playing])
   useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{
-      if(e.key==='Escape'){e.preventDefault();close()}
-      if(e.key===' '){e.preventDefault();void toggle()}
+    if(app!=='editor')pause()
+    return ()=>{attempt.current++}
+  },[app])
+  useWindowKeydown(e=>{
+    if(app!=='editor'||e.defaultPrevented||e.isComposing||document.querySelector('.desktop>.shade'))return
+    if(e.key==='Escape'){e.preventDefault();close()}
+    if(e.key===' '&&!(e.target instanceof Element&&e.target.closest('button,summary,input:not([type=range]),select,textarea,[contenteditable=true]'))){
+      e.preventDefault();void toggle()
     }
-    window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key)
   })
   return <div className="shade compare-shade">
     <div className="compare-dialog col" role="dialog" aria-label="版本对比">

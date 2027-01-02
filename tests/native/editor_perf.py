@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Run from the project root under private xvfb-run, using system python3."""
-import gi, json, pathlib, re, subprocess, sys, os, math, statistics
-assert os.environ.get("TANG_PRIVATE_XVFB")=="1"
+import json, pathlib, re, subprocess, sys, os, math, statistics
+if not __debug__:
+    raise SystemExit('界面测试需要启用断言，请关闭 Python 优化模式。')
+if os.environ.get("TANG_PRIVATE_XVFB")!="1" or not os.environ.get("DISPLAY","").startswith(":"):
+    raise SystemExit('请在专用 Xvfb 中运行界面测试。')
+import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import WebKit2, Gtk, GLib

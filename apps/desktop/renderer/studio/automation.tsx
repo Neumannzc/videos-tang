@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import {ArrowRight,Bookmark,Boxes,Check,CheckCheck,Clapperboard,FileVideo2,Focus,Layers,Music2,Play,Plus,ScanSearch,Search,SlidersHorizontal,Sparkles,Trash2,Upload} from 'lucide-react'
-import {api,clock,desk,Empty,IconButton,Player,mediaUrl,Notice,pic,running,Select,Spinner,type Asset,type Job} from '../common'
+import {Checkbox,api,clock,desk,Empty,IconButton,Player,mediaUrl,Notice,pic,running,Select,Spinner,type Asset,type Job} from '../common'
 import {defaultBrief,defaultsBatch,isPicture,kindOf,matchPattern,type AnalysisCard,type BatchSpec,type Brief,type Film,type Hit,type Insight,type RoughPlan} from '../../../../packages/studio/model'
 import {Box,CropBox,NumberBox,Pick,Sizes,Tick,TimeField,useShelf} from './fields'
 import {devices,codecs} from './output'
@@ -36,7 +36,7 @@ function Sources({ids,choose,focus,inspect,cards}:{ids:string[];choose:(v:string
       {rows.map(a=>{
         const found=cards?.find(c=>c.asset===a.id)
         return <div key={a.id} className={'pick-source row '+(a.id===focus?'active':'')+(ids.includes(a.id)?' checked':'')} data-source={a.id}>
-          <input type="checkbox" checked={ids.includes(a.id)} onChange={()=>toggle(a.id)} aria-label={'勾选 '+a.title}/>
+          <Checkbox checked={ids.includes(a.id)} change={()=>toggle(a.id)} aria-label={'勾选 '+a.title}/>
           <button className="grow" onClick={()=>inspect?inspect(a):toggle(a.id)} title={a.title}>
             {a.width?<img loading="lazy" src={pic(a.id)}/>:<Music2/>}
             <div className="grow col">

@@ -157,6 +157,12 @@ def production_ui(d):
         assert w.js('return btn("16:9").getAttribute("aria-pressed")')=='true'
         w.select('.pd-settings input[maxlength="70"]','一日三色')
         w.wait('document.querySelectorAll(".pd-materials>button.chosen").length===3')
+        flags="Array.from(document.querySelectorAll('.pd-toggles input'),el=>+el.checked).join('')"
+        w.interleave_checks('.pd-toggles label:first-child input','.pd-toggles label:last-child input')
+        w.wait(flags+"==='101'",timeout=3)
+        w.click('.pd-toggles label:first-child')
+        w.click('.pd-toggles label:last-child')
+        w.wait(flags+"==='000'",timeout=3)
         w.shot('production-form')
         w.size(900,640)
         w.layout('.pd-new,.pd-new>footer,.pd-form,.pd-picker,.pd-ratios')
@@ -219,7 +225,7 @@ def production_ui(d):
         w.dock('produce')
         w.click('[data-production="'+key+'"]')
         w.wait('!!btn("查看成片")')
-        w.dock('produce')
+        w.button('最小化窗口','.produce-frame')
         w.api('models',m.profile())
         args=dict(name='对话新片',count=2,seconds=2,ratio='16:9',localLimit=3,delivery='review')
         m.call('create_video',**args)
@@ -269,9 +275,16 @@ def open_edit(w):
     w.dock('studio')
     w.see('.studio-frame .save-stamp')
     w.x.focus()
-def saved(w,id):
-    w.wait('query(".save-stamp")?.innerText.includes("已保存")',timeout=12)
-    return w.api('studio.open',dict(id=id))
+def saved(w,id,revision=None):
+    if revision is None:
+        w.wait('query(".save-stamp")?.innerText.includes("已保存")',timeout=12)
+    else:
+        # A queued keypress can leave the previous saved stamp visible.
+        w.wait('query(".save-stamp")?.innerText===arguments[0]',
+               '已保存 · v'+str(revision),timeout=12)
+    doc=w.api('studio.open',dict(id=id))
+    if revision is not None:assert doc['revision']==revision,doc['revision']
+    return doc
 def key(w,*keys):
     w.js('document.activeElement?.blur()')
     w.x.focus()
@@ -283,9 +296,11 @@ def voice(w):
     emit(permissions=w.js("""return [isSecureContext,typeof navigator.mediaDevices,typeof MediaRecorder,
                   typeof MediaRecorder==='function'&& MediaRecorder.isTypeSupported('audio/webm;codecs=opus')]"""))
     w.button('录制旁白')
+    w.see('[aria-label=跟画面录音]')
+    assert not w.js('return query("[aria-label=跟画面录音]").checked')
     w.button('开始录音')
     w.wait('!!(btn("完成并插入")||query(".negative.selectable"))',timeout=9)
-    assert not w.js('return query(".negative.selectable")?.innerText'),w.text()[-900:]
+    assert not w.js('return query(".negative.selectable")?.innerText ?? ""'),w.text()[-900:]
     time.sleep(1.3)
     w.shot('voice')
     w.button('完成并插入')
@@ -875,7 +890,7 @@ def desktop(d):
         project=w.api('snapshot')['lib']['projects'][0]['id']
         w.button('导入素材','.library-frame')
         w.x.path('选择本地素材',src)
-        w.click('.open-asset')
+        w.open_asset()
         w.wait('query(".detail-media .source-frame img")?.naturalWidth>0')
         w.button('播放原片')
         w.wait('query(".detail-media video")?.currentTime>.08')
@@ -935,7 +950,32 @@ def desktop(d):
         w.button('暂停对比')
         ts=w.js('return [...document.querySelectorAll(".compare-grid video")].map(v=>v.currentTime)')
         assert max(ts)-min(ts)<.4,ts
-        w.button('局部修复','.compare-grid')
+        key(w,'space')
+        w.wait('!!btn("暂停对比")')
+        key(w,'Control_L','j')
+        w.see('.tasks-frame.focused')
+        w.wait('!!btn("同步播放")&&[...document.querySelectorAll(".compare-grid video")].every(v=>v.paused)')
+        w.js("""
+          window.backgroundKeys=[]
+          window.backgroundPlays=0
+          for(const v of document.querySelectorAll('.compare-grid video'))
+            v.addEventListener('play',()=>window.backgroundPlays++)
+          window.addEventListener('keydown',e=>{
+            if((e.key===' '||e.key==='Escape')&&query('.tasks-frame.focused'))
+              setTimeout(()=>backgroundKeys.push([e.key,e.defaultPrevented]),0)
+          },true)
+        """)
+        key(w,'space')
+        key(w,'Escape')
+        w.wait('backgroundKeys.length===2')
+        assert w.js('return [backgroundKeys,backgroundPlays]')==[[[' ',False],['Escape',False]],0]
+        w.dismiss('tasks')
+        w.see('.editor-frame.focused .compare-dialog')
+        w.js('btn("局部修复",".compare-grid").focus()')
+        w.x.key('space')
+        w.wait('!!btn("采用局部修复")')
+        assert w.js('return !!btn("同步播放")&&backgroundPlays===0')
+        emit(case='comparison-shortcuts',pausedOnBlur=True,backgroundPlays=0,retained=True,selectedBySpace=True)
         w.shot('compare')
         w.button('采用局部修复')
         w.dismiss('editor')
@@ -960,7 +1000,7 @@ def desktop(d):
     with UI(d,root(d)) as w:
         w.ready()
         w.dock('library')
-        w.button('查看 镜头 01')
+        w.open_asset('.open-asset[title="镜头 01"]')
         w.button('重剪','.library-frame')
         w.see('.cleanup-rect')
         assert w.value('入点')=='00:00:03.000' and w.value('出点')=='00:00:08.000'
@@ -983,8 +1023,15 @@ def backup_ui(w,d,lib,project,id):
     btn('工作区与备份')
     btn('统计工作区占用')
     w.has('索引及快照')
+    old=d/'legacy-warning'
+    (old/'bilibili-materials').mkdir(parents=True)
+    # Model the old two-library layout. GTK autocompletes a lone subfolder.
+    (old/'materials').mkdir()
+    (old/'bilibili-materials/索引.jsonl').write_text('{"page":0}\n')
     btn('选择旧库目录')
-    w.x.path('选择旧版工作区的上级目录',d)
+    w.x.path('选择旧版工作区的上级目录',old)
+    w.wait('Array.from(document.querySelectorAll(".settings-frame .selectable")).some(e=>e.textContent===arguments[0])',str(old))
+    w.has('索引.jsonl 第 1 行')
     w.has('此目录中未发现可迁移的旧库记录。')
     btn('取消')
     dest=d/'saved'
@@ -1011,7 +1058,7 @@ def backup_ui(w,d,lib,project,id):
     w.dock('library')
     w.click('.library-side .lib-link.missing')
     w.see('.library-side .lib-link.missing.current')
-    w.button('查看 镜头 01')
+    w.open_asset('.open-asset[title="镜头 01"]')
     w.has('回收站中的文件已失效')
     w.button('重新定位')
     w.x.path('选择与失效素材相同的文件',moved)

@@ -97,7 +97,7 @@ def run():
             pid=w.api('video.info')['pid']
             w.js('document.querySelector("[data-app=library]").click()')
             w.wait('!!document.querySelector(".open-asset")')
-            w.js('document.querySelector(".open-asset").click()')
+            w.open_asset()
             w.wait('document.querySelector(".source-frame img")?.naturalWidth>0')
             def check(index,source='img'):
                 # Paused seeks display a PTS-decoded still. At EOF the still

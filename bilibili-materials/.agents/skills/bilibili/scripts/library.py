@@ -38,23 +38,65 @@ def part(value):
     return bvid, int(page or "1")
 
 
+def indexed_files():
+    """Use the same part number and file checks for deduplication and the viewer."""
+    if not INDEX.exists():
+        return
+    base = VIDEOS.resolve()
+    # Only LF separates JSONL records. A title can contain a Unicode line separator.
+    with INDEX.open("rb") as lines:
+        for number, line in enumerate(lines, 1):
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line.decode("utf-8"))
+                if not isinstance(row, dict) or not isinstance(row.get("path"), str) or not row["path"]:
+                    raise ValueError
+                if not isinstance(row.get("bvid"), str) or not re.fullmatch(BV, row["bvid"]):
+                    raise ValueError
+                if not re.fullmatch(r"[1-9][0-9]*", str(row.get("page"))):
+                    raise ValueError
+                row["page"] = int(row["page"])
+                path = (ROOT / row["path"]).resolve()
+            except (ValueError, RuntimeError) as exc:
+                raise ValueError(f"索引.jsonl 第 {number} 行无效，请检查作品号、分 P 和文件路径。") from exc
+            if path.is_relative_to(base) and path.is_file() and path.stat().st_size:
+                yield row, path
+
+
 def current():
-    """Only consider an indexed item present if its file is still in the library."""
-    saved = {}
-    if INDEX.exists():
-        with INDEX.open(encoding="utf-8") as lines:
-            for line in lines:
-                if not line.strip():
-                    continue
-                r = json.loads(line)
-                path = (ROOT / r["path"]).resolve()
-                if path.is_relative_to(VIDEOS.resolve()) and path.is_file() and path.stat().st_size:
-                    saved[(r["bvid"], r["page"])] = r["path"]
-    return saved
+    return {(r["bvid"], r["page"]): r["path"] for r, _ in indexed_files()}
+
+
+def check_existing(relative, height):
+    """Use the file's encoded height, even for old index entries without dimensions."""
+    try:
+        out = subprocess.check_output(
+            ["ffprobe", "-v", "error", "-protocol_whitelist", "file", "-select_streams", "V:0",
+             "-show_entries", "stream=height", "-of", "default=nw=1:nk=1", str(ROOT / relative)],
+            stderr=subprocess.DEVNULL, timeout=45)
+        actual = int(out)
+        if actual <= 0:
+            raise ValueError
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("无法校验库内已有视频，请检查原文件和 ffprobe。") from exc
+    if actual > height:
+        raise ValueError("已有视频超过指定高度，原文件已保留。请调整高度上限或另选目录下载。")
+
+
+def append_row(row):
+    # A valid JSONL file need not end in a newline. Keep the existing bytes intact.
+    data = (json.dumps(row, ensure_ascii=False) + "\n").encode()
+    with INDEX.open("a+b") as out:
+        if out.seek(0, 2):
+            out.seek(-1, 2)
+            if out.read(1) != b"\n":
+                data = b"\n" + data
+        out.write(data)
 
 
 def clean(value):
-    return " ".join(html.unescape(re.sub(r"<[^>]*>", "", value or "")).split())
+    return " ".join(html.unescape(re.sub(r"<[^>]*>", "", str(value or ""))).split())
 
 
 async def search_videos(args):
@@ -83,24 +125,41 @@ async def search_videos(args):
                 if BLOCK.search(str(err)):
                     raise RuntimeError("站点限流，已停止搜索") from err
                 break
-            for raw in result.get("result") or []:
+            items = result.get("result") if isinstance(result, dict) else None
+            if not isinstance(items, list):
+                errors.append([word, page, "站点未返回可用的视频列表"])
+                break
+            for raw in items:
+                if not isinstance(raw, dict):
+                    continue
                 bvid = raw.get("bvid") or ""
-                if not re.fullmatch(BV, bvid) or bvid in rows:
+                if not isinstance(bvid, str) or not re.fullmatch(BV, bvid) or bvid in rows:
                     continue
-                stamp = datetime.fromtimestamp(int(raw.get("pubdate") or 0), TZ)
-                if stamp > now or (start and stamp < start):
+                try:
+                    stamp = datetime.fromtimestamp(int(raw["pubdate"]), TZ) if raw.get("pubdate") else None
+                except (TypeError, ValueError, OSError, OverflowError):
+                    stamp = None
+                if (stamp and stamp > now) or (start and (not stamp or stamp < start)):
                     continue
+                try:
+                    views = int(raw.get("play") or 0)
+                except (TypeError, ValueError, OverflowError):
+                    views = 0
                 rows[bvid] = dict(bvid=bvid, title=clean(raw.get("title")),
-                    author=clean(raw.get("author")), views=int(raw.get("play") or 0),
-                    published=stamp.isoformat(timespec="seconds"), duration=raw.get("duration"),
+                    author=clean(raw.get("author")), views=views,
+                    published=stamp.isoformat(timespec="seconds") if stamp else None, duration=raw.get("duration"),
                     description=clean(raw.get("description"))[:100],
                     url=f"https://www.bilibili.com/video/{bvid}/",
                     local=saved.get((bvid, 1)))
-            if not result.get("result") or page >= int(result.get("numPages") or args.pages):
+            try:
+                pages = int(result.get("numPages") or args.pages)
+            except (TypeError, ValueError, OverflowError):
+                pages = page  # Keep valid results but stop on an unusable page count.
+            if not items or page >= pages:
                 break
     items = list(rows.values())
     if args.order != "relevance":
-        items.sort(key=lambda r: r["views" if args.order == "views" else "published"], reverse=True)
+        items.sort(key=lambda r: r["views"] if args.order == "views" else r["published"] or "", reverse=True)
     emit(dict(candidates=len(items), order=args.order, since=start and start.isoformat(),
               errors=errors, results=items[:args.limit]))
     return int(bool(errors))
@@ -148,34 +207,25 @@ def write_catalog():
     covers = assets / "covers"
     covers.mkdir(parents=True, exist_ok=True)
     rows = {}
-    if INDEX.exists():
-        for line in INDEX.read_text(encoding="utf-8").splitlines():
-            if not line.strip():
-                continue
-            r = json.loads(line)
-            path = (ROOT / r["path"]).resolve()
-            if not (path.is_relative_to(VIDEOS.resolve()) and path.is_file() and path.stat().st_size):
-                continue
-            bv, page = r["bvid"], int(r["page"])
-            if not re.fullmatch(BV, bv) or page < 1:
-                continue
-            key = bv if page == 1 else f"{bv}:{page}"
-            poster = covers / f"{bv}_p{page}.jpg"
-            if not poster.is_file():
-                try:
-                    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-n", "-ss",
-                                    str(min(12, r["seconds"] * .18)), "-i", str(path),
-                                    "-frames:v", "1", "-vf", "scale=1280:720:force_original_aspect_ratio=decrease",
-                                    "-q:v", "3", str(poster)], check=True, timeout=25,
-                                   capture_output=True)
-                except (OSError, subprocess.SubprocessError):
-                    emit(dict(warning="无法生成封面", bvid=bv))
-            r.update(key=key, page=page, topic=r.get("topic") or "素材",
-                     url=f"https://www.bilibili.com/video/{bv}/?p={page}",
-                     poster=poster.relative_to(ROOT).as_posix() if poster.is_file() else None)
-            rows[key] = r
+    for r, path in indexed_files():
+        bv, page = r["bvid"], r["page"]
+        key = bv if page == 1 else f"{bv}:{page}"
+        poster = covers / f"{bv}_p{page}.jpg"
+        if not poster.is_file():
+            try:
+                offset = min(12, max(0, float(r.get("seconds") or 0) * .18))
+                subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-n", "-ss", str(offset), "-i", str(path),
+                                "-frames:v", "1", "-vf", "scale=1280:720:force_original_aspect_ratio=decrease",
+                                "-q:v", "3", str(poster)], check=True, timeout=25, capture_output=True)
+            except (OSError, subprocess.SubprocessError, ValueError, TypeError, OverflowError):
+                emit(dict(warning="无法生成封面", bvid=bv))
+        r.update(key=key, topic=r.get("topic") or "素材",
+                 url=f"https://www.bilibili.com/video/{bv}/?p={page}",
+                 poster=poster.relative_to(ROOT).as_posix() if poster.is_file() else None)
+        rows[key] = r
     # Preserve the original selection order within each download batch.
-    items = sorted(rows.values(), key=lambda r: r.get("batch") or r["saved"][:10], reverse=True)
+    items = sorted(rows.values(), key=lambda r: str(r.get("batch") or "") or str(r.get("saved") or "")[:10],
+                   reverse=True)
     out = assets / "videos.js"
     temp = out.with_suffix(".js.tmp")
     temp.write_text("const catalog = " + json.dumps(items, ensure_ascii=False,
@@ -206,6 +256,12 @@ def download(args):
             if args.limit and added >= args.limit:
                 break
             if (bvid, page) in saved:
+                try:
+                    check_existing(saved[bvid, page], args.height)
+                except ValueError as exc:
+                    failed += 1
+                    emit(dict(bvid=bvid, page=page, error=str(exc)))
+                    continue
                 skipped += 1
                 emit(dict(existing=saved[bvid, page], bvid=bvid, page=page))
                 continue
@@ -230,8 +286,7 @@ def download(args):
                     snapshots[bvid] = {}
                     emit(dict(warning="评论限流，停止后续请求" if limited else "未能读取公开评论", bvid=bvid))
             row.update(snapshots[bvid])
-            with INDEX.open("a", encoding="utf-8") as out:
-                out.write(json.dumps(row, ensure_ascii=False) + "\n")
+            append_row(row)
             saved[bvid, page] = row["path"]
             added += 1
             emit({k: v for k, v in row.items() if k not in ("comments", "description")})

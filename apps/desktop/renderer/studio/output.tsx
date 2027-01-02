@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {ArrowUpFromLine,Bookmark,FolderOpen,RefreshCw,Trash2} from 'lucide-react'
-import {call,clock,desk,IconButton,Select,Spinner,type Job} from '../common'
+import {Checkbox,call,clock,desk,IconButton,Select,Spinner,type Job} from '../common'
 import {Layer,NumberBox,Pick,Sizes,TimeField,useShelf} from './fields'
 import {exportDefaults,formatTime,total,type Film,type RenderSettings} from '../../../../packages/studio/model'
 import type {FilmCard} from '../../../../packages/studio/model'
@@ -40,7 +40,7 @@ export function Output({films,selection,close,ready}:{films:(Film|FilmCard)[];se
     wait(true)
     try{
       if(ready&&!await ready())return
-      const rows=films.map(f=>({id:f.id,settings:{...s,...(native?{width:f.width,height:f.height,fps:f.fps}:{}),
+      const rows=films.map(f=>({id:f.id,revision:f.revision,settings:{...s,...(native?{width:f.width,height:f.height,fps:f.fps}:{}),
         ...(multi?{start:0,end:'duration' in f?f.duration:total(f),name:f.name}:{name:s.name.trim()})}}))
       const jobs=await act<Job[]>('studio.render',{rows,folder})
       if(jobs?.[0]){close();task(jobs[0])}
@@ -104,14 +104,14 @@ export function Output({films,selection,close,ready}:{films:(Film|FilmCard)[];se
       {!multi&&<label className="m-field"><span>文件名</span><input aria-label="文件名" value={s.name} onChange={e=>change({name:e.target.value})}/></label>}
       <Pick label="输出格式" value={s.codec} options={codecs} set={codec=>change({codec})}/>
       {video&&<>
-        {multi&&<label className="tick row"><input type="checkbox" checked={native} onChange={e=>same(e.target.checked)}/>每个工程保留自己的画布和帧率</label>}
+        {multi&&<label className="tick row"><Checkbox checked={native} change={same}/>每个工程保留自己的画布和帧率</label>}
         {!native&&<Sizes {...s} set={change}/>}
         <NumberBox label="视频码率" min={0} max={250} step={.5} unit="Mbps" value={s.bitrate} set={bitrate=>change({bitrate})}/>
         <small>0 为自动。更改宽高比后，画面按新画布合成。</small>
         <Pick label="编码设备" value={s.device} options={devices} set={device=>change({device})}/>
         <GPU/>
-        <label className="tick row"><input type="checkbox" aria-label="复用成片画面" checked={!!s.reuse}
-          onChange={e=>change({reuse:e.target.checked})}/>复用成片画面 · 试用</label>
+        <label className="tick row"><Checkbox aria-label="复用成片画面" checked={!!s.reuse}
+          change={next=>change({reuse:next})}/>复用成片画面 · 试用</label>
         <small>适合多次修改。首次导出可能较慢，之后只重算有变化的画面，每次重新混音。与预览共用 2 GiB 缓存。</small>
       </>}
       {s.codec!=='wav'&&<NumberBox label="音频码率" value={s.audioBitrate} min={32} max={320} whole step={16} unit="kbps" set={audioBitrate=>change({audioBitrate})}/>}
@@ -123,7 +123,7 @@ export function Output({films,selection,close,ready}:{films:(Film|FilmCard)[];se
       </>}
       {destination}
     </div>
-    <footer className="row end"><small className="grow">{multi?'按工程名保存':clock(s.end-s.start,true)}</small>
+    <footer className="row end"><small className="grow">{multi?'按工程名保存':'v'+single.revision+' · '+clock(s.end-s.start,true)}</small>
       <button className="btn" onClick={close}>取消</button>
       <button className="btn primary" disabled={busy||!multi&&(!s.name.trim()||s.end>length||s.end<=s.start)} onClick={send}>{busy?<Spinner/>:<ArrowUpFromLine/>}加入导出队列</button>
     </footer>

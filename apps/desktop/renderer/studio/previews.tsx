@@ -1,4 +1,4 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {Layers,Play,X} from 'lucide-react'
 import {call,desk,IconButton,Spinner} from '../common'
 import {endOf,formatTime} from '../../../../packages/studio/model'
@@ -39,7 +39,9 @@ export function PreviewPanel({resolution,proxy,choose,replay}:{
     wait(false)
     setBands(old=>old.map(v=>v.state==='rendering'?{...v,state:'pending'}:v))
   }
-  useEffect(()=>{
+  // Restore this film's region before the first click can open the panel.
+  // A passive reset can otherwise close it again after that click.
+  useLayoutEffect(()=>{
     let last:Zone|undefined
     try{last=JSON.parse(localStorage.getItem(pref)||'null')}catch{}
     before.current=[];setBands([]);warn('');show(false);wanted.current=false

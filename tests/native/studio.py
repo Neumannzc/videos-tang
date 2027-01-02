@@ -20,7 +20,25 @@ def pixel(file,at,x=160,y=90):
     raw=ff('-ss',str(at),'-i',file,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
     k=(y*320+x)*3
     return list(raw[k:k+3])
+def recent_projects():
+    def check(s,projects):
+        expected=[f['id'] for f in reversed(projects)]
+        for grid in (False,True):
+            assert [c['id'] for c in s('studio.list',dict(grid=grid))]==expected
+    with Service() as s:
+        projects=[s('studio.create',dict(film=film('排序 '+str(i)))) for i in range(16)]
+        check(s,projects)
+        projects.reverse()
+        for f in projects:
+            f['name']+=' 已改'
+            f.update(s('studio.save',dict(film=f)))
+        check(s,projects)
+        s.kill()
+        s.start()
+        check(s,projects)
+        emit(recentProjects=len(projects),gridAndFull=True,latestAfterReopen=True)
 def run():
+    recent_projects()
     with Service() as s:
         base=s.folder/'双声道.mp4'
         ff('-f','lavfi','-i','color=red:s=320x180:r=25:d=1','-f','lavfi','-i','color=blue:s=320x180:r=25:d=1',
@@ -110,6 +128,12 @@ def queue(s,a):
     item(f,a,length=2000)
     f=s('studio.create',dict(film=f))
     row=dict(id=f['id'],revision=f['revision'],settings=dict(width=128,height=96,device='cpu'))
+    def renders():
+        return {j['id'] for j in s('snapshot')['lib']['jobs'] if j['kind']=='render'}
+    before=renders()
+    for invalid in (dict(id=f['id']),dict(row,revision=None),dict(row,revision='1'),dict(row,revision=2)):
+        assert '工程版本已变化' in s('studio.render',dict(rows=[row,invalid]),fail=True)
+        assert renders()==before
     jobs=s('studio.render',dict(rows=[row]*3))
     s('jobs.cancel',dict(id=jobs[1]['id']))
     prior=f['items']

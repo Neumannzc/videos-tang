@@ -6,16 +6,29 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
   let cursor=0,busy=false,generation=0,scope='',nativePreview=false
   function publish(m){for(const cb of listeners)cb(m)}
   async function call(method,args={}){
+    const start=generation
     try{
       if(method==='studio.saveSubs'){
         if(!Array.isArray(args.cues)||args.cues.length>10000||!['srt','vtt','ass'].includes(args.format))throw new Error('字幕格式无效')
         args={name:args.name,format:args.format,text:serializeCues(args.cues,args.format)}
       }
       if(method==='studio.record'&&args.bytes instanceof Uint8Array){
-        const token=await core.invoke('recording',{parts:args.bytes.length})
-        for(let k=0;k<args.bytes.length;k+=262144)
-          await core.invoke('record_chunk',args.bytes.slice(k,k+262144),{headers:{'X-Recording':token}})
+        const {bytes,reference,leadMs}=args
+        const check=reference instanceof Uint8Array&&reference.length>=25&&reference.length<=32*1024*1024
+          &&Number.isInteger(leadMs)&&leadMs>=0&&leadMs<=8000
+        const token=await core.invoke('recording',{parts:bytes.length,...check&&{referenceParts:reference.length}})
+        const send=async(data,headers)=>{
+          for(let k=0;k<data.length;k+=262144)
+            await core.invoke('record_chunk',data.slice(k,k+262144),{headers:{'X-Recording':token,...headers}})
+        }
+        await send(bytes)
         args={token}
+        if(check){
+          try{
+            await send(reference,{'X-Reference':'1'})
+            args.leadMs=leadMs
+          }catch{/* Save the complete primary even if the optional reference failed. */}
+        }
       }
       const v=await core.invoke('desktop',{method,args})
       if(method==='studio.importSubs'&&v){
@@ -28,10 +41,14 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
       if(method==='studio.sound'&&typeof v.samples==='string'){
         v.samples=new Float32Array(Uint8Array.from(atob(v.samples),c=>c.charCodeAt(0)).buffer)
       }
-      if(method==='workspace'&&v){generation++;cursor=0}
-      if(v?.mediaScope&&(method==='workspace'||method==='snapshot'))scope=v.mediaScope
-      if(method==='snapshot')nativePreview=v.nativePreview===true
-      if((method==='snapshot'||method==='workspace')&&v?.sequence&&!cursor)cursor=v.sequence
+      // A request issued before a workspace change may finish after it.
+      // Its caller can discard the result, but must not lose the new scope.
+      if(v&&(method==='workspace'||(method==='snapshot'&&start===generation))){
+        if(method==='workspace'){generation++;cursor=0}
+        scope=v.mediaScope||''
+        nativePreview=v.nativePreview===true
+        if(v.sequence&&!cursor)cursor=v.sequence
+      }
       return v
     }catch(err){throw new Error(typeof err==='string'?err:String(err))}
   }
@@ -53,7 +70,7 @@ import {parseSubtitles,serializeCues} from '../../packages/studio/subtitles'
       if(rows.reset)publish({event:'refresh'})
       else for(const m of rows.events)publish(m)
       cursor=rows.sequence
-    }catch{publish({event:'refresh'})}
+    }catch{if(start===generation)publish({event:'refresh'})}
     finally{busy=false}
   }
   const poll=setInterval(tick,280)

@@ -19,15 +19,15 @@
 .make-recent strong{text-align:left;color:var(--text);font-weight:500;flex:1}
 .make-recent:hover strong,.make-recent:hover{color:var(--accent)}
 .mark.produce{background:linear-gradient(140deg,#66dedd,#09a6b5 58%,#096e99)}
-@media(max-width:1050px){
- .dock button{width:63px}.make-home{inset:8px 106px 8px 199px}.desktop-apps{left:6px;column-gap:1px}
+@container workstation (max-width:1050px){
+ .make-home{inset:8px 106px 8px 199px}
  .make-card{padding:19px 18px 15px;gap:13px}.make-card p{font-size:12px}
 }
-@media(max-width:865px){
- .make-logo{display:none}.make-home{inset:5px 87px 5px 165px}.desktop-apps button{width:77px;font-size:12px}
+@container workstation (max-width:865px){
+ .make-logo{display:none}.make-home{inset:5px 87px 5px 165px}
  .make-card h1{font-size:18px}.make-card p{display:none}.make-composer .btn.primary{font-size:12px;padding:6px 10px}
  .make-action,.make-home .make-history{padding:4px;font-size:12px}.make-composer{padding:8px}.make-composer textarea{font-size:14px}
- .dock button{width:55px}.make-hint{font-size:11px}
+ .make-hint{font-size:11px}
 }
 .production-shell{height:100%;display:flex;align-items:stretch;background:var(--bg);overflow:hidden;container:production / inline-size}
 .production-rail{width:clamp(174px,17%,246px);flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:22px 12px 12px;gap:15px}

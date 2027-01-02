@@ -5,6 +5,7 @@ legacy backend, working directory, user catalog or test double is copied.
 from pathlib import Path
 from harness import ROOT,sha,emit
 from version_data import VERSION
+from verify_release import application_checksums
 import argparse
 import json
 import os
@@ -13,36 +14,44 @@ import subprocess
 import tempfile
 import time
 
+WEB_FILES = (
+    'package.json','package-lock.json','tsconfig.json','packaging/native/web.mjs',
+    'apps/desktop/native.js','apps/desktop/renderer/studio/voice-input.js',
+)
+WEB_DIRS = (
+    'apps/desktop/assets','apps/desktop/renderer','packages/core','packages/studio','packages/workflow',
+)
 FILES = (
-    'Cargo.toml','Cargo.lock','package.json','package-lock.json','tsconfig.json','启动.sh',
-    'apps/cli/Cargo.toml','apps/desktop/Cargo.toml','apps/desktop/build.rs','apps/desktop/native.js',
-    'apps/desktop/tauri.conf.json','packages/core/native-contracts.ts','packages/core/types.ts',
-    'packages/core/formats.ts','packages/studio/model.ts','packages/studio/composite.ts',
-    'packages/studio/subtitles.ts','packages/workflow/model.ts',
+    'Cargo.toml','Cargo.lock','启动.sh',
+    'apps/cli/Cargo.toml','apps/desktop/Cargo.toml','apps/desktop/build.rs','apps/desktop/tauri.conf.json',
     'connectors/bridge.py','dowloud-materials/sources.py','dowloud-materials/download.py',
     'packaging/ubuntu-constraints.txt','packaging/tang-video.desktop','packaging/wheels.json',
     'docs/原生版使用说明.md',
 )
 DIRS = (
-    'apps/engine','apps/cli/src','apps/desktop/src','apps/desktop/native','apps/desktop/assets',
-    'apps/desktop/renderer','crates/tang-protocol','packaging/native',
+    'apps/engine','apps/cli/src','apps/desktop/src','apps/desktop/native',
+    'crates/tang-protocol','packaging/native',
 )
 
 
-def files():
-    paths=set(map(Path,FILES))
-    for directory in DIRS:
+def files(*,web_only=False):
+    paths=set(map(Path,WEB_FILES if web_only else WEB_FILES+FILES))
+    for directory in WEB_DIRS if web_only else WEB_DIRS+DIRS:
         for f in (ROOT/directory).rglob('*'):
             if f.is_file() and '__pycache__' not in f.parts and f.suffix not in ('.pyc','.log'):
-                assert f.suffix in ('.toml','.rs','.ts','.tsx','.h','.c','.json','.txt','.md',
+                path=f.relative_to(ROOT)
+                assert path in paths or f.suffix in ('.toml','.rs','.ts','.tsx','.h','.c','.json','.txt','.md',
                                     '.sql','.py','.sh','.mjs','.svg','.png','.html','.css') or f.name.startswith('LICENSE'),f
-                paths.add(f.relative_to(ROOT))
+                paths.add(path)
+    for path in paths:
+        assert (ROOT/path).is_file() and (ROOT/path).resolve()==ROOT/path,path
     return sorted(paths)
 
 
 def build(args):
     before=time.monotonic()
     packages=args.packages.resolve()
+    there=application_checksums(packages)
     clean=tempfile.TemporaryDirectory(prefix='tang-build-',dir='/tmp')
     with clean as d:
         dest=Path(d)
@@ -61,7 +70,6 @@ def build(args):
             subprocess.run(args,cwd=dest,env=env,check=True)
         inputs={}
         for f in files():
-            assert not (ROOT/f).is_symlink()
             (dest/f).parent.mkdir(exist_ok=True,parents=True)
             shutil.copy2(ROOT/f,dest/f)
             inputs[f.as_posix()]=sha(dest/f)
@@ -73,13 +81,9 @@ def build(args):
             assert subprocess.check_output([dest/'native-dist'/b,'--version'],env=env,text=True).strip()==VERSION
         def tree(directory):
             return {str(f.relative_to(directory)):sha(f) for f in sorted(directory.rglob('*')) if f.is_file()}
-        def manifest(directory):
-            return {s.split('  ')[1]:s.split('  ')[0] for s in (directory/'SHA256SUMS').read_text().splitlines()}
-        here=manifest(dest/'built')
-        there=manifest(packages)
-        assert set(here)==set(there) and len(here)==2
+        here=application_checksums(dest/'built')
+        assert there==application_checksums(packages),'重建期间对照包发生变化'
         for k in here:
-            assert sha(dest/'built'/k)==here[k] and sha(packages/k)==there[k]
             if k.endswith('.tangkit'):
                 assert here[k]==there[k]
         web='apps/desktop/web'

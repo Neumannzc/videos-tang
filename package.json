@@ -1,6 +1,6 @@
 {
   "name": "tang-video",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "productName": "棠剪",
   "description": "棠剪 · Tauri 与 Rust 本地视频工作台",
   "private": true,

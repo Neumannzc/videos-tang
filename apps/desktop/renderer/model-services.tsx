@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {ArrowLeft,CheckCircle2,ChevronDown,ExternalLink,Eye,EyeOff,FolderOpen,Lock,Plug,Plus,RefreshCw,Search,Star,X} from 'lucide-react'
-import {call,desk,IconButton,Notice,Section,Select,Spinner,type AISettings,type ModelCatalog,type Provider,type ProviderPreset} from './common'
+import {Checkbox,call,desk,IconButton,Notice,Section,Select,Spinner,type AISettings,type ModelCatalog,type Provider,type ProviderPreset} from './common'
 import {ModelOptions,mergeParameters} from './model-parameters'
 import './model-services.css'
 
@@ -258,7 +258,7 @@ function ProviderForm({current,preset,show}:{current?:Provider;preset?:ProviderP
           const checked=models.includes(id),isDefault=selected===id
           const source=listed.has(id)?'在线':manual.includes(id)?'手动':online?'待确认':suggestions.includes(id)?'预设':'已保存'
           return <div className="provider-model row" key={id}>
-            <label className="row grow"><input type="checkbox" checked={checked} disabled={busy} onChange={()=>update(checked?models.filter(m=>m!==id):[...models,id])}/>
+            <label className="row grow"><Checkbox checked={checked} disabled={busy} change={()=>update(checked?models.filter(m=>m!==id):[...models,id])}/>
               <span className="ellipsis" title={id}>{id}</span></label>
             <small className={source==='待确认'?'unlisted':''}>{source}</small>
             <button className={'model-star'+(isDefault?' selected':'')} title={'设为默认模型 '+id} aria-label={'设为默认模型 '+id} aria-pressed={isDefault}

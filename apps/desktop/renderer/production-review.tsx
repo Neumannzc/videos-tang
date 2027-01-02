@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 import {AlertCircle,ArrowRight,Check,CheckCircle2,ChevronDown,Clapperboard,FileJson2,Film,FolderOpen,
   LockKeyhole,LockKeyholeOpen,Pause,Play,Plus,RefreshCw,RotateCcw,Square,Video} from 'lucide-react'
 import {activeState,phases,states,succeeded,type Choice,type ControlVideo,type Decision,type Detail,type EditVideo} from '../../../packages/workflow/model'
-import {api,bytes,clock,desk,Empty,IconButton,mediaUrl,Notice,pic,Player,running,Spinner,type EditPoint} from './common'
+import {Checkbox,api,bytes,clock,desk,Empty,IconButton,mediaUrl,Notice,pic,Player,running,Spinner,type EditPoint} from './common'
 import {Evidence,QualityList,RevisionList,useComparison,useReviewPlayer} from './review-tools'
 import {MaterialPicker} from './production-form'
 import {flushStudio} from './studio/saving'
@@ -226,8 +226,8 @@ export function ProductionReview({id,resume}:{id:string;resume?:EditPoint}){
         {!!p.preview?.stats?.hits&&<p className="pd-note">本版审片复用了 {p.preview.stats.hits} / {p.preview.stats.segments} 段画面</p>}
         </div>
         {review&&<label className="tick row pd-note" title="首次导出可能更慢。只复用已核验的成片画面，每次重做混音和来源检查。">
-          <input type="checkbox" aria-label="复用成片画面" checked={reuse} disabled={busy||stale||previous}
-            onChange={e=>setReuse(e.target.checked)}/>复用成片画面 · 试用
+          <Checkbox aria-label="复用成片画面" checked={reuse} disabled={busy||stale||previous}
+            change={setReuse}/>复用成片画面 · 试用
         </label>}
         {p.output?.stats?.reuse&&<p className="pd-note">成片复用了 {p.output.stats.hits} / {p.output.stats.segments} 段画面，混音已更新</p>}
         {p.output?.stats?.reuseFallback&&<p className="pd-note">复用不可用，已完整导出</p>}

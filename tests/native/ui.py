@@ -76,14 +76,14 @@ class X11:
         self.x.XRaiseWindow(self.d,k)
         self.x.XSetInputFocus(self.d,k,2,0)
         self.sync()
+    def key_event(self,key,down):
+        v=ord(key) if len(key)==1 else self.x.XStringToKeysym(key.encode())
+        code=self.x.XKeysymToKeycode(self.d,v)
+        assert code,key
+        self.t.XTestFakeKeyEvent(self.d,code,int(down),1)
     def key(self,*keys):
-        def code(key):
-            v=ord(key) if len(key)==1 else self.x.XStringToKeysym(key.encode())
-            value=self.x.XKeysymToKeycode(self.d,v)
-            assert value,key
-            return value
-        for key in keys:self.t.XTestFakeKeyEvent(self.d,code(key),1,1)
-        for key in reversed(keys):self.t.XTestFakeKeyEvent(self.d,code(key),0,1)
+        for key in keys:self.key_event(key,True)
+        for key in reversed(keys):self.key_event(key,False)
         self.sync()
     def move(self,x,y):
         self.t.XTestFakeMotionEvent(self.d,-1,int(x),int(y),0)
@@ -166,6 +166,15 @@ class UI(Browser):
         return self.js('return query(arguments[0])?.value','[aria-label="'+name+'"]')
     def click(self,sel,n=0):
         self.wait('((v)=>{if(!v||v.disabled)return false;v.scrollIntoView({block:"nearest"});v.click();return true})(query(...arguments))',sel,n,timeout=20)
+    def interleave_checks(self,first,second):
+        # Let the second option commit while the first click is still in
+        # capture. Neither action may be lost when React updates the inputs.
+        self.js("""
+          const a=query(arguments[0]), b=query(arguments[1])
+          if(!a||!b||a.disabled||b.disabled)throw Error('missing checkbox')
+          window.addEventListener('click',()=>b.click(),{capture:true,once:true})
+          a.click()
+        """,first,second)
     def button(self,name,scope='body',n=0,timeout=20):
         try:self.wait('((v)=>{if(!v||v.disabled)return false;v.scrollIntoView({block:"nearest"});v.click();return true})(btn(...arguments))',name,scope,n,timeout=timeout)
         except Exception:

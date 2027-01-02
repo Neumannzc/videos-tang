@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowDown,ArrowUp,FileUp,Play,Redo2,Search,Scissors,Undo2} from 'lucide-react'
-import {call,desk,IconButton,Spinner,type Asset} from '../common'
+import {Checkbox,call,desk,IconButton,Spinner,type Asset} from '../common'
 import {formatTime,type Cue,type Film,type Insight} from '../../../../packages/studio/model'
 import {NumberBox,Tick} from './fields'
 
@@ -222,7 +222,7 @@ export function Transcript({asset:a,info,drafts,seek,display,listen}:{
           <div className="speech-lines">{rows.slice(current*pageSize,(current+1)*pageSize).map(i=>{
             const c=cues[i],pos=places.get(i)
             return <div key={i} data-sentence={i} className={'row small-gap'+(pos===undefined?' excluded':'')}>
-              <input type="checkbox" aria-label={'保留原句 '+(i+1)} checked={pos!==undefined} onChange={e=>select(i,e.target.checked)}/>
+              <Checkbox aria-label={'保留原句 '+(i+1)} checked={pos!==undefined} change={next=>select(i,next)}/>
               <button className="speech-time" onClick={()=>play(c)} title={between(c)}><Play/><time>{time(c.start)}</time></button>
               <button className="grow speech-text" onClick={()=>correct(i)}>{c.text}</button>
               {pos!==undefined&&<><small>{pos+1}</small><IconButton title="上移一句" disabled={!pos||!!query} onClick={()=>move(pos,-1)}><ArrowUp/></IconButton>

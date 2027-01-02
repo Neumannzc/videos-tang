@@ -1,13 +1,15 @@
 """Test production window cleanup on a private Xvfb display.
 
 Use real processes, production CLI connections and the normal Ctrl+Q path.
-Each signal targets only a Popen child created inside this temporary profile.
+Signals target only test processes created inside this temporary profile.
 """
 from contextlib import contextmanager
 import json
+import multiprocessing
 import os
 from pathlib import Path
 import re
+import select
 import signal
 import socket
 import subprocess
@@ -16,6 +18,45 @@ import time
 
 from harness import BIN, isolated, emit, sha, until
 from ui import X11
+from webdriver import Browser
+
+
+def hold_driver(folder,channel):
+    # Interrupt a live test after WebKit is listening, before opening a window.
+    class WaitingBrowser(Browser):
+        def wait_for_driver(self):
+            super().wait_for_driver()
+            channel.send(self.proc.pid)
+            channel.recv()
+    WaitingBrowser(folder)
+
+
+def interrupted_driver(folder):
+    ctx=multiprocessing.get_context('spawn')
+    parent,child=ctx.Pipe()
+    runner=ctx.Process(target=hold_driver,args=(folder,child))
+    with parent,child:
+        runner.start()
+        child.close()
+        try:
+            assert parent.poll(15),'WebKit driver did not start'
+            fd=os.pidfd_open(parent.recv())
+            try:
+                # A pidfd refers to this exact driver even if its PID is reused.
+                assert not select.select([fd],[],[],0)[0]
+                runner.terminate()
+                runner.join(5)
+                assert runner.exitcode==-signal.SIGTERM
+                if not select.select([fd],[],[],5)[0]:
+                    signal.pidfd_send_signal(fd,signal.SIGTERM)
+                    raise AssertionError('WebKit driver survived its test runner')
+                emit(interruptedRunner=True,driverExited=True)
+            finally:
+                os.close(fd)
+        finally:
+            if runner.is_alive():runner.kill()
+            runner.join(5)
+            runner.close()
 
 
 def exercise(folder):
@@ -136,4 +177,5 @@ if __name__=='__main__':
     assert os.environ.get('TANG_PRIVATE_XVFB')=='1' and os.environ.get('TANG_TEST_PULSE')=='1'
     assert os.environ['PULSE_SERVER'].startswith('unix:/tmp/tang-sound-')
     with tempfile.TemporaryDirectory(prefix='tang-life-',dir='/tmp') as folder:
+        interrupted_driver(Path(folder)/'driver')
         exercise(Path(folder))

@@ -1,5 +1,6 @@
 //! A committed SQLite version is the authoritative source. A small outbox
 //! finishes materialising portable JSON on restart, even after loss of power.
+mod voice;
 use crate::{
     common::*,
     storage::{records, strings},
@@ -43,6 +44,17 @@ fn insert(db: &Connection, f: &V, visible: bool) -> Result<()> {
 }
 fn entries(db: &Connection, k: &str) -> Result<Vec<V>> {
     records(db,"SELECT json_object('revision',revision,'at',stamp,'file',revision||'-'||stamp||'.json') FROM film_versions WHERE film=? AND visible=1 ORDER BY revision DESC",[k])
+}
+fn catalog_by_commit(db: &Connection) -> Result<Vec<V>> {
+    // Each save inserts a new revision. Use its insertion order, not the
+    // project's random id or creation order. Keep missing versions recoverable.
+    records(
+        db,
+        "SELECT json_object('id',c.id,'revision',c.revision,'archived',c.archived)
+         FROM film_catalog c LEFT JOIN film_versions v ON v.film=c.id AND v.revision=c.revision
+         ORDER BY v.rowid DESC,c.id",
+        [],
+    )
 }
 fn history_path(s: &str) -> bool {
     s.strip_suffix(".json")
@@ -90,6 +102,20 @@ fn card(f: &V) -> V {
     v
 }
 impl Engine {
+    // A successful save publishes SQLite first, then the portable files.
+    // Hold the shared guard across both reads so a normal write never looks
+    // like crash recovery. Editors acquire edit -> publication -> db, in
+    // that order. Readers only need the last two, including during delivery.
+    fn read_films(&self) -> std::sync::RwLockReadGuard<'_, ()> {
+        self.film_publication
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+    }
+    fn publish_films(&self) -> std::sync::RwLockWriteGuard<'_, ()> {
+        self.film_publication
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+    }
     fn film_path(&self, k: &str, child: &str) -> Result<PathBuf> {
         self.path(format!("projects/{}/{child}", id(k)?))
     }
@@ -280,6 +306,11 @@ impl Engine {
         Ok(())
     }
     pub fn film(&self, k: &str) -> Result<V> {
+        let _published = self.read_films();
+        self.published_film(k)
+    }
+    // Caller holds a shared publication guard for the entire operation.
+    fn published_film(&self, k: &str) -> Result<V> {
         let f = self.current_film(k)?;
         ensure!(
             f["id"] == k && !self.is_pending(k)?,
@@ -304,8 +335,9 @@ impl Engine {
         Ok(f)
     }
     pub fn history(&self, k: &str) -> Result<Vec<V>> {
+        let _published = self.read_films();
         let mut rows = entries(&lock(&self.db), id(k)?)?;
-        if self.film(k).is_err() {
+        if self.published_film(k).is_err() {
             if let Ok(f) = self.current_film(k) {
                 if f["id"] == k
                     && studio::validate(&f).is_ok()
@@ -376,7 +408,7 @@ impl Engine {
                 return Ok(summary);
             }
         }
-        let f = self.film(k)?;
+        let f = self.published_film(k)?;
         if !self.jobs.maintenance()
             && f["revision"] == revision
             && card_identity(&file)? == identity
@@ -389,7 +421,8 @@ impl Engine {
         self.list_cards(false)
     }
     fn list_cards(&self, grid: bool) -> Result<V> {
-        let rows=records(&lock(&self.db),"SELECT json_object('id',id,'revision',revision,'archived',archived) FROM film_catalog ORDER BY id",[])?;
+        let _published = self.read_films();
+        let rows = catalog_by_commit(&lock(&self.db))?;
         let mut out = vec![];
         for row in rows {
             let key = row.s("id");
@@ -397,7 +430,7 @@ impl Engine {
             let result = if grid {
                 self.grid_card(key, row.n("revision", 0), archived)
             } else {
-                self.film(key).map(|v| card(&v))
+                self.published_film(key).map(|v| card(&v))
             };
             let mut info = match result {
                 Ok(v) => v,
@@ -416,6 +449,7 @@ impl Engine {
             info["archived"] = json!(archived);
             out.push(info);
         }
+        // Stable sort keeps the last committed revision first within a millisecond.
         out.sort_by_key(|a| std::cmp::Reverse(a.n("updated", 0)));
         Ok(json!(out))
     }
@@ -476,6 +510,7 @@ impl Engine {
         let timestamp = now() as i64;
         let pending = self.is_pending(&k)?;
         if pending {
+            let _publishing = self.publish_films();
             self.materialize(&k)?;
         }
         let mut previous = None;
@@ -518,6 +553,7 @@ impl Engine {
                         as u64,
             "可用空间不足，无法保存工程"
         );
+        let _publishing = self.publish_films();
         {
             let mut db = lock(&self.db);
             let tx = db.transaction()?;
@@ -569,6 +605,8 @@ impl Engine {
         }
         if !create {
             interrupt_at("film-save");
+            #[cfg(feature = "fault-injection")]
+            hold_at("film-save", &Cancel::new())?;
         }
         if fixed.is_some() {
             interrupt_at("draft");
@@ -607,54 +645,6 @@ impl Engine {
             }
         }
         Ok(())
-    }
-    fn record(&self, input: &V) -> Result<V> {
-        let file = Path::new(input.field("path")?);
-        let temp = crate::vault::data_dir()?.join("recordings");
-        ensure!(
-            file.parent() == Some(&temp)
-                && file
-                    .file_name()
-                    .is_some_and(|k| valid_id(&k.to_string_lossy())),
-            "录音文件无效"
-        );
-        let m = open_regular(file)?.metadata()?;
-        ensure!((25..=100663296).contains(&m.len()), "录音为空或超过 96 MiB");
-        let c = Cancel::new();
-        let _permit = self.jobs.enter(crate::task::Lane::Copy, &c)?;
-        let stage = Stage::tracked(&self.path(CLIP)?, &self.key)?;
-        let out = stage.0.join("record.wav");
-        crate::process::capture(
-            self.ffmpeg(&c)?
-                .args(["-protocol_whitelist", "file", "-i"])
-                .arg(file)
-                .args([
-                    "-map",
-                    "0:a:0",
-                    "-vn",
-                    "-t",
-                    "3600",
-                    "-ar",
-                    "48000",
-                    "-ac",
-                    "1",
-                    "-c:a",
-                    "pcm_s16le",
-                ])
-                .arg(&out),
-            &[],
-            &c,
-            180,
-            8192,
-        )?;
-        let v = self.publish_media(
-            &out,
-            &json!({"title":format!("旁白 {}",now()),"topic":"录音","kind":"clip"}),
-            "",
-            false,
-            &c,
-        )?;
-        self.asset(v.s("asset"))
     }
     pub fn studio_action(self: &Arc<Self>, method: &str, a: &V) -> Result<V> {
         ensure!(
@@ -711,6 +701,7 @@ impl Engine {
                 let _guard = lock(&self.edit);
                 let k = id(a.s("id"))?;
                 if self.is_pending(k)? {
+                    let _publishing = self.publish_films();
                     self.materialize(k)?;
                 }
                 let current = self.film(k)?;
@@ -724,6 +715,7 @@ impl Engine {
                 } else {
                     read_json(&file)?
                 };
+                let _publishing = self.publish_films();
                 {
                     let mut db = lock(&self.db);
                     let tx = db.transaction()?;
@@ -743,6 +735,8 @@ impl Engine {
                     tx.commit()?;
                 }
                 interrupt_at("film-archive");
+                #[cfg(feature = "fault-injection")]
+                hold_at("film-archive", &Cancel::new())?;
                 self.materialize(k).context("归档状态已保存，标记待恢复")?;
                 self.notify("films", json!(k));
                 Ok(json!(true))
@@ -781,12 +775,10 @@ impl Engine {
                 let mut inputs = vec![];
                 for row in rows {
                     let f = self.film(row.s("id"))?;
-                    if !multiple || row["revision"].is_number() {
-                        ensure!(
-                            row["revision"] == f["revision"],
-                            "工程版本已变化，请核对后导出"
-                        );
-                    }
+                    ensure!(
+                        row["revision"] == f["revision"],
+                        "工程版本已变化，请核对后导出"
+                    );
                     let settings = studio::settings(&f, &row["settings"])?;
                     inputs.push((
                         settings.s("name").into(),
@@ -808,5 +800,33 @@ impl Engine {
             "cards" | "insight" | "clear" => self.analysis_action(method, a),
             _ => bail!("未知工程命令 {method}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn equal_timestamps_follow_current_revisions_and_keep_damaged_entries() -> Result<()> {
+        let db = Connection::open_in_memory()?;
+        db.execute_batch(include_str!("schema.sql"))?;
+        db.execute_batch(
+            "INSERT INTO film_catalog VALUES ('a',1,'[]',0),('b',1,'[]',0),('missing',1,'[]',0);
+             INSERT INTO film_versions VALUES ('a',1,42,'{}',1),('b',1,42,'{}',1);",
+        )?;
+        let rows = catalog_by_commit(&db)?;
+        assert_eq!(rows[0]["id"], "b");
+        assert_eq!(rows[1]["id"], "a");
+        assert_eq!(rows[2]["id"], "missing");
+        db.execute_batch(
+            "INSERT INTO film_versions VALUES ('a',2,42,'{}',0);
+             UPDATE film_catalog SET revision=2 WHERE id='a';",
+        )?;
+        let rows = catalog_by_commit(&db)?;
+        assert_eq!(rows[0]["id"], "a");
+        assert_eq!(rows[0]["revision"], 2);
+        assert_eq!(rows.len(), 3);
+        Ok(())
     }
 }

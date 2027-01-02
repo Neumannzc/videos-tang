@@ -360,7 +360,7 @@ impl Conversation<'_> {
         let recent = if analyze {
             None
         } else {
-            super::constraints::apply(&user, &mut resolved)?
+            super::constraints::apply(&user, &mut resolved, !t.local.is_empty())?
         };
         let a = &resolved;
         let mut links = vec![];

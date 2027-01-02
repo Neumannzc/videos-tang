@@ -50,7 +50,12 @@ export type ShotResult={asset:string;title:string;label:string;start:number;end:
 export type ChatItem={hits?:ShotResult[];role:'assistant'|'user'|'tool'|'error';text:string;results?:Candidate[];jobs?:string[];film?:string;production?:string;tool?:string}
 export type Session={archivedSource?:boolean;id:string;title:string;updated:number;workspace:string;profile:string;model:string}
 export type ChatState={damaged?:number;current?:string;busy:boolean;history:Session[];messages:ChatItem[];pending:string[]}
-export type Preference={theme:Theme; workspace?:string; workspaceId?:string; category:string; sub:string; confirmAI:boolean; lastProject?:string; shortcuts?:boolean;warmAgent?:boolean}
+export type DesktopPreferences={
+  shortcuts:boolean;desktopComposer:boolean;wallpaperClick:boolean;titleBarAction:'fill'|'minimize'|'none'
+  dockSize:number;dockMagnification:number;dockPosition:'left'|'bottom'|'right'
+  dockAutoHide:boolean;dockIndicators:boolean;dockOrder:string[]
+}
+export type Preference=Partial<DesktopPreferences>&{theme:Theme; workspace?:string; workspaceId?:string; category:string; sub:string; confirmAI:boolean; lastProject?:string;warmAgent?:boolean}
 export type EventMessage={event:string;data?:any}
 export type Notify = (event:string,data?:unknown)=>void
 export type Paths = {data:string;cache:string;resources:string;workspace:string;version:string;expectedId?:string}

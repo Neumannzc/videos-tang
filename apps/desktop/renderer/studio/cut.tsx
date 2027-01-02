@@ -168,6 +168,20 @@ export function useCut(start:Start){
     if(checkpoint&&ok)toast('已保存历史版本')
     return ok
   }
+  // Autosaves advance doc.revision without changing the film used for undo.
+  // Pin the revision that actually belongs to the visible edit.
+  const forExport=async()=>{
+    const doc=state.current
+    if(!doc||!await flush()){
+      toast('请先保存工程，再导出。',true)
+      return
+    }
+    if(state.current!==doc||doc.film!==film){
+      toast('工程已变化，请核对后重新打开导出。',true)
+      return
+    }
+    return {...film,revision:doc.revision}
+  }
   const returnToReview=async()=>{
     const doc=state.current,id=origin?.production
     if(returning||!origin||!id||!doc)return
@@ -398,7 +412,7 @@ export function useCut(start:Start){
   },[app])
   const failure=!loading&&!f
   return {film,prepareVoice,narrating,following,take,hover,goTo,cancelGesture,report,typeset,target,locate,copied,setCopied,origin,returnToReview,returning,revision:state.current?.revision,
-    savedRevision:state.current&&!state.current.saving&&!state.current.error?state.current.revision:0,playing,play,ms,time,seek,sel,select,current,locked,items,pick,length,ready,save,change,changeContent,modify,stamp,loading,opening,failure,duplicate,
+    savedRevision:state.current&&!state.current.saving&&!state.current.error?state.current.revision:0,playing,play,ms,time,seek,sel,select,current,locked,items,pick,length,ready,save,forExport,change,changeContent,modify,stamp,loading,opening,failure,duplicate,
     panel,tab,source,tool,snap,snapping,row,chooseRow,view,setView,bands,setBands,asset,add,insertMedia,ranges,setRanges,rangeKey,trim,dropTrack,addTrack,insertText,cut,remove,copy,paste,detach,freeze,move,
     canUndo:!!state.current?.history.length,canRedo:!!state.current?.again.length,undo,back:()=>open('projects')}
 }

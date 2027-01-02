@@ -2,11 +2,12 @@ import {useEffect,useState} from 'react'
 import {ModelServices} from './model-services'
 import {LocalModels} from './local-models'
 import {flushStudio} from './studio/saving'
-import {Activity,AlertCircle,Archive,Boxes,ChevronDown,CloudDownload,Database,Folder,FolderOpen,
+import {Activity,AlertCircle,Archive,Boxes,ChevronDown,CloudDownload,Database,Dock,Folder,FolderOpen,
   HardDrive,History,MonitorCog,Plug,QrCode,RefreshCw,RotateCcw,Scan,ShieldCheck,SlidersHorizontal,Trash2,UserRound} from 'lucide-react'
-import {bytes,Choice,desk,Notice,Section,Select,Spinner,call,type DesktopMethod,type SettingsTab,type Health,type Input,type Part} from './common'
+import {Checkbox,bytes,Choice,desk,Notice,Section,Select,Spinner,call,type DesktopMethod,type SettingsTab,type Health,type Input,type Part} from './common'
+import {dockDefaults,dockSizeRange,dockZoomRange} from './desktop-options'
 
-const panels=[['general','通用',SlidersHorizontal],['runtime','运行环境',MonitorCog],['local','本地模型',Database],['model','模型服务',Boxes],['platform','平台接入',Plug],['storage','工作区与备份',HardDrive]] as const
+const panels=[['general','通用',SlidersHorizontal],['desktop','桌面与程序坞',Dock],['runtime','运行环境',MonitorCog],['local','本地模型',Database],['model','模型服务',Boxes],['platform','平台接入',Plug],['storage','工作区与备份',HardDrive]] as const
 const privateParts:Part[]=['python','media','base','bili']
 const help:Record<Health['part'],string>={
   node:'应用运行环境。',pi:'对话与工具调用。',engine:'负责视频任务、工程和模型会话。关闭窗口后，已提交的制作可以继续。',
@@ -17,9 +18,9 @@ const help:Record<Health['part'],string>={
   disk:'存放原片、个人片段、索引和项目引用。工作区未连接时可重新选择。'
 }
 const titleOf=(k:string)=>panels.find(([key])=>key===k)![1]
-function PreferenceToggle({id,children}:{id:'shortcuts'|'confirmAI';children:string}){
+function PreferenceToggle({id,children}:{id:'confirmAI';children:string}){
   const {data,act}=desk()
-  const enabled=data.prefs[id]??(id==='shortcuts')
+  const enabled=data.prefs[id]
   const [value,setValue]=useState(enabled)
   const [busy,saving]=useState(false)
   useEffect(()=>setValue(enabled),[enabled])
@@ -30,7 +31,7 @@ function PreferenceToggle({id,children}:{id:'shortcuts'|'confirmAI';children:str
     setValue(result?.[id]??enabled)
     saving(false)
   }
-  return <label className="row option"><input type="checkbox" disabled={busy} checked={value} onChange={e=>update(e.target.checked)}/>{children}</label>
+  return <label className="row option"><Checkbox disabled={busy} checked={value} change={update}/>{children}</label>
 }
 function General(){
   const {data,lib,act,settings,workspace}=desk()
@@ -42,7 +43,7 @@ function General(){
     <Section name="桌面外观">
       <div className="bar wrap"><div><h4>外观模式</h4><p>应用到桌面与所有功能窗口</p></div>
         <Choice value={data.prefs.theme} change={theme=>act('prefs',{theme})} label="外观" items={[['system','跟随系统'],['light','浅色'],['dark','深色']]}/></div>
-      <PreferenceToggle id="shortcuts">在桌面显示应用快捷方式</PreferenceToggle>
+      <button className="link" onClick={()=>settings('desktop')}><Dock/>桌面与程序坞</button>
     </Section>
     <Section name="默认工作区">
       <div className="bar"><div className="grow"><h4 className="selectable">{lib?.workspace||data.prefs.workspace||'暂未设置'}</h4>
@@ -51,7 +52,46 @@ function General(){
       </div>
     </Section>
     <Section name="键盘快捷键">
-      <div className="shortcuts">{[['打开本地视频','Ctrl O'],['应用切换','Ctrl 1 – 8'],['最小化窗口','Ctrl M'],['任务中心','Ctrl J'],['设置','Ctrl ,'],['界面缩放','Ctrl + / −'],['原始缩放','Ctrl 0'],['退出软件','Ctrl Q']].map(([a,b])=><span key={a}>{a}<kbd>{b}</kbd></span>)}</div>
+      <div className="shortcuts">{[['打开选中项或本地文件','Ctrl O'],['打开常用应用','Ctrl 1 – 8'],['切换已开窗口','Ctrl Tab'],['最小化窗口','Ctrl M'],['关闭当前窗口','Ctrl W'],['切换程序坞自动隐藏','Ctrl Alt D'],['任务中心','Ctrl J'],['设置','Ctrl ,'],['界面缩放','Ctrl + / −'],['原始缩放','Ctrl 0'],['退出软件','Ctrl Q']].map(([a,b])=><span key={a}>{a}<kbd>{b}</kbd></span>)}</div>
+    </Section>
+  </>
+}
+function DesktopPanel(){
+  const {desktop:{options,change,flush}}=desk()
+  // A sibling preference can finish rendering between WebKit's checkbox
+  // activation and React's change event. Toggle the model on activation.
+  const toggle=(key:'shortcuts'|'desktopComposer'|'wallpaperClick'|'dockAutoHide'|'dockIndicators',label:string)=>
+    <label className="desk-option bar"><span>{label}</span>
+      <button type="button" role="switch" aria-label={label} aria-checked={options[key]} onClick={()=>change({[key]:!options[key]})}/>
+    </label>
+  const slider=(key:'dockSize'|'dockMagnification',label:string,range:{min:number;max:number},value:string)=>
+    <label className="desk-range"><span>{label}</span>
+      <input aria-label={label} type="range" {...range} value={options[key]} aria-valuetext={value}
+        onChange={e=>change({[key]:e.target.valueAsNumber},true)} onBlur={flush} onPointerUp={flush} onKeyUp={flush}/>
+      <output>{value}</output>
+    </label>
+  return <>
+    <Section name="程序坞" extra={<button className="link" onClick={()=>change(dockDefaults)}><RotateCcw/>恢复程序坞默认设置</button>}>
+      {slider('dockSize','图标大小',dockSizeRange,options.dockSize+' px')}
+      {slider('dockMagnification','悬停放大',dockZoomRange,options.dockMagnification===100?'关闭':options.dockMagnification+'%')}
+      <div className="bar wrap desk-option">屏幕上的位置
+        <Choice label="程序坞位置" value={options.dockPosition} items={[['left','左侧'],['bottom','底部'],['right','右侧']]}
+          change={position=>change({dockPosition:position as typeof options.dockPosition})}/>
+      </div>
+      {toggle('dockAutoHide','自动显示和隐藏程序坞')}
+      {toggle('dockIndicators','显示已打开应用的指示点')}
+      <p>将指针移到所在边缘可唤出程序坞。拖动分隔线调整大小，拖动应用图标调整顺序。空间不足时图标会自动缩小。</p>
+    </Section>
+    <Section name="桌面与窗口">
+      {toggle('shortcuts','在桌面显示应用快捷方式')}
+      {toggle('desktopComposer','在桌面显示「制作新视频」')}
+      {toggle('wallpaperClick','单击墙纸显示桌面，再次单击恢复窗口')}
+      <div className="bar wrap desk-option">双击窗口标题栏
+        <Select label="双击窗口标题栏" value={options.titleBarAction} change={action=>change({titleBarAction:action as typeof options.titleBarAction})}>
+          <option value="fill">填充或还原</option><option value="minimize">最小化</option><option value="none">无操作</option>
+        </Select>
+      </div>
+      <p>单击桌面图标选中，双击或按回车打开。按 Ctrl+Tab 切换已打开的窗口。</p>
     </Section>
   </>
 }
@@ -214,10 +254,11 @@ function Platforms(){
 }
 function Storage(){
   const {lib,data,act,task,workspace,ask,toast}=desk()
-  const [preview,setPreview]=useState<{root:string;signature:string;files:Input[]}>()
+  const [preview,setPreview]=useState<{root:string;signature:string;files:Input[];issues:string[]}>()
   const [usage,setUsage]=useState<Record<string,number>>()
   const legacy=preview?.files
   const loadLegacy=async(choose=false)=>{
+    setPreview(undefined)
     const result=await act('legacy',{choose})
     if(result)setPreview(result)
   }
@@ -259,6 +300,7 @@ function Storage(){
         <button className="btn" onClick={()=>loadLegacy(true)}><FolderOpen/>选择旧库目录</button>
       </div>
       {legacy&&<><small className="selectable">{preview?.root}</small>
+        {!!preview?.issues.length&&<Notice>旧库有 {preview.issues.length} 项提示。{preview.issues[0]}。请核对后再导入。</Notice>}
         {!legacy.length&&<p>此目录中未发现可迁移的旧库记录。</p>}
         <div className="legacy scroll">{legacy.map((row,i)=><div key={i}><div className="bar"><strong className="ellipsis">{row.title}</strong><small>{row.state}</small></div>
         <small className="selectable">{row.source} → {row.target}</small></div>)}</div>
@@ -267,7 +309,7 @@ function Storage(){
     </Section>}
     <Section name="备份与恢复">
       <p>备份请保存到工作区以外。包含双库、回收站、分析索引、素材项目、剪辑工程和历史版本，保存前会试读工程。</p>
-      <label className="row small-gap"><input type="checkbox" checked={includeExports} onChange={e=>setIncludeExports(e.target.checked)}/>同时复制 exports 中的成片、审片和来源表</label>
+      <label className="row small-gap"><Checkbox checked={includeExports} change={setIncludeExports}/>同时复制 exports 中的成片、审片和来源表</label>
       <p>服务密钥、登录信息、Agent 会话、执行记录和缓存不会随备份导出。恢复后请在 exports 目录查看成片。</p>
       <div className="row wrap">
         <button className="btn primary" disabled={!lib} onClick={()=>batch('backup')}><Database/>创建备份</button>
@@ -281,7 +323,7 @@ function Storage(){
 }
 export function Settings({tab,onTab}:{tab:SettingsTab;onTab:(name:SettingsTab)=>void}){
   const {data}=desk()
-  const view={general:<General/>,runtime:<RuntimePanel/>,local:<LocalModels/>,model:<Models/>,platform:<Platforms/>,storage:<Storage/>}
+  const view={general:<General/>,desktop:<DesktopPanel/>,runtime:<RuntimePanel/>,local:<LocalModels/>,model:<Models/>,platform:<Platforms/>,storage:<Storage/>}
   return <div className="settings-layout">
     <aside className="settings-side col">
       <div className="settings-title"><img src="icon.png"/><div><strong>棠剪</strong><small>v{data.version}</small></div></div>

@@ -2,12 +2,30 @@
 from pathlib import Path
 import tempfile
 from desktop import UI, open_edit, saved, key, emit
+from desktop_shell import click as pointer_click
 from patterns import film, item, Service, ff, until, load, fixture
 
 
 def focus(w,obj):
     w.js("query(arguments[0]).dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))",'[data-clip="'+obj['id']+'"]')
     w.wait('query(".lane-clip.selected")?.dataset.clip===arguments[0]',obj['id'])
+
+
+def toggle_style(w,selector,checked):
+    # Exercise the visible control and wait for its state before applying.
+    w.wait("query(arguments[0])?.checked===!arguments[1]",selector,checked,timeout=3)
+    w.js("query(arguments[0]).scrollIntoView({block:'center',behavior:'instant'})",selector)
+    pointer_click(w,selector)
+    w.wait("query(arguments[0])?.checked===arguments[1]",selector,checked,timeout=3)
+
+
+def space_on(w,selector,condition):
+    # Keep the actual control focused. The timeline shortcut must not intercept Space.
+    w.js("query(arguments[0]).focus()",selector)
+    w.wait("document.activeElement===query(arguments[0])",selector,timeout=3)
+    w.x.key('space')
+    w.wait(condition,selector,timeout=3)
+    assert w.js('return query(".play-main").title')=='播放 空格'
 
 
 def mask(path,at):
@@ -38,12 +56,22 @@ def bilingual(d):
         w.label('译文','Unknown \u0378')
         w.wait('Number(query(".text-layout")?.dataset.missing)>0')
         w.shot('missing-glyph')
+        # Text metrics arrive asynchronously. The controls underneath the
+        # proofreader must stay put both while waiting and after reflow.
+        w.js("""
+          const panel=query('.proofread')
+          window.proofHeights=[panel.offsetHeight]
+          window.proofObserver=new MutationObserver(()=>proofHeights.push(panel.offsetHeight))
+          proofObserver.observe(panel,{childList:true,subtree:true,characterData:true})
+        """)
         line='The tea slowly cooled as the light faded.'
         w.label('译文',line)
         w.wait('Number(query(".text-layout")?.dataset.lines)>2 && query(".text-layout").dataset.missing==="0"')
         notice=w.js('return query(".text-layout").innerText')
         assert '边缘' in notice or '超出' in notice,notice
         w.shot('long-bilingual')
+        heights=w.js("proofObserver.disconnect();return [...proofHeights,query('.proofread').offsetHeight]")
+        assert len(heights)>2 and min(heights)==max(heights)>0,heights
         lines=int(w.js('return query(".text-layout").dataset.lines'))
         w.button('上一句')
         assert w.value('译文')=='Look up'
@@ -76,7 +104,7 @@ def bilingual(d):
             assert min(len(preview),len(rendered))>150 and iou>.91,(at,iou)
             agreement.append(round(iou,4))
         emit(case='bilingual',portrait=True,shortLines=2,longLines=lines,margin=notice,missingGlyphDetected=True,
-             timingPreserved=True,reopened=True,srt=True,previewExportGlyphIoU=agreement)
+             timingPreserved=True,reopened=True,srt=True,proofreadHeights=heights,previewExportGlyphIoU=agreement)
 
 
 def styles(d):
@@ -107,8 +135,16 @@ def styles(d):
         focus(w,peer)
         w.label('属性来源','copy')
         w.wait('query("[aria-label=属性来源]")?.value==="copy"&&query("[aria-label=字体与对齐]")?.checked')
-        w.click('.style-scope [aria-label="字体与对齐"]')
-        w.wait("query('.style-scope [aria-label=字体与对齐]').checked===false",timeout=3)
+        font='.style-scope [aria-label="字体与对齐"]'
+        position='.style-scope [aria-label="包含位置"]'
+        flags="Array.from(document.querySelectorAll('.style-scope input[type=checkbox]'),el=>+el.checked).join('')"
+        w.interleave_checks(font,position)
+        w.wait(flags+"==='011'",timeout=3)
+        w.interleave_checks(position,font)
+        w.wait(flags+"==='110'",timeout=3)
+        toggle_style(w,font,False)
+        space_on(w,font,"query(arguments[0]).checked")
+        space_on(w,font,"!query(arguments[0]).checked")
         w.click('.apply-attributes')
         stored=saved(w,f['id'])
         after=stored['items'][1]
@@ -119,11 +155,15 @@ def styles(d):
         assert saved(w,f['id'])['items']==f['items']
         focus(w,source)
         w.label('应用范围','track')
-        w.click('.style-scope summary')
+        space_on(w,'.style-scope summary',"query(arguments[0]).parentElement.open")
         assert '未标明用途' in w.js('return query(".attr-legacy").innerText')
-        w.click('.style-scope details input')
-        w.click('.apply-attributes')
-        legacy_out=saved(w,f['id'])['items'][2]
+        w.has('应用到 1 个字幕片段')
+        toggle_style(w,'.style-scope details input',True)
+        w.has('已包含 1 条未标用途的旧文字')
+        w.button('应用到 2 个字幕片段','.style-scope')
+        applied=saved(w,f['id'])['items']
+        assert applied[1]['style']['color']=='#55ccff' and applied[1]['text']==peer['text']
+        legacy_out=applied[2]
         assert legacy_out['style']['color']=='#55ccff' and legacy_out['text']==legacy['text'] and legacy_out['x']==10
         key(w,'Control_L','z')
         assert saved(w,f['id'])['items']==f['items']
@@ -150,7 +190,7 @@ def styles(d):
         assert result=={**target['items'][1],'grade':f['items'][-1]['grade']}
         key(w,'Control_L','z')
         assert saved(w,target['id'])['items'][1]==target['items'][1]
-        emit(case='styles',copyPaint=True,legacyConfirmation=True,changedCanvas=True,subtitlePreset=True,gradeOnly=True,undo=True)
+        emit(case='styles',copyPaint=True,legacyConfirmation=True,keyboardScope=True,interleavedChecks=True,changedCanvas=True,subtitlePreset=True,gradeOnly=True,undo=True)
         w.done()
 
 

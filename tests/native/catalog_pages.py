@@ -60,7 +60,7 @@ def desktop(d,root,rich,appended):
         if appended:assert w.js('return document.querySelector(".asset-card").dataset.id')==appended
         w.js('[...document.querySelectorAll("button")].find(b=>b.innerText==="末页").click()')
         w.wait('document.querySelector(".asset-card:last-child")?.dataset.id===arguments[0]',identity(2))
-        w.js('document.querySelector(".asset-card:last-child .open-asset").click()')
+        w.open_asset('.asset-card:last-child .open-asset')
         w.wait('document.querySelector(".detail-info")?.innerText.includes("画面介绍")')
         w.js('document.querySelector(".detail-tabs button:nth-child(2)").click()')
         if rich:w.wait('document.querySelectorAll(".comment").length===5')

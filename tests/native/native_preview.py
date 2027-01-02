@@ -80,7 +80,7 @@ def run(d):
             w.size(1420, 920)  # Position the window at the framebuffer origin.
         assert w.js('return tang.nativePreview')
         w.dock('library')
-        w.click('.open-asset')
+        w.open_asset()
         w.wait('query(".detail-media img")?.naturalWidth>0')
         assert not w.js('return !!document.querySelector(".detail-media video")')
         w.button('播放原片')

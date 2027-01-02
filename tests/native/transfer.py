@@ -78,6 +78,26 @@ def directory():
         assert p.trace()==[k,other]
         assert not list((s.root/'videos-materials').rglob('*.mp4'))
         emit(directory=True,docsIgnored=True,audioIgnored=True,protected=5,redirectedRetryBlocked=True)
+def height_limit():
+    with site() as (s,p):
+        dest=p.folder/'目录'
+        dest.mkdir()
+        for i,extra in enumerate([dict(folder=dest),{},dict(folder=dest),{}],20):
+            clip=fixture(p.folder,i,width=640,height=480)
+            if i>=22:
+                rotated=p.folder/f'rotated-{i}.mp4'
+                ff('-display_rotation:v:0','90','-i',clip,'-c','copy',rotated)
+                clip=rotated
+            k=p.add(i,'画质样本',clip=clip)
+            params=dict(links=[k],**extra)
+            out=s('download',dict(params,height=480),True)[0]
+            before=sha(out['path'])
+            refused=s.raw(dict(method='download',params=dict(params,height=360),wait=True))
+            assert not refused['ok'] and '清晰度上限' in refused['result'][0]['message'],refused
+            assert sha(out['path'])==before and p.trace().count(k)==1
+            assert s('download',dict(params,height=480),True)[0]['state']=='existing'
+        emit(existingHeightChecked=True,originalPreserved=True,rotated=True)
+
 def disconnect():
     with site() as (s,p):
         slow=p.add(4,'中断')
@@ -108,4 +128,5 @@ def disconnect():
 if __name__=='__main__':
     transfer()
     directory()
+    height_limit()
     disconnect()

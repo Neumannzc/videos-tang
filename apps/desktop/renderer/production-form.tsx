@@ -1,6 +1,6 @@
 import {useEffect,useMemo,useState} from 'react'
 import {Check,ChevronLeft,ChevronRight,Clapperboard,FolderOpen,Link2,Search,Settings2,Upload} from 'lucide-react'
-import {clock,desk,Empty,IconButton,Notice,pic,Select,Spinner,type Asset,type Job} from './common'
+import {Checkbox,clock,desk,Empty,IconButton,Notice,pic,Select,Spinner,type Asset,type Job} from './common'
 import type {CreateVideo,ProductionSpec,Summary} from '../../../packages/workflow/model'
 import type {Launch} from './production'
 
@@ -66,7 +66,7 @@ export function MaterialPicker({selected,set,exclude=[],limit=150,forProject}:{s
         <button className="link" onClick={()=>set(items.slice(0,limit).map(a=>a.id))}>全选{items.length>limit?'前 '+limit+' 条':''}</button>
         <button className="link" disabled={!selected.length} onClick={()=>set([])}>清空</button>
       </div>
-      {group&&<label title={group.name}><input type="checkbox" checked={scope} disabled={!!forProject} onChange={e=>{filter(e.target.checked);turn(0)}}/>当前项目</label>}
+      {group&&<label title={group.name}><Checkbox checked={scope} disabled={!!forProject} change={next=>{filter(next);turn(0)}}/>当前项目</label>}
     </div>
     <div className="pd-materials scroll grow">
       {visible.map(a=><button className={selected.includes(a.id)?'chosen':''} key={a.id} aria-pressed={selected.includes(a.id)} onClick={()=>toggle(a.id)}>
@@ -147,9 +147,9 @@ export function CreateProduction({start,started}:{start:Launch;started:(id:strin
         </label>
         <label>片头文字 <small>可选</small><input maxLength={240} value={title} onChange={e=>caption(e.target.value)} placeholder="叠加在前 3 秒"/></label>
         <div className="pd-toggles">
-          <label><input type="checkbox" checked={silent} onChange={e=>mute(e.target.checked)}/>去原声</label>
-          <label><input type="checkbox" checked={captions} onChange={e=>subs(e.target.checked)}/>识别字幕</label>
-          <label><input type="checkbox" checked={fade} onChange={e=>dissolve(e.target.checked)}/>淡入淡出</label>
+          <label><Checkbox checked={silent} change={mute}/>去原声</label>
+          <label><Checkbox checked={captions} change={subs}/>识别字幕</label>
+          <label><Checkbox checked={fade} change={dissolve}/>淡入淡出</label>
         </div>
         {!!picked.length&&<div className="pd-group">指定开头
           <Select label="开头原片" value={firstAsset||''} change={chooseFirst}>
@@ -162,20 +162,20 @@ export function CreateProduction({start,started}:{start:Launch;started:(id:strin
           <div className="bar">本次选片偏好<Select label="本次选片偏好" value={preference||'balanced'} change={v=>prefer(v as ProductionSpec['preference'])}>
             <option value="balanced">综合匹配</option><option value="quality">画质优先</option><option value="long">长镜头优先</option>
           </Select></div>
-          <label><input type="checkbox" checked={mustUseAll} onChange={e=>requireAll(e.target.checked)}/>每条已选原片和指定作品都要入片</label>
+          <label><Checkbox checked={mustUseAll} change={requireAll}/>每条已选原片和指定作品都要入片</label>
           {!mustUseAll&&!!picked.length&&<details className="pd-required">
             <summary>指定必用原片 · {requiredIds.length} 条</summary>
             <div className="scroll">{picked.map((k,n)=><label key={k}>
-              <input type="checkbox" disabled={k===firstAsset} checked={requiredIds.includes(k)}
-                onChange={e=>requireOne(e.target.checked?[...required,k]:required.filter(id=>id!==k))}/>
+              <Checkbox disabled={k===firstAsset} checked={requiredIds.includes(k)}
+                change={next=>requireOne(prev=>next?[...prev,k]:prev.filter(id=>id!==k))}/>
               <span className="ellipsis">{n+1} · {byId.get(k)?.title||'原片已移走'}</span>
             </label>)}</div>
           </details>}
           {!!terms.length&&!data.env.local?.vision&&<button className="link" onClick={()=>settings('local')}>启用本地图文模型</button>}
-          {!!terms.length&&data.env.local?.vision&&<label><input type="checkbox" checked={vision} onChange={e=>understand(e.target.checked)}/>用本机图文模型匹配分镜</label>}
-          <label><input type="checkbox" checked={avoidUsed} onChange={e=>avoid(e.target.checked)}/>跳过工程已使用的素材</label>
-          <label><input type="checkbox" checked={allowShort} onChange={e=>short(e.target.checked)}/>允许镜头或时长不足时先生成短版</label>
-          {data.env.bili?<div className="row"><label><input type="checkbox" checked={!!max} onChange={e=>download(e.target.checked?2:0)}/>缺镜头时从 B 站补充</label>
+          {!!terms.length&&data.env.local?.vision&&<label><Checkbox checked={vision} change={understand}/>用本机图文模型匹配分镜</label>}
+          <label><Checkbox checked={avoidUsed} change={avoid}/>跳过工程已使用的素材</label>
+          <label><Checkbox checked={allowShort} change={short}/>允许镜头或时长不足时先生成短版</label>
+          {data.env.bili?<div className="row"><label><Checkbox checked={!!max} change={next=>download(next?2:0)}/>缺镜头时从 B 站补充</label>
             {!!max&&<label>最多<input type="number" aria-label="最多补充数量" min={1} max={12} value={max} onChange={e=>download(+e.target.value)}/>条</label>}</div>:
             <button className="link" onClick={()=>settings('platform')}>启用 B 站后可按分镜补素材</button>}
         </div>}

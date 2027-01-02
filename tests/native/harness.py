@@ -11,6 +11,11 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+# Standalone tools import this module without going through suite.main.
+# Their assertions also protect private displays, devices and workspaces.
+if not __debug__:
+    raise SystemExit('原生验收需要启用断言，请关闭 Python 优化模式。')
+
 ROOT = Path(__file__).resolve().parent.parent.parent
 BIN = Path(os.environ.get("TANG_BIN", Path(os.environ.get("CARGO_TARGET_DIR", ROOT/".build/native/target")) / "release"))
 RES = Path(os.environ.get("TANG_RESOURCES", ROOT/"native-dist/resources"))

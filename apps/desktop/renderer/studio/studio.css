@@ -1,20 +1,10 @@
 /* Desk shortcuts */
-.desktop-apps{grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:7px}
 .mark.studio{background:linear-gradient(145deg,#496073,#1a243e 57%,#14152c);color:#8af7e3}
 .mark.studio svg{stroke-width:2.2;filter:drop-shadow(0 1px 4px #0dd7ce91)}
 .mark.projects{background:linear-gradient(140deg,#ffd764,#f59321 65%,#f37626)}
 .mark.analyze{background:linear-gradient(145deg,#b4a6ff,#6661f1 56%,#4934c1)}
 .mark.batch{background:linear-gradient(145deg,#ff909f,#fa4966 64%,#c51d51)}
 .mark.projects svg,.mark.batch svg,.mark.analyze svg{stroke-width:2.25}
-.in-studio{--dock:57px}
-.in-studio .dock{padding:5px 10px 7px;gap:2px;border-radius:16px}
-.in-studio .dock button{width:53px;gap:0}
-.in-studio .dock button>span:nth-child(2){display:none}
-.in-studio .dock .mark{width:34px;height:34px}
-.in-studio .dock button .running-dot{bottom:-5px}
-@media(max-width:815px){.dock button{width:58px;font-size:10px}.dock .mark{width:36px;height:36px}}
-@media(max-height:540px){.desktop-apps button{font-size:11px;gap:2px;padding:3px}.desktop-apps .mark{width:36px;height:36px}}
-
 /* Shared editing controls */
 .m-field,.m-number,.m-two,.gpu-status,.m-group,.tick,.m-search{min-width:0}
 .m-field{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;min-height:28px;color:var(--soft)}
@@ -73,8 +63,11 @@
 .fm-placeholder .ellipsis{max-width:78%;font-size:13px}
 .fm-placeholder small{font:10px var(--mono);color:#d4e5f0}
 .fm-placeholder svg{width:22px;height:22px;margin-bottom:1px}
-.fm-card>.bar,.shot-card>.bar{padding:4px 4px 0;font-size:13px}
-.fm-card>small,.shot-card>small{padding:0 4px 5px;font-size:11px}
+.fm-card{padding:0}
+.fm-open{flex-direction:column;align-items:stretch;text-align:left;padding:6px;gap:4px;border-radius:inherit}
+.fm-open:active:enabled{transform:none}
+.fm-open>.bar,.shot-card>.bar{padding:4px 4px 0;font-size:13px}
+.fm-open>small,.shot-card>small{padding:0 4px 5px;font-size:11px}
 .fm-select{position:absolute;top:12px;left:12px;width:19px;height:19px;color:white;background:#0c172a50;border-radius:6px;border:1.5px solid #ffffffc4}
 .fm-select.selected{background:var(--on);border-color:white}
 .fm-select svg{height:14px;width:14px;stroke-width:3}
@@ -494,5 +487,8 @@
 .proofread{gap:7px}
 .proofread label{gap:3px}
 .proofread .text-editor{width:100%;min-height:52px}
+/* Reserve two lines while the current frame's text metrics are pending. */
+.proofread-status{flex:none;font-size:11px;line-height:1.5;height:3em}
+.proofread-status small{display:block}
 .text-layout.caution{color:var(--orange)}
 @container(max-width:780px){.proofread .bar{flex-wrap:wrap}.proofread .row{gap:0}.proofread .icon-btn{width:23px}}

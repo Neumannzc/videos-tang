@@ -92,6 +92,7 @@ Description: Tang Video - Standard desktop workspace for Ubuntu 26.04
     folder.chmod(0o755);control.chmod(0o755)
     return actual
 def main():
+    if not __debug__:raise SystemExit('打包校验需要启用 Python 断言')
     p=argparse.ArgumentParser()
     p.add_argument('--output',type=Path,default=root/'.build/native/packages')
     args=p.parse_args()

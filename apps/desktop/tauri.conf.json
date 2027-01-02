@@ -1,6 +1,6 @@
 {
   "productName": "棠剪",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "identifier": "local.tang.video",
   "build": {
     "frontendDist": "web"

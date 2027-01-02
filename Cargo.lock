@@ -2850,7 +2850,7 @@ dependencies = [
 
 [[package]]
 name = "tang-protocol"
-version = "1.4.0"
+version = "1.4.1"
 dependencies = [
  "anyhow",
  "libc",
@@ -2862,7 +2862,7 @@ dependencies = [
 
 [[package]]
 name = "tang-video"
-version = "1.4.0"
+version = "1.4.1"
 dependencies = [
  "anyhow",
  "base64 0.21.7",
@@ -2878,7 +2878,7 @@ dependencies = [
 
 [[package]]
 name = "tang-video-cli"
-version = "1.4.0"
+version = "1.4.1"
 dependencies = [
  "anyhow",
  "serde_json",
@@ -2887,7 +2887,7 @@ dependencies = [
 
 [[package]]
 name = "tangd"
-version = "1.4.0"
+version = "1.4.1"
 dependencies = [
  "anyhow",
  "base64 0.21.7",

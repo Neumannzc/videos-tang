@@ -25,7 +25,21 @@ def run(d):
     with Service(d) as s:f,alt=create(s)
     left,over,transparent=f['items']
     with UI(d,d/'workspace') as w:
+        # Register before the editor. A UI update during dispatch used to
+        # replace the shortcut handler before it could receive this key.
+        w.js("""
+            window.addEventListener('keydown',function update(e){
+                if(!window.updateOnUndo||!e.ctrlKey||e.key!=='z')return
+                window.removeEventListener('keydown',update,true)
+                btn('自动吸附 S').click()
+            },true)
+        """)
         open_edit(w)
+        revision=f['revision']
+        def saved_edit():
+            nonlocal revision
+            revision+=1
+            return saved(w,f['id'],revision)
         def exact(ms):
             w.wait('query(".viewbox>canvas")?.dataset.frame===String(arguments[0])',ms//40,timeout=18)
         def seek(ms):
@@ -52,27 +66,37 @@ def run(d):
         seek(1000)
         assert pick(.24)==None and pick(.5)==left['id']
         drag(.50,.08)
-        edited=saved(w,f['id'])
+        edited=saved_edit()
         keys=edited['items'][0]['keys']
         assert len(keys)==3 and keys[0::2]==left['keys'] and keys[1]['at']==1000 and abs(keys[1]['x']-8)<.55,keys
         key(w,'Control_L','z')
-        assert saved(w,f['id'])['items']==f['items']
+        assert saved_edit()['items']==f['items']
         seek(2400)
         assert pick(.24)==None and pick(.76)==left['id']
         seek(3200)
         assert pick(.76)==over['id']
         scope='[data-track="'+over['track']+'"]'
+        def track_state(locked,hidden):
+            w.wait("!!btn(arguments[1],arguments[0]) && !!btn(arguments[2],arguments[0])",
+                   scope,'解锁轨道' if locked else '锁定轨道','显示轨道' if hidden else '隐藏轨道',timeout=5)
+            tracks=saved_edit()['tracks']
+            row=next(t for t in tracks if t['id']==over['track'])
+            assert (row['locked'],row['hidden'])==(locked,hidden),row
+            return tracks
         w.button('锁定轨道',scope)
-        saved(w,f['id'])
+        track_state(True,False)
         exact(3200)
         assert pick(.76)==None
         w.button('隐藏轨道',scope)
-        saved(w,f['id'])
+        track_state(True,True)
         exact(3200)
         assert pick(.76)==left['id']
         key(w,'Control_L','z')
+        track_state(True,False)
+        w.js('window.updateOnUndo=true')
         key(w,'Control_L','z')
-        assert saved(w,f['id'])['tracks']==f['tracks']
+        assert track_state(False,False)==f['tracks']
+        assert w.js('return !btn("自动吸附 S").classList.contains("active")')
         seek(3200)
         assert pick(.24)==None
         # No object is selected. Even empty points would invalidate WebKit's
@@ -90,7 +114,7 @@ def run(d):
         assert pick(.76)==over['id']
         w.wait('!!btn("播放 空格")')
         emit(case='layers',portrait=True,transparentIgnored=True,overlap=True,lockedBlocked=True,hiddenIgnored=True,
-             playback=True,newKey=keys[1]['at'],undo=True)
+             playback=True,newKey=keys[1]['at'],undo=True,undoDuringUpdate=True)
         seek(3200)
         before=saved(w,f['id'])
         drag(.76)

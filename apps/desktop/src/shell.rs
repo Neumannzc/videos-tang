@@ -77,6 +77,10 @@ struct ImportedKey {
     secret: String,
     at: Instant,
 }
+struct Take {
+    audio: Recording,
+    reference: Option<Recording>,
+}
 struct Desk {
     monitor: Mutex<Option<Arc<Mutex<monitor::Stream>>>>,
     imported_key: Mutex<Option<ImportedKey>>,
@@ -87,7 +91,7 @@ struct Desk {
     init: bool,
     files: Mutex<Vec<PathBuf>>,
     destinations: Mutex<Vec<Destination>>,
-    recordings: Mutex<HashMap<String, Recording>>,
+    recordings: Mutex<HashMap<String, Take>>,
     microphone: Mutex<Option<Instant>>,
     zoom: Mutex<f64>,
     ready: AtomicBool,
@@ -243,6 +247,7 @@ impl Desk {
                 }
             }
         }
+        let scope = self.nonce();
         let mut value = V::Null;
         if let Ok(c) = self.client() {
             let args = json!({"token":a["token"],"summary":true});
@@ -272,10 +277,14 @@ impl Desk {
             }
         }
         value["problem"] = json!(problem);
-        value["prefs"] = lock(&self.prefs).clone();
+        {
+            let _transition = lock(&self.initial);
+            ensure!(scope == self.nonce(), "工作区已切换，请重新读取");
+            value["prefs"] = lock(&self.prefs).clone();
+        }
         value["suggested"] = json!(self.suggested);
         value["maximized"] = json!(w.is_maximized()?);
-        value["mediaScope"] = json!(self.nonce());
+        value["mediaScope"] = json!(scope);
         value["nativePreview"] = json!(env::var("TANG_NATIVE_PREVIEW").as_deref() == Ok("1"));
         let note = std::mem::take(&mut *lock(&self.notice));
         if !note.is_empty() {
@@ -332,15 +341,21 @@ fn monitor_audio(window: Window, desk: tauri::State<'_, Arc<Desk>>, args: V) -> 
         .map_err(|e| format!("{e:#}"))
 }
 #[tauri::command]
-fn recording(window: Window, desk: tauri::State<'_, Arc<Desk>>, parts: usize) -> Reply<String> {
+fn recording(
+    window: Window,
+    desk: tauri::State<'_, Arc<Desk>>,
+    parts: usize,
+    reference_parts: Option<usize>,
+) -> Reply<String> {
     restricted(&window).map_err(|e| e.to_string())?;
     let token = uid();
     let mut sessions = lock(&desk.recordings);
     sessions.clear();
-    sessions.insert(
-        token.clone(),
-        Recording::new(&token, parts).map_err(|e| e.to_string())?,
-    );
+    let audio = Recording::new(&token, parts).map_err(|e| e.to_string())?;
+    let reference = reference_parts
+        .filter(|size| (25..=32 * 1024 * 1024).contains(size))
+        .and_then(|size| Recording::new(&uid(), size).ok());
+    sessions.insert(token.clone(), Take { audio, reference });
     Ok(token)
 }
 #[tauri::command]
@@ -358,11 +373,45 @@ fn record_chunk(
     let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
         return Err("录音格式无效".into());
     };
-    lock(&desk.recordings)
-        .get_mut(key)
-        .ok_or("录音已结束")?
-        .append(bytes)
-        .map_err(|e| e.to_string())
+    let mut sessions = lock(&desk.recordings);
+    let take = sessions.get_mut(key).ok_or("录音已结束")?;
+    let file = if request.headers().contains_key("x-reference") {
+        take.reference.as_mut().ok_or("无同步参考")?
+    } else {
+        &mut take.audio
+    };
+    file.append(bytes).map_err(|e| e.to_string())
+}
+// Tauri intercepts motion in the outer 5 px of undecorated GTK windows for
+// resizing. Observe the generic event before that handler, without consuming it.
+fn dock_edge(web: &webkit2gtk::WebView, win: Window, desk: Arc<Desk>) {
+    use gtk::{gdk::EventType, glib::Propagation, prelude::WidgetExt};
+    let inside = std::cell::Cell::new(false);
+    web.connect_event(move |web, event| {
+        let near = match event.event_type() {
+            EventType::LeaveNotify => false,
+            EventType::MotionNotify => event.coords().is_some_and(|(x, y)| {
+                let bottom = y >= f64::from(web.allocated_height()) - 7.0;
+                let left = x < 7.0;
+                let right = x >= f64::from(web.allocated_width()) - 7.0;
+                if !bottom && !left && !right {
+                    return false;
+                }
+                let prefs = lock(&desk.prefs);
+                prefs["dockAutoHide"] == true
+                    && match get(&prefs, "dockPosition") {
+                        "left" => left,
+                        "right" => right,
+                        _ => bottom,
+                    }
+            }),
+            _ => return Propagation::Proceed,
+        };
+        if inside.replace(near) != near {
+            notify(&win, "dock-edge", json!(near));
+        }
+        Propagation::Proceed
+    });
 }
 fn run() -> Result<i32> {
     unsafe {
@@ -383,8 +432,10 @@ fn run() -> Result<i32> {
                 UserMediaPermissionRequestExt, WebViewExt,
             };
             let win = app.get_webview_window("main").context("未创建主窗口")?;
+            let dock_window = win.clone();
             win.with_webview(move |view| {
                 let web = view.inner();
+                dock_edge(&web, dock_window, init.clone());
                 if let Some(ctx) = WebViewExt::context(&web) {
                     webkit2gtk::WebContextExt::set_cache_model(
                         &ctx,

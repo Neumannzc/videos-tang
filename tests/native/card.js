@@ -21,6 +21,7 @@ async(key,ms)=>{
     const button=await wait('.open-asset[title="'+key+'"]')
     when=Date.now()
     button.click()
+    if(button.isConnected)button.dispatchEvent(new MouseEvent('dblclick',{bubbles:true,detail:2}))
     await wait('.detail-media video')
   }else{
     const timeline=document.querySelector('.source-position')

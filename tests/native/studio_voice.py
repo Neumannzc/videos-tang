@@ -29,36 +29,25 @@ def prepare(w):
     w.see('.viewbox canvas')
     w.label('预览进度',1200)
     w.wait('query(".viewbox>canvas")?.dataset.frame==="30"',timeout=30)
-    w.js("""
-        window.observeTake=()=>{
-          const rect=query('.viewbox>canvas').getBoundingClientRect()
-          window.sampled=[]
-          const read=()=>{
-            const canvas=query('.viewbox>canvas')
-            if(!canvas)return
-            sampled.push([performance.now(),+query('.monitor-range').value,!!btn('完成并插入')])
-            if(sampled.length<100000&&query('.voice-monitor'))requestAnimationFrame(read)
-          }
-          read()
-          return [rect.width,rect.height]
-        }
-    """)
 
 
 def begin(w,at=1200,before_start=None):
     w.label('预览进度',at)
     w.wait('query(".viewbox>canvas").dataset.frame===String(arguments[0])',round(at/40),timeout=20)
     w.button('录制旁白')
+    w.see('[aria-label=跟画面录音]')
+    assert not w.js('return query("[aria-label=跟画面录音]").checked')
     w.click('[aria-label=跟画面录音]')
     w.wait('query("[aria-label=跟画面录音]").checked')
     assert w.js("""const r=query('.voice-bar').getBoundingClientRect(),b=query('.viewbox').getBoundingClientRect()
         return r.bottom<=b.top && !query('.studio-frame .m-layer') && r.width>=query('.voice-bar').scrollWidth-1""")
-    w.js('observeTake()')
+    # Only the separate clock diagnostic samples the DOM on every frame.
+    w.js('window.observeTake?.()')
     if before_start:before_start(w)
     w.button('开始录音')
     w.wait('!!(btn("完成并插入")||query(".voice-bar [role=alert]"))',timeout=30)
-    error=w.js('return query(".voice-bar [role=alert]")?.innerText')
-    return error
+    # A successful take has no alert. Keep the WebDriver result serializable.
+    return w.js('return query(".voice-bar [role=alert]")?.innerText ?? ""')
 
 
 def visible(w,seconds):
@@ -92,7 +81,7 @@ def visible(w,seconds):
 
 def results(w,f,seconds,screen):
     w.wait('!!(query(".lane-clip.audio")||query(".voice-bar [role=alert]")||(!query(".voice-bar")&&!!query(".save-stamp")))',timeout=85)
-    error=w.js('return query(".voice-bar [role=alert]")?.innerText')
+    error=w.js('return query(".voice-bar [role=alert]")?.innerText ?? ""')
     assert not error,error
     w.gone('.voice-bar')
     doc=saved(w,f['id'])
@@ -116,19 +105,53 @@ def results(w,f,seconds,screen):
     return data
 
 
+def close_test_audio(w):
+    # The next take must not start while WebKit is still releasing the
+    # previous test stream. Return a concrete value through WebDriver.
+    state=w.async_js('await window.testContext.close(); return window.testContext.state')
+    assert state=='closed',state
+
+
+def switch_during_take(w,f):
+    for action in ('library','minimize'):
+        before={a['id'] for a in w.api('snapshot')['lib']['assets']}
+        if action=='library':
+            w.button('录制旁白')
+            w.button('开始录音')
+            w.wait('!!btn("完成并插入")')
+            time.sleep(.8)
+            w.dock('library')
+        else:
+            error=begin(w)
+            assert not error,error
+            w.wait('Number(query(".monitor-range").value)>1780')
+            w.button('最小化窗口','.studio-frame')
+        w.wait('testTrack.readyState==="ended" && !document.querySelector(".voice-bar")')
+        record,=[a for a in w.api('snapshot')['lib']['assets'] if a['id'] not in before]
+        assert record['topic']=='录音' and record['audio'] and record['duration']>300,record
+        w.dock('studio')
+        assert saved(w,f['id'],f['revision'])['items']==f['items']
+        close_test_audio(w)
+        emit(case=action,recordingMs=record['duration'],inserted=False,released=True)
+
+
 def run(d,seconds,mode):
     assert os.environ.get('TANG_PRIVATE_WAYLAND')=='1' or os.environ.get('TANG_PRIVATE_XVFB')=='1'
     assert os.environ.get('TANG_TEST_PULSE')=='1'
     assert os.environ['PULSE_SERVER'].startswith(('unix:/tmp/tang-pw-','unix:/tmp/tang-sound-'))
     f=create(d,seconds*1000)
     driver=Session if os.environ.get('TANG_PRIVATE_WAYLAND')=='1' else UI
-    with driver(d,d/'workspace') as w:
+    # The synthetic stream and software compositor must not request real-time
+    # scheduling from the host's system bus. Keep the live input path intact.
+    environment={'DBUS_SYSTEM_BUS_ADDRESS':'unix:path=/nonexistent/tang-test-system'} if mode=='fake' else None
+    with driver(d,d/'workspace',environment=environment) as w:
         prepare(w)
         if mode=='fake':
             assert w.js("""
             window.kind='reject'
             window.mock=async()=>{
               if(kind==='reject')throw new DOMException('test denied','NotAllowedError')
+              if(kind==='pending')await new Promise(resolve=>window.grantLater=resolve)
               const audio=window.testContext=new AudioContext({sampleRate:48000})
               await audio.resume()
               const gain=audio.createGain(),osc=audio.createOscillator(),dest=audio.createMediaStreamDestination()
@@ -142,21 +165,41 @@ def run(d,seconds,mode):
             error=begin(w)
             assert error and 'test denied' in error,error
             w.button('取消','.voice-bar')
+            w.gone('.voice-bar')
+            # Permission can arrive after the recording UI has been closed.
+            w.js("kind='pending'")
+            w.button('录制旁白')
+            w.click('[aria-label=跟画面录音]')
+            w.button('开始录音')
+            w.wait('typeof window.grantLater==="function"')
+            w.button('取消','.voice-bar')
+            w.gone('.voice-bar')
+            w.js('grantLater()')
+            w.wait('window.testTrack?.readyState==="ended"')
+            assert saved(w,f['id'])['revision']==f['revision']
+            assert len(w.api('snapshot')['lib']['assets'])==1
+            close_test_audio(w)
             w.js("kind='audio'")
-            for case in ['cancel','disconnect']:
+            for case in ['cancel','escape','disconnect']:
                 error=begin(w)
                 assert not error,error
                 w.wait('Number(query(".monitor-range").value)>1500',timeout=8)
                 if case=='disconnect':
                     w.js("testTrack.dispatchEvent(new Event('ended'))")
                     w.has('录音设备已中断')
-                w.button('取消','.voice-bar')
+                if case=='escape':
+                    if w.x:
+                        w.x.focus()
+                        w.x.key('Escape')
+                    else:w.js('window.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))')
+                else:w.button('取消','.voice-bar')
                 w.gone('.voice-bar')
                 assert w.js('return testTrack.readyState==="ended"&&!!btn("预览静音")')
                 assert saved(w,f['id'])['revision']==f['revision']
                 assert len(w.api('snapshot')['lib']['assets'])==1
-                w.js('void testContext.close()')
-            emit(case='aborts',denied=True,cancelled=True,deviceLost=True,released=True,unchanged=True)
+                close_test_audio(w)
+            emit(case='aborts',denied=True,cancelled=True,lateGrant=True,escape=True,deviceLost=True,released=True,unchanged=True)
+            switch_during_take(w,f)
             w.button('预览静音')
             if w.x:w.size(860,620)
             error=begin(w)
@@ -171,12 +214,42 @@ def run(d,seconds,mode):
             assert len(inserted)==1 and inserted[0]['start']==1200,inserted
             length=inserted[0]['length']
             assert 0<length<seconds*1000 and abs(length-(stop-1200))<200,(stop,length)
-            w.js('void testContext.close()')
+            close_test_audio(w)
             w.button('恢复监听')
+            # Saving the inserted clip can finish before the still is painted.
+            w.wait('!!btn("预览静音") && query(".viewbox>canvas")?.dataset.frame==="30"',timeout=20)
             if w.x:w.size(1420,920)
             w.button('撤销 Ctrl+Z')
             assert saved(w,f['id'])['items']==f['items']
             emit(case='manual-stop',length=length,lastCursor=stop,restoredMute=True,undo=True)
+            # Inject the worklet warning on a real test take. The worklet's
+            # own gap and overlap checks run in voice-input.test.mjs.
+            prior=saved(w,f['id'])
+            before={a['id'] for a in w.api('snapshot')['lib']['assets']}
+            w.js("""
+              const Native=window.AudioWorkletNode
+              window.AudioWorkletNode=class extends Native{
+                constructor(...args){
+                  super(...args)
+                  window.testPort=this.port
+                  window.AudioWorkletNode=Native
+                }
+              }
+            """)
+            error=begin(w)
+            assert not error,error
+            w.wait('Number(query(".monitor-range").value)>1730')
+            w.js("testPort.dispatchEvent(new MessageEvent('message',{data:{clockError:true}}))")
+            w.has('录音时钟中断')
+            w.button('完成并保存')
+            w.gone('.voice-bar',timeout=30)
+            w.has('未自动插入')
+            assert w.js('return testTrack.readyState==="ended"&&!query(".lane-clip.audio")')
+            assert saved(w,f['id'])['revision']==prior['revision']
+            record,=[a for a in w.api('snapshot')['lib']['assets'] if a['id'] not in before]
+            assert record['topic']=='录音' and record['duration']>300,record
+            close_test_audio(w)
+            emit(case='clock-error',saved=True,inserted=False,unchanged=True,released=True)
         error=begin(w)
         assert not error,error
         emit(case='started',seconds=seconds,mode=mode)
@@ -189,7 +262,7 @@ def run(d,seconds,mode):
         results(w,f,seconds,screen)
         if mode=='fake':
             assert w.js('return testTrack.readyState==="ended"')
-            w.js('void testContext.close()')
+            close_test_audio(w)
         w.done()
 
 

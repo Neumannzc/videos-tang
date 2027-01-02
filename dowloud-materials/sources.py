@@ -1,6 +1,5 @@
 """Parse a single shared post. Never treat arbitrary user input as a media URL."""
 from dataclasses import dataclass
-from html.parser import HTMLParser
 import json
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit
@@ -51,6 +50,13 @@ def belongs(host, domains):
     return any(host == d or host.endswith("." + d) for d in domains)
 
 
+def post_id(query, name, path_id):
+    values = query.get(name, [path_id])
+    if len(values) != 1 or (path_id and values[0] != path_id):
+        raise ValueError("链接包含多个或互相冲突的作品编号，请复制单条作品的完整地址。")
+    return values[0]
+
+
 def parse(text):
     if not isinstance(text, str) or len(text) > 8192:
         raise ValueError("请粘贴一条视频链接。")
@@ -84,13 +90,13 @@ def parse(text):
                     match[1], int(pages[0]))
     if site == "抖音":
         match = re.fullmatch(r"/(?:share/)?(?:video|note|slides)/([0-9]+)", path)
-        ids = query.get("modal_id", [match[1] if match else ""])
-        if len(ids) != 1 or not re.fullmatch(r"[0-9]{5,24}", ids[0]):
+        key = post_id(query, "modal_id", match[1] if match else "")
+        if not re.fullmatch(r"[0-9]{5,24}", key):
             raise ValueError("请复制抖音作品链接，需含视频编号或 modal_id。")
-        return Post(site, "https://www.douyin.com/video/" + ids[0], ids[0])
+        return Post(site, "https://www.douyin.com/video/" + key, key)
     if site == "快手":
         match = re.search(r"/(?:short-video|photo|f|fw/photo|s)/([A-Za-z0-9_-]+)$", path)
-        key = (query.get("photoId") or [match[1] if match else ""])[0]
+        key = post_id(query, "photoId", match[1] if match else "")
         if not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", key):
             raise ValueError("请复制快手作品的分享链接或短视频详情页。")
         return Post(site, url, key)
@@ -106,9 +112,10 @@ def parse(text):
     if site == "西瓜视频" and re.fullmatch(r"/(?:video/)?[0-9]{1,32}", path):
         return Post(site, f"https://www.ixigua.com/{path.split('/')[-1]}/", path.split("/")[-1])
     if site == "YouTube":
-        video = path[1:] if host == "youtu.be" else query.get("v", [""])[0]
+        video = path[1:] if host == "youtu.be" else ""
         if match := re.fullmatch(r"/(?:shorts|embed|live)/([\w-]+)", path):
             video = match[1]
+        video = post_id(query, "v", video)
         if not re.fullmatch(r"[a-zA-Z0-9_-]{11}", video):
             raise ValueError("请复制 YouTube 单条视频或 Shorts 的链接。")
         return Post(site, "https://www.youtube.com/watch?v=" + video, video)
@@ -186,23 +193,6 @@ def douyin(post):
     return None
 
 
-class VideoTags(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.url = self.title = None
-
-    def handle_starttag(self, tag, attrs):
-        attrs = dict(attrs)
-        if tag == "meta":
-            name = attrs.get("property")
-            if name in ("og:video", "og:video:url", "og:video:secure_url"):
-                self.url = attrs.get("content") or self.url
-            if name == "og:title":
-                self.title = attrs.get("content")
-        if tag == "video" and not self.url:
-            self.url = attrs.get("src")
-
-
 def kuaishou(post):
     html = page(post, agent=DESKTOP)
     domains = ("kwai.net", "ksapisrv.com", "kuaishou.com", "gifshow.com", "kwaicdn.com",
@@ -215,16 +205,16 @@ def kuaishou(post):
             if isinstance(photo, list):
                 pending.extend(("", child) for child in photo if isinstance(child, (list, dict)))
             if isinstance(photo, dict):
-                if post.key in (str(photo.get("id")), str(photo.get("photoId")), key.split(":")[-1]):
+                # Only trust identifiers attached to the media object. A page
+                # may also advertise an unrelated clip in og:video or <video>.
+                ids = {str(photo[k]) for k in ("id", "photoId") if photo.get(k) is not None}
+                if key.startswith(("Video:", "Photo:")):
+                    ids.add(key.split(":", 1)[1])
+                if ids == {post.key}:
                     url = media_url(photo.get("photoUrl") or photo.get("playUrl") or photo.get("mainMvUrl"), domains)
                     if url:
-                        return dict(id=post.key, title=photo.get("caption") or post.key, url=url,
+                        return dict(id=ids.pop(), title=photo.get("caption") or post.key, url=url,
                                     ext="mp4", http_headers={"Referer": post.url})
                 pending.extend((k, v) for k, v in photo.items() if isinstance(v, (list, dict)))
-    tags = VideoTags()
-    tags.feed(html)
-    url = media_url(tags.url, domains)
-    if url and post.key:
-        return dict(id=post.key, title=tags.title or post.key, url=url, ext="mp4",
-                    http_headers={"Referer": post.url})
+    # The caller may still try yt-dlp, which must report the requested id.
     return None

@@ -1,9 +1,10 @@
 import {isPicture,type FilmCard} from '../../../packages/studio/model'
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {itemActions} from './item-actions'
 import {Archive,ArrowDownToLine,ArrowUpRight,ChevronLeft,ChevronRight,Clapperboard,
   Ellipsis,FileVideo2,Filter,Folder,FolderOpen,FolderPlus,Grid2X2,Heart,Inbox,Layers3,Link2Off,List,Music2,
-  PanelLeft,PenLine,Play,Plus,RefreshCw,RotateCcw,Scissors,Search,Trash2,Upload,X} from 'lucide-react'
-import {bytes,Choice,clock,date,desk,Empty,IconButton,MediaView,num,pic,Select,triggerDialog,
+  PanelLeft,PenLine,Plus,RefreshCw,RotateCcw,Scissors,Search,Trash2,Upload,X} from 'lucide-react'
+import {Checkbox,bytes,Choice,useWindowKeydown,clock,date,desk,Empty,IconButton,MediaView,num,pic,Select,triggerDialog,
   type Asset,type Project} from './common'
 
 type Group='all'|'raw'|'clip'|'favorite'|'trash'|'missing'
@@ -34,7 +35,6 @@ function Cover({asset:a}:{asset:Asset}){
     {a.missing?<Link2Off/>:a.trashed?<Archive/>:a.width?<>{err?<FileVideo2/>:<img alt="" loading="lazy" src={pic(a.id)} onError={()=>setErr(true)}/>}</>:<Music2/>}
     <span className="duration">{clock(a.duration)}</span>
     {a.missing?<span className="kind warn">文件失效</span>:a.kind==='clip'?<span className="kind clip">片段</span>:!!a.bvid&&!!a.page&&a.page>1&&<span className="kind">P{a.page}</span>}
-    {!a.trashed&&!a.missing&&<div className="preview-play"><Play fill="white"/></div>}
   </div>
 }
 function Rename({a,close}:{a:Asset;close:()=>void}){
@@ -89,14 +89,10 @@ function Details({a:summary,back,previous,next}:{a:Asset;back:()=>void;previous?
     }
     if(await act('asset',{id:a.id,op},'素材已更新')!==undefined&&op!=='favorite')back()
   }
-  useEffect(()=>{
-    const key=(e:KeyboardEvent)=>{
-      if(app!=='library'||e.key!=='Escape'||document.fullscreenElement)return
-      if(rename)setRename(false);else if(add)setAdd(false);else back()
-    }
-    window.addEventListener('keydown',key)
-    return ()=>window.removeEventListener('keydown',key)
-  },[app,rename,add,back])
+  useWindowKeydown(e=>{
+    if(app!=='library'||e.key!=='Escape'||e.defaultPrevented||document.fullscreenElement||document.querySelector('.desktop>.shade'))return
+    if(rename)setRename(false);else if(add)setAdd(false);else back()
+  })
   const create=async()=>{
     const name=await ask({title:'新建项目',value:'',accept:'新建并添加'})
     if(!name)return
@@ -159,8 +155,8 @@ function Details({a:summary,back,previous,next}:{a:Asset;back:()=>void;previous?
           {note==='comments'&&(a.comments?.length?a.comments.map((c,i)=><article className="comment" key={i}><div className="bar"><b>{c.name}</b><small>{c.likes?num(c.likes)+' 赞':''}</small></div><p>{c.text}</p>{c.date&&<small>{c.date}</small>}</article>):<Empty title="暂无评论" info="对接 B 站后，新下载的作品会尝试保留公开评论。"/>)}
           {note==='projects'&&<>
             <p className="tame">选择要引用这条素材的项目，原文件保持一份。</p>
-            {lib.projects.map(p=><label key={p.id} className="project-check row"><input type="checkbox" disabled={!!a.trashed||!!lib.next}
-              checked={p.assets.includes(a.id)} onChange={e=>act('project',{op:e.target.checked?'add':'remove',id:p.id,asset:a.id})}/><Folder/>{p.name}</label>)}
+            {lib.projects.map(p=><label key={p.id} className="project-check row"><Checkbox disabled={!!a.trashed||!!lib.next}
+              checked={p.assets.includes(a.id)} change={next=>act('project',{op:next?'add':'remove',id:p.id,asset:a.id})}/><Folder/>{p.name}</label>)}
             <button disabled={!!a.trashed} className="btn small" onClick={create}><Plus/>新建项目</button>
           </>}
         </div>
@@ -172,6 +168,10 @@ function Details({a:summary,back,previous,next}:{a:Asset;back:()=>void;previous?
 export function Library({start}:{start:{asset?:string;kind?:Asset['kind'];seq:number}}){
   const {lib,project,selectProject,act,ask,open,openLocal,settings,edit,task,produce}=desk()
   const [selected,setSelected]=useState(start.asset)
+  const [highlight,highlightAsset]=useState<string>()
+  const list=useRef<HTMLDivElement>(null)
+  const scroll=useRef(0)
+  const restore=useRef(false)
   const [group,setGroup]=useState<Group>(start.kind||'all')
   const [query,setQuery]=useState('')
   const [filters,setFilters]=useState(false)
@@ -203,9 +203,29 @@ export function Library({start}:{start:{asset?:string;kind?:Asset['kind'];seq:nu
   },[pool,site,topic,author,from,to,query,sort])
   const footage=filtered.filter(a=>a.width&&!a.trashed&&!a.missing&&!a.hashMismatch).slice(0,10).map(a=>a.id)
   const pageSize=120,pages=Math.ceil(filtered.length/pageSize),current=Math.max(0,Math.min(page,pages-1))
-  useEffect(()=>setPage(0),[project,group,sort,site,topic,query,author,from,to,start.seq])
+  useEffect(()=>{setPage(0);highlightAsset(undefined)},[project,group,sort,site,topic,query,author,from,to,start.seq])
   const match=all.find(a=>a.id===selected)
   const at=filtered.findIndex(a=>a.id===selected)
+  const inspect=(id:string)=>{
+    scroll.current=list.current?.scrollTop||0
+    setSelected(id)
+  }
+  const back=()=>{
+    if(at>=0){
+      setPage(Math.floor(at/pageSize))
+      highlightAsset(selected)
+      restore.current=true
+    }
+    setSelected(undefined)
+  }
+  useLayoutEffect(()=>{
+    if(!restore.current||!list.current||selected)return
+    restore.current=false
+    list.current.scrollTop=scroll.current
+    const card=list.current.querySelector<HTMLButtonElement>('.open-asset[aria-pressed=true]')
+    card?.focus({preventScroll:true})
+    card?.scrollIntoView({block:'nearest'})
+  },[selected])
   const addProject=async()=>{
     const name=await ask({title:'新建项目',value:'',description:'项目引用共享库中的原片和片段。选中项目后，导入、下载和导出的素材会自动加入该项目。',accept:'新建'})
     if(!name)return
@@ -213,7 +233,7 @@ export function Library({start}:{start:{asset?:string;kind?:Asset['kind'];seq:nu
     if(id)pick('all',id)
   }
   const scan=async()=>{const j=await act('scan');if(j)task(j)}
-  if(match)return <Details key={match.id} a={match} back={()=>setSelected(undefined)} previous={at>0?()=>setSelected(filtered[at-1].id):undefined}
+  if(match)return <Details key={match.id} a={match} back={back} previous={at>0?()=>setSelected(filtered[at-1].id):undefined}
     next={at>=0&&at<filtered.length-1?()=>setSelected(filtered[at+1].id):undefined}/>
   const filter=(label:string,value:string,change:(n:string)=>void,values:string[])=> <Select label={label} value={value} change={change}>
     <option value="">全部{label}</option>{[...new Set(values.filter(Boolean))].sort().map(t=><option key={t} value={t}>{t}</option>)}</Select>
@@ -270,7 +290,9 @@ export function Library({start}:{start:{asset?:string;kind?:Asset['kind'];seq:nu
         <button className="btn small" disabled={current+1===pages} onClick={()=>setPage(current+1)}>下一页</button>
         {pages>5&&<button className="link" disabled={current+1===pages} onClick={()=>setPage(pages-1)}>末页</button>}
       </div>}
-      <div className="asset-list scroll grow" key={current}>
+      <div className="asset-list scroll grow" key={current} ref={list} onClick={e=>{
+        if(!(e.target as Element).closest('.asset-card'))highlightAsset(undefined)
+      }}>
         {!filtered.length&&lib.next?<Empty title="正在载入素材和项目…"/>:!filtered.length?<Empty icon={group==='trash'?<Trash2/>:group==='favorite'?<Heart/>:group==='clip'?<Scissors/>:<Inbox/>}
           title={narrowed?'没有符合条件的素材':active?'项目还没有素材':group==='clip'?'剪好的片段会保存在这里':group==='trash'?'回收站是空的':group==='favorite'?'还没有收藏':'添加第一条素材'}
           info={narrowed?'调整关键词或筛选条件后再试。':active?'可以从素材详情中添加到此项目，也可以直接导入或下载。':group==='trash'?'移入回收站的文件可以在这里恢复。':group==='favorite'?'在封面右上角点爱心，随时找回喜欢的画面。':group==='clip'?'选择一条原片，在视频处理中设置入点和出点。':'从本机导入，粘贴一个作品链接，或请 Agent 帮你搜索。'}>
@@ -283,7 +305,8 @@ export function Library({start}:{start:{asset?:string;kind?:Asset['kind'];seq:nu
             </div>}
         </Empty>:<div className={'assets '+layout}>
           {filtered.slice(current*pageSize,(current+1)*pageSize).map(a=><div className="asset-card" key={a.id} data-id={a.id}>
-            <button className="open-asset" onClick={()=>setSelected(a.id)} title={a.title} aria-label={'查看 '+a.title}>
+            <button className="open-asset" title={a.title} aria-label={'查看 '+a.title} aria-description="双击或按回车打开"
+              {...itemActions('asset',highlight===a.id,()=>highlightAsset(a.id),()=>inspect(a.id),()=>highlightAsset(undefined))}>
               <Cover asset={a}/>
               <div className="asset-text"><div className="ellipsis card-title">{a.title}</div>
                 <div className="row small-gap meta"><span className={'site-dot '+(a.kind==='clip'?'personal':a.site==='B站'?'bili':'local')}/><span className="ellipsis">{[a.kind==='clip'?a.topic:a.site,a.kind==='clip'?a.sub||modeName[a.clip?.mode||'original']:a.author||a.topic].filter(Boolean).join(' · ')}</span></div>

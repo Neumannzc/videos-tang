@@ -1,7 +1,7 @@
-import {useEffect,useRef,useState} from 'react'
+import {useRef,useState} from 'react'
 import {ArrowUpFromLine,FilePlus2,Files,Folders,History,Keyboard,PenLine,Redo2,Save,Undo2} from 'lucide-react'
-import {desk,Empty,IconButton,Spinner} from '../common'
-import {atFrame,endOf,frameMS,limit} from '../../../../packages/studio/model'
+import {desk,useWindowKeydown,Empty,IconButton,Spinner} from '../common'
+import {atFrame,endOf,frameMS,limit,type Film} from '../../../../packages/studio/model'
 import {Cut,cutDesk,useCut,type Start} from './cut'
 import {Bin} from './bin'
 import {Monitor} from './monitor'
@@ -17,7 +17,7 @@ function Session(){
   const c=cutDesk()
   const {film:f,save,stamp,undo,seek,ms,play,playing,length,canUndo,canRedo,items,view,setView}=c
   const {app,ask,openLocal,toast}=desk()
-  const [dialog,modal]=useState<'new'|'export'|'record'|'history'|'keys'>()
+  const [dialog,modal]=useState<'new'|'record'|'history'|'keys'|{film:Film;selection?:[number,number]}>()
   const root=useRef<HTMLDivElement>(null)
   const [position,ratio]=useState(58)
   const close=()=>modal(undefined)
@@ -34,43 +34,46 @@ function Session(){
     root.current?.querySelectorAll<HTMLMediaElement>('video,audio').forEach(v=>v.pause())
     modal('record')
   }
-  const openOutput=()=>{play(false);modal('export')}
+  const openOutput=async()=>{
+    play(false)
+    const film=await c.forExport()
+    if(film)modal(current=>current??{film,selection:items.length?[Math.min(...items.map(i=>i.start)),Math.max(...items.map(endOf))]:undefined})
+  }
   const versions=async()=>{if(await save())modal('history')}
-  useEffect(()=>{
+  useWindowKeydown(e=>{
     if(app!=='studio'||dialog||c.opening)return
-    const keyboard=(e:KeyboardEvent)=>{
-      if(e.isComposing||e.keyCode===229||e.altKey||document.querySelector('.desktop>.shade,.m-dialog,[role=dialog]')||(e.target as HTMLElement)?.closest?.('input:not([type=range]):not([type=checkbox]),select,textarea,[contenteditable=true]'))return
-      if(e.key==='Escape'&&c.cancelGesture.current){e.preventDefault();e.stopImmediatePropagation();c.cancelGesture.current();return}
-      const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),toggle=()=>{
-        if(!length)return
-        if(ms>=length)c.time(0)
-        play(!playing)
-      }
-      if(!mod&&['q','w','i','o'].includes(key)){
-        if(e.shiftKey||e.repeat||c.cancelGesture.current||document.querySelector('.cut-app .pop'))return
-        if(key==='q'||key==='w')c.trim(key==='q'?'left':'right')
-        else if(view==='full'&&c.rangeKey.current)c.rangeKey.current(key==='i'?'from':'to')
-        else return
-        e.preventDefault();e.stopImmediatePropagation();return
-      }
-      const keys:Record<string,()=>unknown>=mod?{
-        b:c.cut,z:()=>undo(e.shiftKey),y:()=>undo(true),s:()=>save(true),e:()=>length&&openOutput(),n:()=>modal('new'),
-        c:()=>c.copy(),v:()=>c.paste(),x:()=>c.copy(true),d:()=>c.paste(true),a:()=>c.select(f.items.map(i=>i.id)),
-        t:()=>c.insertText(),o:()=>openLocal()
-      }:{
-        delete:()=>c.remove(e.shiftKey),backspace:()=>c.remove(e.shiftKey),' ':toggle,
-        arrowleft:()=>seek(atFrame(ms-(e.shiftKey?10:1)*frameMS(f.fps),f.fps)),
-        arrowright:()=>seek(Math.min(length,atFrame(ms+(e.shiftKey?10:1)*frameMS(f.fps),f.fps))),
-        home:()=>seek(0),end:()=>seek(length),s:()=>c.snapping(!c.snap),m:()=>root.current?.querySelector<HTMLButtonElement>('[title="添加标记 M"]')?.click(),
-        escape:()=>view==='full'?c.pick():setView('full'),f:()=>setView(view==='full'?'cinema':'full'),
-        '?':()=>modal('keys')
-      }
-      if(!Object.hasOwn(keys,key))return
-      e.preventDefault();e.stopImmediatePropagation();void keys[key]()
+    const target=e.target as Element
+    if(document.querySelector('.window-switcher')||target?.closest?.('[data-item=desktop],.menu-zone,.desktop-pop,.dock'))return
+    if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.altKey||document.querySelector('.desktop>.shade,.focused [role=dialog]')||target?.closest?.('input:not([type=range]):not([type=checkbox]),select,textarea,[contenteditable=true]'))return
+    if(e.key===' '&&target?.closest?.('input[type=checkbox],button,summary'))return
+    if(e.key==='Escape'&&c.cancelGesture.current){e.preventDefault();e.stopImmediatePropagation();c.cancelGesture.current();return}
+    const mod=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),toggle=()=>{
+      if(!length)return
+      if(ms>=length)c.time(0)
+      play(!playing)
     }
-    window.addEventListener('keydown',keyboard,true)
-    return ()=>window.removeEventListener('keydown',keyboard,true)
-  })
+    if(!mod&&['q','w','i','o'].includes(key)){
+      if(e.shiftKey||e.repeat||c.cancelGesture.current||document.querySelector('.cut-app .pop'))return
+      if(key==='q'||key==='w')c.trim(key==='q'?'left':'right')
+      else if(view==='full'&&c.rangeKey.current)c.rangeKey.current(key==='i'?'from':'to')
+      else return
+      e.preventDefault();e.stopImmediatePropagation();return
+    }
+    const keys:Record<string,()=>unknown>=mod?{
+      b:c.cut,z:()=>undo(e.shiftKey),y:()=>undo(true),s:()=>save(true),e:()=>length&&openOutput(),n:()=>modal('new'),
+      c:()=>c.copy(),v:()=>c.paste(),x:()=>c.copy(true),d:()=>c.paste(true),a:()=>c.select(f.items.map(i=>i.id)),
+      t:()=>c.insertText(),o:()=>openLocal()
+    }:{
+      delete:()=>c.remove(e.shiftKey),backspace:()=>c.remove(e.shiftKey),' ':toggle,
+      arrowleft:()=>seek(atFrame(ms-(e.shiftKey?10:1)*frameMS(f.fps),f.fps)),
+      arrowright:()=>seek(Math.min(length,atFrame(ms+(e.shiftKey?10:1)*frameMS(f.fps),f.fps))),
+      home:()=>seek(0),end:()=>seek(length),s:()=>c.snapping(!c.snap),m:()=>root.current?.querySelector<HTMLButtonElement>('[title="添加标记 M"]')?.click(),
+      escape:()=>view==='full'?c.pick():setView('full'),f:()=>setView(view==='full'?'cinema':'full'),
+      '?':()=>modal('keys')
+    }
+    if(!Object.hasOwn(keys,key))return
+    e.preventDefault();e.stopImmediatePropagation();void keys[key]()
+  },true)
   const resize=(e:React.PointerEvent)=>{
     if(!root.current)return
     const rect=root.current.getBoundingClientRect()
@@ -109,7 +112,7 @@ function Session(){
     </div>
     <div className="rail-resizer" inert={dialog==='record'} onPointerDown={resize} onDoubleClick={()=>ratio(58)}/>
     <Tracks record={record} disabled={dialog==='record'}/>
-    {dialog==='export'&&<Output films={[f]} close={close} ready={()=>save()} selection={items.length?[Math.min(...items.map(i=>i.start)),Math.max(...items.map(endOf))]:undefined}/>}
+    {typeof dialog==='object'&&<Output films={[dialog.film]} close={close} ready={()=>save()} selection={dialog.selection}/>}
     {dialog==='new'&&<CreateFilm close={close} after={c.ready}/>}
     {dialog==='history'&&<Versions {...f} close={close}/>}
     {dialog==='keys'&&<Layer title="剪辑快捷键" close={close}>

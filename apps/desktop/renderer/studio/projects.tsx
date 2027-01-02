@@ -6,6 +6,7 @@ import {Layer,Sizes} from './fields'
 import {flushStudio} from './saving'
 import {Output} from './output'
 import {lastPosition} from './position'
+import {itemActions} from '../item-actions'
 import {MiniTimeline,useReview,editPoint} from './overview'
 import {overviewPins,pinLabels} from '../../../../packages/studio/overview'
 
@@ -92,7 +93,7 @@ function ProjectSummary({card}:{card:FilmCard}){
 export function Projects(){
   const {act,ask,film,lib,app,task,open}=desk()
   const [list,show]=useState<FilmCard[]>()
-  const [dialog,setDialog]=useState<'new'|'export'|FilmCard>()
+  const [dialog,setDialog]=useState<'new'|FilmCard[]|FilmCard>()
   const [archived,hide]=useState(false),[query,set]=useState(''),[selected,choose]=useState<string[]>([])
   const [focus,focusOn]=useState<string>()
   const [expanded,toggle]=useState<string>()
@@ -137,7 +138,7 @@ export function Projects(){
       <div className="row small-gap"><button className={'btn small '+(!archived?'tinted':'flat')} onClick={()=>{hide(false);choose([])}}>最近编辑</button>
         <button className={'btn small '+(archived?'tinted':'flat')} onClick={()=>{hide(true);choose([])}}><Archive/>归档</button></div>
       <div className="row"><label className="m-search"><Search/><input placeholder="搜索工程" aria-label="搜索工程" value={query} onChange={e=>set(e.target.value)}/></label>
-        {!archived&&<button className="btn small" onClick={()=>setDialog('export')} disabled={!exportable.length}>批量导出{exportable.length?' · '+exportable.length:''}</button>}</div>
+        {!archived&&<button className="btn small" onClick={()=>setDialog(exportable)} disabled={!exportable.length}>批量导出{exportable.length?' · '+exportable.length:''}</button>}</div>
     </div>
     {!list?<Empty icon={<Spinner/>} title="加载工程"/>:!cards.length?<Empty icon={<Clapperboard/>} title={query?'没有匹配工程':archived?'还没有归档工程':'从一个画面开始'}
       info="工程会保存时间线、字幕、声音和画面设置，素材由当前工作区共享。">
@@ -147,21 +148,25 @@ export function Projects(){
         {cards.map(f=>{
           const a=preview(f),picked=selected.includes(f.id)
           const hue=175+(Number.parseInt(f.id.slice(-2),16)||0)%88
-          return <div className={'fm-card '+(f.id===current?.id?'is-current':'')} onClick={()=>focusOn(f.id)} key={f.id}>
-            <button className="fm-thumb" title={f.name} onDoubleClick={()=>{if(!f.damaged&&!archived)film(f.id)}}>
-              <span className="fm-placeholder" aria-hidden="true"
-                style={{background:'linear-gradient(128deg,hsl('+hue+' 32% 22%),hsl('+(hue+17)+' 38% 32%))'}}>
-                <Video/><span className="ellipsis">{f.damaged?'工程待读取':a?.title||(!f.items?'空工程':'无画面封面')}</span>
-                {!f.damaged&&<small>{f.width} × {f.height} · {f.fps} fps</small>}
+          const editable=!f.damaged&&!archived
+          return <div className={'fm-card '+(f.id===current?.id?'is-current':'')} key={f.id}>
+            <button className="fm-open" aria-description={editable?'双击或按回车打开':undefined}
+              {...itemActions('project',f.id===current?.id,()=>focusOn(f.id),()=>{if(editable)film(f.id)})}>
+              <span className="fm-thumb" title={f.name}>
+                <span className="fm-placeholder" aria-hidden="true"
+                  style={{background:'linear-gradient(128deg,hsl('+hue+' 32% 22%),hsl('+(hue+17)+' 38% 32%))'}}>
+                  <Video/><span className="ellipsis">{f.damaged?'工程待读取':a?.title||(!f.items?'空工程':'无画面封面')}</span>
+                  {!f.damaged&&<small>{f.width} × {f.height} · {f.fps} fps</small>}
+                </span>
+                {a&&<img alt="" key={a.id+String(expanded===f.id)} src={expanded===f.id?pic(a.id):api.url?.('poster',a.id)}
+                  loading="lazy" onError={e=>{e.currentTarget.style.visibility='hidden'}}/>}<time>{clock(f.duration)}</time>
               </span>
-              {a&&<img alt="" key={a.id+String(expanded===f.id)} src={expanded===f.id?pic(a.id):api.url?.('poster',a.id)}
-              loading="lazy" onError={e=>{e.currentTarget.style.visibility='hidden'}}/>}<time>{clock(f.duration)}</time></button>
-            {!archived&&!f.damaged&&f.items>0&&<button aria-pressed={picked} aria-label={'选择工程 '+f.name} className={'fm-select '+(picked?'selected':'')} onClick={e=>{
-              e.stopPropagation();choose(picked?selected.filter(id=>id!==f.id):[...selected,f.id])
-            }}>{picked&&<Check/>}</button>}
-            <div className="bar"><strong className="ellipsis">{f.name}</strong>
-              {!!lost(f).length&&<small className="negative">失效</small>}</div>
-            <small>{date(f.updated,true)} · {f.items} 片段</small>
+              <span className="bar"><strong className="ellipsis">{f.name}</strong>
+                {!!lost(f).length&&<small className="negative">失效</small>}</span>
+              <small>{date(f.updated,true)} · {f.items} 片段</small>
+            </button>
+            {editable&&f.items>0&&<button aria-pressed={picked} aria-label={'选择工程 '+f.name} className={'fm-select '+(picked?'selected':'')}
+              onClick={()=>choose(picked?selected.filter(id=>id!==f.id):[...selected,f.id])}>{picked&&<Check/>}</button>}
           </div>
         })}
       </div>
@@ -188,7 +193,7 @@ export function Projects(){
     </div>}
     <footer className="bar"><small>工程保存在工作区的 projects 目录</small>
       <button className="link" onClick={()=>act('reveal',{kind:'exports'})}><FolderOpen/>打开成片目录</button></footer>
-    {dialog==='new'?<CreateFilm close={()=>setDialog(undefined)}/>:dialog==='export'&&exportable.length?
-      <Output films={exportable} close={()=>setDialog(undefined)}/>:typeof dialog==='object'?<Versions {...dialog} close={()=>setDialog(undefined)}/>:null}
+    {dialog==='new'?<CreateFilm close={()=>setDialog(undefined)}/>:Array.isArray(dialog)?
+      <Output films={dialog} close={()=>setDialog(undefined)}/>:dialog?<Versions {...dialog} close={()=>setDialog(undefined)}/>:null}
   </div>
 }

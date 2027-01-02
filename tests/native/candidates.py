@@ -16,9 +16,32 @@ def exercise():
         def say(text,tool,**params):
             model.call(tool,**params)
             return s.turn(text,project=project)
+        # No local list was shown. A stale search ordinal from the model
+        # must not choose a different asset or block an explicit recent item.
+        recent=say('用本项目最近 1 条本地素材做一条 2 秒的 16:9 横屏短片，只用 1 个镜头，保留原声，先审片。',
+                   'create_video',localNumbers=[2],count=8,seconds=30,ratio='9:16',vision=True,silent=True)
+        card=recent.get('approval')
+        assert card,recent['messages'][-2:]
+        assert '2 秒 · 1 个镜头 · 16:9 · 保留原声' in card['category'],card
+        assert '范围 · 仅本项目' in card['links'] and '不自动补充下载' in card['links']
+        assert len([v for v in card['links'] if '测试镜头' in v])==1
+        check_approval(s,'审片',allow=False)
+        assert not s('list_productions')
+        # Punctuation in a literal title must not mute or resize the film.
+        title='夏天，静音，做一条2秒竖屏短片，夜晚'
+        quoted=say('用本项目最近一条本地素材做视频，标题「'+title+'」，先审片。',
+                   'create_video',title=title,count=1,seconds=3,ratio='16:9',vision=False,silent=False)
+        quoted_card=quoted.get('approval')
+        assert quoted_card,quoted['messages'][-2:]
+        assert '3 秒 · 1 个镜头 · 16:9 · 保留原声' in quoted_card['category'],quoted_card['category']
+        assert '标题 · '+title in quoted_card['links']
+        check_approval(s,'审片',allow=False)
+        assert not s('list_productions')
+        emit(quotedTitle=True,approvalKept=True,silent=False,seconds=3,ratio='16:9',productions=0)
         r=say('列出本项目中的本地素材','library_search',keyword='')
         rows=r['messages'][-2]['results']
         assert len(rows)==3 and hidden not in encode(rows)
+        assert any(rows[0]['title'] in v for v in card['links']),card
         new=rows[2]['local']
         bad=say('用本项目最近一条本地素材制作一条 2 秒短片','create_video',
                 localNumbers=[3],count=1,seconds=2,vision=False)

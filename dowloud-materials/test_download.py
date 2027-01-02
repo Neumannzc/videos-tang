@@ -76,6 +76,16 @@ class Links(unittest.TestCase):
             items.pop()
             self.assertIsNone(sources.douyin(post))
 
+    def test_ambiguous_ids(self):
+        for url in ("https://www.douyin.com/video/123456?modal_id=654321",
+                    "https://www.kuaishou.com/short-video/abc?photoId=def",
+                    "https://www.kuaishou.com/short-video/abc?photoId=abc&photoId=def",
+                    "https://www.youtube.com/watch?v=1234567890a&v=1234567890b",
+                    "https://youtu.be/1234567890a?v=1234567890b"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                sources.parse(url)
+        self.assertEqual(sources.parse("https://www.douyin.com/video/123456?modal_id=123456").key, "123456")
+
     def test_kuaishou(self):
         post = sources.parse("https://www.kuaishou.com/short-video/3abc")
         url = "https://test.kwimgs.com/movie.mp4"
@@ -84,6 +94,22 @@ class Links(unittest.TestCase):
             self.assertEqual(sources.kuaishou(post)["url"], url)
         with patch.object(sources, "page", return_value='<meta property="og:video" content="http://localhost/x">'):
             self.assertIsNone(sources.kuaishou(post))
+
+    def test_kuaishou_requires_media_identity(self):
+        post = sources.parse("https://www.kuaishou.com/short-video/clipA")
+        url = "https://test.kwaicdn.com/clipB.mp4"
+        tags = f'<meta property="og:video" content="{url}"><video src="{url}"></video>'
+        for data in ({}, {"photo": {"id": "clipB", "photoUrl": url}},
+                     {"Video:clipA": {"id": "clipB", "playUrl": url}},
+                     {"photo": {"id": "clipA", "photoId": "clipB", "photoUrl": url}}):
+            html = tags + "window.__INITIAL_STATE__=" + json.dumps(data)
+            with self.subTest(data=data), patch.object(sources, "page", return_value=html):
+                self.assertIsNone(sources.kuaishou(post))
+        own = "https://test.kwaicdn.com/clipA.mp4"
+        data = [{"photoId": "clipA", "playUrl": own}, {"id": "clipB", "photoUrl": url}]
+        with patch.object(sources, "page", return_value=tags + "INIT_STATE=" + json.dumps(data)):
+            result = sources.kuaishou(post)
+            self.assertEqual((result["id"], result["url"]), ("clipA", own))
 
     def test_short(self):
         with patch.object(sources, "page", return_value=sources.parse(DY)):
@@ -98,6 +124,30 @@ class Links(unittest.TestCase):
 
 
 class Files(unittest.TestCase):
+    def test_expected_post_identity(self):
+        for url in (DY, "https://www.kuaishou.com/short-video/3abc",
+                    "https://www.xiaohongshu.com/explore/6411cf99000000001300b6d9",
+                    "https://www.ixigua.com/6996881461559165471/", "https://youtu.be/1234567890a"):
+            post = sources.parse(url)
+            self.assertEqual(download.verified_identity(post, {"id": post.key}), (post.key, 1))
+            for info in ({"id": "unrelated"}, {}):
+                with self.subTest(url=url, info=info), self.assertRaisesRegex(ValueError, "编号"):
+                    download.verified_identity(post, info)
+        # Reddit's post id and its embedded media id need not coincide.
+        post = sources.parse("https://redd.it/abc123")
+        self.assertEqual(download.verified_identity(post, {"id": "media"}), ("abc123", 1))
+
+    def test_av_part_evidence(self):
+        post = sources.parse("https://www.bilibili.com/video/av12345?p=2")
+        meta = {"id": "BV114h96GEyq_p2"}
+        for evidence in ({"aid": 12345}, {"_old_archive_ids": ["bilibili 12345_part2"]}):
+            self.assertEqual(download.verified_identity(post, {**meta, **evidence}), ("BV114h96GEyq", 2))
+        for evidence in ({}, {"aid": 23456}, {"_old_archive_ids": ["bilibili 12345_part3"]},
+                         {"_old_archive_ids": ["bilibili 23456_part2"]},
+                         {"_old_archive_ids": "bilibili 12345_part21"}):
+            with self.subTest(evidence=evidence), self.assertRaisesRegex(ValueError, "分 P"):
+                download.verified_identity(post, {**meta, **evidence})
+
     def test_bili_identity_and_part(self):
         bvid = "BV114h96GEyq"
         post = sources.parse(bvid + ":2")
@@ -123,7 +173,7 @@ class Files(unittest.TestCase):
         path = temp / "media.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i",
                         "testsrc2=size=320x180:duration=1", "-c:v", "libx264", str(path)], check=True)
-        return path, dict(title="../测试 / 标题", duration=1, id="demo")
+        return path, dict(title="../测试 / 标题", duration=1, id=post.key)
 
     def test_existing_audio_cannot_replace_video(self):
         with tempfile.TemporaryDirectory() as root, patch.object(download, "extract", self.make_file):
@@ -154,6 +204,31 @@ class Files(unittest.TestCase):
             with self.assertRaises(ValueError):
                 download.download(DY, out, height=100)
             self.assertEqual(list(out.iterdir()), [])
+
+    def test_existing_file_respects_height(self):
+        with tempfile.TemporaryDirectory() as root, patch.object(download, "extract", self.make_file):
+            out = Path(root)
+            path = Path(download.download(DY, out)["path"])
+            before = path.read_bytes()
+            with self.assertRaisesRegex(ValueError, "高度"):
+                download.download(DY, out, height=100)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(download.download(DY, out, height=180)["status"], "existing")
+
+    def test_optional_metadata_cannot_fail_after_saving(self):
+        self.assertEqual(download.publication_time("1735660800").date().isoformat(), "2025-01-01")
+        self.assertIsNone(download.publication_time("--"))
+        def extract(*args):
+            file, info = self.make_file(*args)
+            info.update(timestamp=10**30, description={"text": "非标准字段"})
+            return file, info
+
+        with tempfile.TemporaryDirectory() as root, patch.object(download, "extract", extract):
+            item = download.download(DY, Path(root))
+            self.assertEqual(item["status"], "done")
+            self.assertIsNone(item["published"])
+            self.assertIsInstance(item["description"], str)
+            self.assertTrue(Path(item["path"]).is_file())
 
 
 if __name__ == "__main__":

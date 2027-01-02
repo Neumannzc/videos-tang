@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import signal
 import sys
 
@@ -41,6 +42,7 @@ class Downloads(LocalService):
     def __init__(self):
         super().__init__(ROOT, 18766, "视频下载器", {"index.html", "assets/app.js", "assets/style.css"})
         self.task = None
+        self.job = None
         self.choosing = False
 
     def routes(self, app):
@@ -51,17 +53,26 @@ class Downloads(LocalService):
         app.router.add_post("/api/open", self.open_folder)
         app.on_cleanup.append(self.cleanup)
 
+    def snapshot(self):
+        return dict(self.state, job=self.job) if self.job else self.state
+
+    async def status(self, request):
+        return web.json_response(self.snapshot())
+
     async def config(self, request):
         topics = set()
         try:
             with (LIBRARY / "索引.jsonl").open(encoding="utf-8") as lines:
                 for line in lines:
-                    if line.strip():
-                        topics.add(json.loads(line)["topic"])
-        except (OSError, KeyError, TypeError, ValueError):
+                    try:
+                        row = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(row, dict) and isinstance(topic := row.get("topic"), str) and topic.strip():
+                        topics.add(topic)
+        except (OSError, UnicodeError):
             pass
-        return web.json_response({"folder": str(DEFAULT), "sites": list(SITES),
-                                  "topics": sorted(t for t in topics if isinstance(t, str))})
+        return web.json_response({"folder": str(DEFAULT), "sites": list(SITES), "topics": sorted(topics)})
 
     async def inspect(self, request):
         try:
@@ -96,8 +107,14 @@ class Downloads(LocalService):
                 await proc.wait()
 
     async def open_folder(self, request):
+        try:
+            data = await request.json()
+        except ValueError:
+            return web.json_response({"message": "请重新获取下载结果。"}, status=400)
         if self.state["status"] not in ("done", "existing"):
             return web.json_response({"message": "暂无完成的下载。"}, status=409)
+        if not isinstance(data, dict) or data.get("job") != self.job:
+            return web.json_response({"message": "下载任务已切换，请按页面上的路径查看。"}, status=409)
         path = Path(self.state["path"]).parent
         try:
             if not path.is_dir():
@@ -115,10 +132,11 @@ class Downloads(LocalService):
         except (ValueError, RuntimeError, OSError) as exc:
             return web.json_response({"message": str(exc)}, status=400)
         if self.task and not self.task.done():
-            return web.json_response(self.state, status=409)
+            return web.json_response({"message": "已有下载任务，本次未提交。请等当前任务结束后重试。"}, status=409)
+        self.job = secrets.token_hex(12)
         self.state = dict(status="running", site=post.site, stage="准备下载")
         self.task = asyncio.create_task(self.worker(args))
-        return web.json_response(self.state, status=202)
+        return web.json_response(self.snapshot(), status=202)
 
     async def worker(self, args):
         proc = None
@@ -127,12 +145,15 @@ class Downloads(LocalService):
                 *args, cwd=ROOT, start_new_session=True,
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL)
             result = {}
+            warnings = []
             async with asyncio.timeout(7200):
                 async for line in proc.stdout:
                     if not line.startswith(b"{"):
                         continue
                     event = json.loads(line)
-                    if event.get("status") == "running":
+                    if event.get("warning"):
+                        warnings.append(str(event["warning"]))
+                    elif event.get("status") == "running":
                         self.state.update(event)
                     elif event.get("status"):
                         result = event
@@ -147,6 +168,8 @@ class Downloads(LocalService):
                 raise ValueError(result.get("message") or "未能完成下载，请检查公开链接和保存目录。")
             self.state = {"site": result.get("site") or self.state.get("site", "B站"), **{k: result[k] for k in
                           ("status", "path", "title", "size", "seconds", "height", "width", "audio") if k in result}}
+            if warnings:
+                self.state["warning"] = "，".join(dict.fromkeys(warnings))
         except TimeoutError:
             self.state = dict(status="error", message="下载超时，请稍后再试。")
         except (OSError, ValueError) as exc:

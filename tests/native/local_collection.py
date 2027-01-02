@@ -92,17 +92,18 @@ def exercise(s,p,profile,served,selected):
          actualMux=True,hash=entry['sha'],beforeApproval=0)
     state=say(2)
     card=state.get('approval') or {}
-    assert card.get('action')=='确认制作审片' and not s('list_productions')
+    assert card.get('action')=='确认制作审片' and not s('list_productions'),state['messages'][-2:]
     assert '不自动补充下载' in card['links'] and '范围 · 仅本项目' in card['links']
-    assert ' · 2 秒 · 1 个镜头 · 16:9 · 保留原声' in card['category']
+    assert ' · 2 秒 · 1 个镜头 · 16:9 · 保留原声' in card['category'],card['category']
     accepted=approve(state)
-    pid=next(m['production'] for m in reversed(accepted['messages']) if m.get('production'))
+    pid=next((m['production'] for m in reversed(accepted['messages']) if m.get('production')),None)
+    assert pid,(card['category'],card['links'],accepted['messages'][-2:])
     first=s.production(pid)
     assert first['duration']==2000 and len(first['sources'])==1
     assert first['sources'][0]['asset']==asset and first['spec']['maxDownloads']==0
-    assert not first['spec']['silent'] and not first.get('output')
+    assert not first['spec']['silent'] and not first['spec']['vision'] and not first.get('output')
     state=say(3)
-    assert (state.get('approval') or {}).get('action')=='导出成片'
+    assert (state.get('approval') or {}).get('action')=='导出成片',state['messages'][-2:]
     before=s.production(pid)
     assert before['revision']==1 and not before.get('approved') and not before.get('output')
     assert not list((s.root/'exports').glob('*.mp4'))
@@ -126,9 +127,7 @@ def exercise(s,p,profile,served,selected):
 
 
 def run():
-    if b'network disabled during platform regression' not in (BIN/'tangd').read_bytes():
-        raise SystemExit('此项只在专用离线验收引擎中运行')
-    with tempfile.TemporaryDirectory(prefix='tang-replay-') as home, server(Path(home)) as profile, site() as (s,p):
+    with site() as (s,p), tempfile.TemporaryDirectory(prefix='tang-replay-') as home, server(Path(home)) as profile:
         src=fixture(s.folder,3,duration=2.4)
         with stream(p.folder,src) as (port,served):
             p.cfg['port']=port

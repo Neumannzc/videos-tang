@@ -1,7 +1,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {ArrowDownToLine,ArrowUp,ArrowUpRight,Check,CheckCheck,Clapperboard,Clock3,
   LibraryBig,MessageSquare,PanelLeft,Plus,Search,Settings,ShieldCheck,SlidersHorizontal,Sparkles,Square,Trash2} from 'lucide-react'
-import {clock,desk,date,IconButton,Notice,num,ProjectPicker,Select,Spinner,call,type Candidate,type ChatItem,type Job} from './common'
+import {Checkbox,clock,desk,date,IconButton,Notice,num,ProjectPicker,Select,Spinner,call,type Candidate,type ChatItem,type Job} from './common'
 import {JobRow} from './download'
 import {states,type State} from '../../../packages/workflow/model'
 import {duplicateCreation,submittedProductions,textToolNotice} from './chat-message'
@@ -31,7 +31,7 @@ function ResultList({list,idx,local}:{list:Candidate[];idx:number;local:boolean}
   }
   return <div className="result-list">
     {list.map((r,i)=><div className="candidate row" key={i}>
-      {!local&&<input aria-label={'选择第 '+(i+1)+' 条'} type="checkbox" disabled={!!items[i]} checked={!items[i]&&checked.includes(i)} onChange={()=>select(i)}/>}
+      {!local&&<Checkbox aria-label={'选择第 '+(i+1)+' 条'} disabled={!!items[i]} checked={!items[i]&&checked.includes(i)} change={()=>select(i)}/>}
       <span className="item-number">{i+1}</span>
       <div className="candidate-text grow">
         <strong className="clamp">{r.title}</strong><small>{[r.author,date(r.published),r.views?num(r.views)+' 播放':''].filter(Boolean).join(' · ')}</small>

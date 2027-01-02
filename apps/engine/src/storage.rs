@@ -5,6 +5,7 @@ use std::{
     collections::{HashMap, VecDeque},
     io::Write,
     os::unix::fs::{MetadataExt, OpenOptionsExt},
+    sync::RwLock,
 };
 
 const SCHEMA: &str = include_str!("schema.sql");
@@ -76,6 +77,7 @@ pub struct Engine {
     pub agent: Agent,
     pub write: Mutex<()>,
     pub edit: Mutex<()>,
+    pub film_publication: RwLock<()>,
     pub controls: Mutex<()>,
     pub stopping: AtomicBool,
     pub connected: AtomicU64,
@@ -289,6 +291,7 @@ impl Engine {
             agent,
             write: Mutex::new(()),
             edit: Mutex::new(()),
+            film_publication: RwLock::new(()),
             controls: Mutex::new(()),
             stopping: AtomicBool::new(false),
             connected: AtomicU64::new(0),

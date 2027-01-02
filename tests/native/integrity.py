@@ -1,7 +1,8 @@
 """Deterministic interruptions at file-publication boundaries. Use the test engine."""
 from catalog import *
 from crash import crash,database,restart
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from threading import Barrier
 
 def gate(s,name):
     marker=s.folder/'tmp'/('tang-gate-'+name)
@@ -11,6 +12,63 @@ def stopped(s):
     s('shutdown',dict(interrupt=True))
     assert s.process.wait(timeout=10)==0
     s.kill()
+
+def publishing():
+    # The test engine pauses after the catalog commits and before portable
+    # project files are updated. Readers must not report a damaged project.
+    for stage in ('film-save','film-archive'):
+        with Service(extras={'TANG_TEST_HOLD':stage}) as s, ThreadPoolExecutor(5) as pool:
+            f=s('studio.create',dict(film=film('并发读取')))
+            key=f['id']
+            current=s.root/'projects'/key/'project.json'
+            archived=stage=='film-archive'
+            change={**f,'name':'保存后的工程'}
+            if archived:writer=pool.submit(s,'studio.archive',dict(id=key,hide=True))
+            else:writer=pool.submit(s,'studio.save',dict(film=change))
+            marker=gate(s,stage)
+            ready=Barrier(5,timeout=5)
+            def read(method,params):
+                ready.wait()
+                return s(method,params)
+            try:
+                with database(s) as db:
+                    assert db.execute('SELECT id FROM film_pending').fetchall()==[(key,)]
+                assert json.loads(current.read_text())==f
+                readers=[pool.submit(read,method,args) for method,args in [
+                    ('studio.open',dict(id=key)),('studio.list',{}),
+                    ('studio.list',dict(grid=True)),('studio.history',dict(id=key))]]
+                ready.wait()
+                # The daemon still serves unrelated requests while these wait.
+                assert s('info')['pid']==s.process.pid
+                done,_=wait(readers,timeout=.2,return_when=FIRST_COMPLETED)
+                assert not done,'A project read escaped before file publication'
+            finally:
+                marker.unlink()
+            result=writer.result(10)
+            expected=f if archived else {**change,**result}
+            opened,full,grid,history=[x.result(10) for x in readers]
+            assert opened==expected==json.loads(current.read_text())
+            assert full==grid and len(full)==1
+            assert full[0]['revision']==expected['revision'] and full[0]['archived']==archived
+            assert not full[0].get('damaged') and full[0]['name']==expected['name']
+            assert history and not any(v.get('recovery') for v in history)
+            if not archived:
+                # A real publication failure must still alert the user and
+                # preserve a conflicting file. Release the write guard too.
+                pending={**expected,'name':'写入被打断'}
+                writer=pool.submit(s.raw,dict(method='studio.save',params=dict(film=pending)))
+                marker=gate(s,stage)
+                try:
+                    current.write_text('unrelated')
+                finally:
+                    marker.unlink()
+                assert not writer.result(10)['ok']
+                assert '待恢复' in s('studio.open',dict(id=key),fail=True)
+                assert s('studio.list',dict(grid=True))[0]['damaged']
+                assert s('studio.history',dict(id=key))[0]['recovery']
+                assert current.read_text()=='unrelated'
+    emit(publication=True,saveAndArchive=True,concurrentReads=8,partialReads=0,failedWriteReported=True)
+
 def reconnect():
     with Service(extras={'TANG_TEST_HOLD':'reconnect'}) as s, ThreadPoolExecutor(2) as pool:
         src=fixture(s.folder)
@@ -114,3 +172,4 @@ if __name__=='__main__':
     reconnect()
     backup()
     move()
+    publishing()

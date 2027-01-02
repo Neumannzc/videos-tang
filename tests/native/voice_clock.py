@@ -10,12 +10,33 @@ seconds=int(sys.argv[1]) if len(sys.argv)>1 else 8
 assert 5<=seconds<=718
 pulsed='--pulse' in sys.argv
 busy='--background' in sys.argv
+reference='--reference' in sys.argv
+check_output_mute='--check-output' in sys.argv
+inject='--delay-input' in sys.argv
+if not __debug__:
+    raise SystemExit('Keep assertions enabled for the private audio and display checks.')
+if reference and not pulsed:
+    raise SystemExit('--reference requires --pulse')
+if check_output_mute and not pulsed:
+    raise SystemExit('--check-output requires --pulse')
+if inject and not (reference and 15<=seconds<=60):
+    raise SystemExit('--delay-input requires --pulse --reference and a 15–60 s take')
 assert not busy or seconds>=15
 assert os.environ.get('TANG_PRIVATE_XVFB')=='1' and os.environ.get('TANG_PRIVATE_WAYLAND')=='1'
 assert os.environ['GDK_BACKEND']=='wayland'
 assert os.environ.get('TANG_TEST_PULSE')=='1' and os.environ['PULSE_SERVER'].startswith('unix:/tmp/tang-pw-')
 from subprocess import check_output
-check_output(['pactl','load-module','module-remap-source','master=auto_null.monitor','source_name=tang_clock'])
+sink='auto_null'
+if check_output_mute:
+    # Separate signal and monitoring devices. The default playback sink must
+    # remain silent even when the input is receiving a loud test signal.
+    sink='tang_signal'
+    for name in (sink,'tang_output'):
+        check_output(['pactl','load-module','module-null-sink','sink_name='+name,'rate=48000','channels=2'])
+        until(lambda:name in check_output(['pactl','list','short','sinks']).decode(),timeout=5)
+    check_output(['pactl','set-default-sink','tang_output'])
+    assert check_output(['pactl','get-default-sink']).strip()==b'tang_output'
+check_output(['pactl','load-module','module-remap-source','master='+sink+'.monitor','source_name=tang_clock'])
 check_output(['pactl','set-default-source','tang_clock'])
 
 @contextmanager
@@ -33,25 +54,111 @@ def pulse_train():
         for _ in range(seconds+45):raw.write(period)
         raw.seek(0)
         with subprocess.Popen(['pacat','--playback','--server='+os.environ['PULSE_SERVER'],
-                    '--device=auto_null','--rate=48000','--channels=1','--format=s16le','--latency-msec=60'],
+                    '--device='+sink,'--rate=48000','--channels=1','--format=s16le','--latency-msec=60'],
                     stdin=raw,stdout=subprocess.DEVNULL) as proc:
             try:yield
             finally:
                 if proc.poll() is None:proc.terminate()
                 proc.wait(timeout=5)
 
-def verify_pulses(w,d):
+@contextmanager
+def record_private(enabled,device):
+    if not enabled:
+        yield None
+        return
+    before=streams()
+    with tempfile.TemporaryFile() as raw,subprocess.Popen([
+            'pacat','--record','--server='+os.environ['PULSE_SERVER'],'--device='+device,
+            '--rate=48000','--channels=1','--format=s16le','--latency-msec=60'],
+            stdin=subprocess.DEVNULL,stdout=raw) as proc:
+        try:
+            until(lambda:streams()-before,timeout=6)
+            yield raw
+            assert proc.poll() is None,'Test stream ended early: '+device
+        finally:
+            if proc.poll() is None:proc.terminate()
+            proc.wait(timeout=5)
+
+@contextmanager
+def output_watch():
+    with record_private(check_output_mute,'tang_output.monitor') as raw:
+        if raw is None:
+            yield
+            return
+        # Positive control before recording. Silence alone does not prove
+        # that the output monitor was connected to the correct device.
+        tone=array('h',[round(10000*math.sin(2*math.pi*530*k/48000)) for k in range(24000)])
+        subprocess.run(['pacat','--playback','--server='+os.environ['PULSE_SERVER'],'--device=tang_output',
+            '--rate=48000','--channels=1','--format=s16le','--latency-msec=60'],input=tone.tobytes(),check=True,timeout=5)
+        fd=raw.fileno()
+        def length():return os.fstat(fd).st_size//2*2
+        # Wait for the monitor to drain the control tone before the take.
+        offset=length()
+        until(lambda:length()>=offset+24000,timeout=4)
+        start=length()
+        control=max(memoryview(os.pread(fd,start,0)).cast('h'))
+        assert control>2000,control
+        try:
+            yield
+        finally:
+            # Preserve this independent observation even when a timing check
+            # fails. Only judge the output after a complete take.
+            end=length()
+            nonzero=0
+            for pos in range(start,end,96000):
+                size=min(96000,end-pos)
+                block=os.pread(fd,size,pos)
+                assert len(block)==size
+                if block.strip(b'\x00'):nonzero+=sum(bool(i) for i in memoryview(block).cast('h'))
+            emit(case='no-monitoring',positiveControl=control,samples=(end-start)//2,nonzero=nonzero)
+        assert end-start>=seconds*96000,(start,end)
+        assert nonzero==0,nonzero
+
+def pulse_starts(case,blocks):
+    """Scan one second at a time. Only the last block may be shorter."""
+    hits=[]
+    ends=[]
+    count=0
+    for block in blocks:
+        samples=memoryview(block).cast('h')
+        for i in range(0,len(samples)-239,240):
+            if max(samples[i:i+240:4])<=1800:continue
+            at=(count+i)//48
+            if not hits or at-hits[-1]>500:
+                hits.append(at)
+                ends.append(at+5)
+            else:ends[-1]=at+5
+        count+=len(samples)
+    # Report both streams before checking the take so a failure still leaves
+    # useful evidence. Omit pulses clipped by either boundary from the gaps.
+    if reference:
+        full=[t for t,end in zip(hits,ends) if t>0 and end<count//48]
+        gaps=[b-a for a,b in zip(full,full[1:])]
+        emit(case=case,rate=48000,lengthMs=count//48,detected=len(hits),pulses=len(full),
+             intervals=len(gaps),head=full[:4],tail=full[-4:],resolutionMs=5,
+             min=min(gaps,default=None),max=max(gaps,default=None),
+             totalOffset=sum(gaps)-1000*len(gaps) if gaps else None,
+             irregular=[[i,gap] for i,gap in enumerate(gaps,1) if gap!=1000])
+    return hits,count
+
+def verify_pulses(w,d,source):
     asset,=[a for a in w.api('snapshot')['lib']['assets'] if a['topic']=='录音']
     root=(d/'workspace').resolve()
     path=(root/asset['file']).resolve()
     assert path.is_relative_to(root)
-    hits=[]
+    if source is not None:
+        # The recorder still owns the shared file offset. Read its snapshot
+        # with pread so the next write cannot overwrite earlier samples.
+        fd=source.fileno()
+        size=os.fstat(fd).st_size//2*2
+        direct,n=pulse_starts('direct',(os.pread(fd,min(96000,size-i),i) for i in range(0,size,96000)))
     with wave.open(str(path)) as fp:
         assert (fp.getnchannels(),fp.getframerate(),fp.getsampwidth())==(1,48000,2)
         assert fp.getnframes()==seconds*48000
-        for at in range(0,seconds*1000,5):
-            frame=array('h',fp.readframes(240))
-            if max(frame[::4])>1800 and (not hits or at-hits[-1]>500):hits.append(at)
+        hits,samples=pulse_starts('captured',iter(lambda:fp.readframes(48000),b''))
+    if source is not None:
+        assert n>=seconds*48000 and len(direct)>=2,(n,len(direct))
+    assert samples==seconds*48000,samples
     assert seconds-1<=len(hits)<=seconds+1,(len(hits),hits[:6],hits[-6:])
     # A leading pulse may already have started when the take opened.
     periods=[b-a for a,b in zip(hits[1:],hits[2:])]
@@ -64,6 +171,44 @@ def verify_pulses(w,d):
 
 def streams():
     return {int(line.split()[0]) for line in check_output(['pactl','list','short','source-outputs']).splitlines()}
+
+def observe_input(w):
+    # Count pulses before the engine processes the take. Only --delay-input
+    # mutates the test blocks. It leaves the frame counter, shared input stream,
+    # MediaRecorder and independent PipeWire measurement untouched.
+    w.js("""
+      const inject=arguments[0],Native=window.AudioWorkletNode
+      window.AudioWorkletNode=class extends Native {
+        constructor(...args){
+          super(...args)
+          if(args[1]!=='narration-input')return
+          const pulses=[]
+          let frames=0,held=new Int16Array()
+          this.port.addEventListener('message',({data})=>{
+            if(data.block){
+              const b=data.block
+              if(inject){
+                const gap=frames>24000&&held.length*100<frames?128:0
+                const queue=new Int16Array(held.length+gap+b.length)
+                queue.set(held);queue.set(b,held.length+gap)
+                b.set(queue.subarray(0,b.length))
+                held=queue.slice(b.length)
+              }
+              for(let i=0;i<b.length;i+=4){
+                if(b[i]<=1800)continue
+                const ms=Math.floor((frames+i)/240)*5
+                if(!pulses.length||ms-pulses.at(-1)>500)pulses.push(ms)
+              }
+              frames+=b.length
+            }
+            if(data.done!=null)window.beforeSave={frames,detected:pulses.length,addedMs:held.length/48,
+              head:pulses.slice(0,4),tail:pulses.slice(-4),resolutionMs:5,
+              accumulatedMs:pulses.length<3?null:pulses.at(-1)-pulses[1]-(pulses.length-2)*1000}
+          })
+        }
+      }
+    """,inject)
+
 def summary(values):
     return dict(median=round(statistics.median(values),1),p95=round(sorted(values)[math.ceil(.95*len(values))-1],1),n=len(values))
 class Startup:
@@ -97,7 +242,7 @@ class Startup:
 
 def test(d):
     f=create(d,seconds*1000)
-    with Session(d,d/'workspace') as w,pulse_train():
+    with Session(d,d/'workspace') as w,output_watch(),pulse_train(),record_private(reference,'tang_clock') as source:
         pid=w.api('video.info')['pid']
         prepare(w)
         w.js("""
@@ -121,6 +266,7 @@ def test(d):
             track()
           }
         """)
+        if reference:observe_input(w)
         old=streams()
         prefix=Startup()
         try:
@@ -160,7 +306,13 @@ def test(d):
             screen.extend(visible(w,.38))
         w.wait('Number(query(".monitor-range").value)>=arguments[0] || !query(".voice-bar")',seconds*1000+1200-2200,timeout=75)
         screen.extend(visible(w,1.92))
-        result=results(w,f,seconds,screen)
+        try:
+            result=results(w,f,seconds,screen)
+        finally:
+            if reference:
+                raw=w.js('return window.beforeSave??{}')
+                message=w.js("return query('.toast')?.textContent??''")
+                emit(case='before-save',injected=inject,notice=message,**raw)
         assert not result['backwards']
         if busy:
             done=until(state,lambda j:j['state'] not in ('running','queued'),timeout=150,delay=.3)
@@ -178,7 +330,13 @@ def test(d):
             initialVideoVsCursorMs=round(statistics.median(delta[:10]),1),finalVideoVsCursorMs=round(statistics.median(delta[-10:]),1),
             longestCursorUpdateMs=round(max(b[0]-a[0] for a,b in zip(sampled,sampled[1:])),1),signalDetected=any(v[-1] for v in sampled),
             leadingScreenLagMs=summary([at-n*40 for at,n in screen[:30] if n>=0]),trailingScreenLagMs=summary([at-n*40 for at,n in screen[-30:] if n>=0]))
-        if pulsed:verify_pulses(w,d)
+        if pulsed:verify_pulses(w,d,source)
+        if reference:
+            assert raw['frames']==seconds*48000
+            if inject:
+                assert raw['addedMs']>100 and raw['accumulatedMs']>40,raw
+                assert '检测到跟录偏移' in message,message
+            else:assert raw['addedMs']==0
         w.done()
     until(lambda:not Path(f'/proc/{pid}/exe').exists(),timeout=20,delay=.2)
 baseline=streams()

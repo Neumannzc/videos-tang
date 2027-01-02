@@ -606,6 +606,21 @@ impl Engine {
         let site = post.field("site")?;
         let page = post.range("page", 1, 1, 100000)?;
         let key = post.name("key", post.s("url"));
+        let max_height = match input.n("height", 0) {
+            0 if site == "B站" => 1080,
+            h => h,
+        };
+        // The connector and yt-dlp limit the encoded height. The catalog
+        // stores dimensions after applying the stream's rotation.
+        let oversized = |a: &V| {
+            let dimension = if a.n("rotation", 0) % 180 == 90 {
+                "width"
+            } else {
+                "height"
+            };
+            max_height > 0 && a.n(dimension, 0) > max_height
+        };
+        let limit_error = "已有视频超过清晰度上限，原文件已保留。请更换保存目录或调整上限。";
         let matches = |a: &V| {
             if site == "SoundCloud" {
                 a.b("audio")
@@ -616,6 +631,7 @@ impl Engine {
         let existing = |k: &str| -> Result<Option<V>> {
             if let Some(dir) = folder.as_ref() {
                 let prefix = format!("{} - ", original_prefix(site, k, page));
+                let mut over_limit = false;
                 for entry in fs::read_dir(dir)? {
                     let e = entry?;
                     let path = e.path();
@@ -626,12 +642,20 @@ impl Engine {
                     {
                         continue;
                     }
-                    if self.probe(&path, c).is_ok_and(|i| matches(&i)) {
+                    if let Ok(info) = self.probe(&path, c) {
+                        if !matches(&info) {
+                            continue;
+                        }
+                        if oversized(&info) {
+                            over_limit = true;
+                            continue;
+                        }
                         return Ok(Some(
                             json!({"path":path,"state":"existing","name":e.file_name().to_string_lossy(),"stage":"已有文件"}),
                         ));
                     }
                 }
+                ensure!(!over_limit, limit_error);
             } else {
                 let origin = format!("{site}:{k}:{page}");
                 if let Some(item) = self
@@ -643,6 +667,7 @@ impl Engine {
                 {
                     let file = self.verified(&item, c)?;
                     ensure!(matches(&item), "已有文件的媒体类型不符");
+                    ensure!(!oversized(&item), limit_error);
                     link(&lock(&self.db), project, item.s("id"))?;
                     return Ok(Some(
                         json!({"asset":item["id"],"path":file,"state":"existing","name":item["title"],"stage":"已有素材"}),

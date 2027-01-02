@@ -62,10 +62,10 @@ def run(d):
         exact()
         w.shot('journey-1500')
         drag(w,-.11)
-        after=saved(w,p['film'])
+        after=saved(w,p['film'],p['revision']+1)
         assert after['revision']==p['revision']+1 and abs(target(after)['x']+11)<.2
         key(w,'Control_L','z')
-        undo=saved(w,p['film'])
+        undo=saved(w,p['film'],after['revision']+1)
         assert target(undo)['x']==cue['x']
         exact()
         drag(w,.09)

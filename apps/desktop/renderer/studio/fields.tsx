@@ -1,6 +1,6 @@
-import {useEffect,useRef,useState,type ReactNode} from 'react'
+import {useRef,useState,type ReactNode} from 'react'
 import {X} from 'lucide-react'
-import {desk,IconButton,Select} from '../common'
+import {Checkbox,desk,useWindowKeydown,IconButton,Select} from '../common'
 import {formatTime,limit,parseTime,round,presets,type Crop} from '../../../../packages/studio/model'
 
 type Num={label:string;value:number;set:(v:number)=>void;min:number;max:number;step?:number;unit?:string;slide?:boolean;whole?:boolean}
@@ -32,7 +32,7 @@ export function Pick<T extends string>({label,value,set,options}:{label:string;v
   return <div className="m-field"><span>{label}</span><Select label={label} value={value} change={s=>set(s as T)}>{Object.entries<string>(options).map(([k,v])=><option key={k} value={k}>{v}</option>)}</Select></div>
 }
 export function Tick({label,value,set,disabled}:{label:string;value:boolean;set:(v:boolean)=>void;disabled?:boolean}){
-  return <label className="tick row small-gap"><input type="checkbox" checked={value} disabled={disabled} onChange={e=>set(e.target.checked)}/>{label}</label>
+  return <label className="tick row small-gap"><Checkbox checked={value} disabled={disabled} change={set}/>{label}</label>
 }
 export function Color({label,value,set}:{label:string;value:string;set:(v:string)=>void}){
   return <label className="m-field"><span>{label}</span><span className="row small-gap"><small>{value}</small>
@@ -64,13 +64,9 @@ export function Box({title,children}:{title:string;children:ReactNode}){
 }
 export function Layer({children,title,close,css=''}:{children:ReactNode;title:string;close:()=>void;css?:string}){
   const ref=useRef<HTMLDivElement>(null)
-  useEffect(()=>{
-    const handle=(e:KeyboardEvent)=>{
-      if(e.key==='Escape'&&!document.querySelector('.desktop>.shade')&&ref.current?.closest('.frame.focused'))close()
-    }
-    window.addEventListener('keydown',handle)
-    return ()=>window.removeEventListener('keydown',handle)
-  },[close])
+  useWindowKeydown(e=>{
+    if(e.key==='Escape'&&!e.defaultPrevented&&!e.isComposing&&!document.querySelector('.desktop>.shade')&&ref.current?.closest('.frame.focused'))close()
+  })
   return <div ref={ref} className="shade m-layer" onPointerDown={e=>{if(e.currentTarget===e.target)close()}}>
     <div role="dialog" aria-label={title} className={'modal m-dialog '+css}>
       <div className="bar"><h2>{title}</h2><IconButton title="关闭对话框" onClick={close}><X/></IconButton></div>

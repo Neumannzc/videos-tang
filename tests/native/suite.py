@@ -15,6 +15,7 @@ import sys
 import tempfile
 import time
 from version_data import VERSION
+from verify_release import application_checksums
 
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT/'.build/native'
@@ -22,9 +23,9 @@ OUT = Path(os.getenv('TANG_PACKAGES_DIR', NATIVE/'packages')).resolve()
 LOG = Path(os.getenv('TANG_RESULTS', NATIVE/'runs'/time.strftime('%Y%m%d-%H%M%S'))).resolve()
 COMMON = 'guide connections catalog health recovery space candidates text_reply upgrade backup offline intelligence frame_order luma visibility media studio splits timeline shot_bench'.split()
 COMMON += 'review review_quality transcript exchange quickcut previews final_reuse'.split()
-WORKFLOWS = 'catalog_pages frame_step review_ui transcript_ui exchange_ui quickcut_ui previews_ui'.split()
+WORKFLOWS = 'desktop_shell catalog_pages frame_step review_ui transcript_ui exchange_ui quickcut_ui previews_ui'.split()
 WORKFLOWS += 'studio_edits studio_layers studio_journey studio_long studio_range studio_overview studio_text'.split()
-WORKFLOWS += 'studio_projects studio_proxy studio_seek studio_playback studio_voice'.split()
+WORKFLOWS += 'studio_projects studio_proxy studio_seek studio_playback studio_voice studio_export'.split()
 GROUPS = 'desktop panels daily studio gestures reconnect screens storage-ui production-ui automation background upgrade-ui'.split()
 FAULTS = 'sites transfer collection decisions story crash integrity'.split()
 VOICE = ROOT/'.build/intelligence/zh.wav'
@@ -60,6 +61,8 @@ def fast():
     invoke('editor',['node','--test','--test-isolation=none','tests/native/editor.test.mjs'])
     invoke('preview',['node','--test','--test-isolation=none','tests/native/preview.test.mjs'])
     invoke('chat-message',['node','--test','--test-isolation=none','tests/native/chat-message.test.mjs'])
+    invoke('bridge',['node','--test','--test-isolation=none','tests/native/bridge.test.mjs','tests/native/voice-input.test.mjs'])
+    script('distribution')
     script('repaint')
     script('coverage')
 
@@ -106,13 +109,7 @@ def faults():
 
 
 def check_packages():
-    for row in (OUT/'SHA256SUMS').read_text().splitlines():
-        digest,name=row.split('  ')
-        if Path(name).name!=name:
-            raise ValueError(name)
-        with (OUT/name).open('rb') as fp:
-            if hashlib.file_digest(fp,'sha256').hexdigest()!=digest:
-                raise ValueError(f'组件校验失败 {name}')
+    application_checksums(OUT)
 
 
 def installed():

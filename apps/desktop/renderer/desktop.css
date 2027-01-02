@@ -1,0 +1,169 @@
+/* Allow one enlarged button and the same space on the opposite end. */
+.desktop{
+ --length:100vw;--steps:calc(var(--dock-count) + (var(--magnify) - 1) * 2);
+ --icon:max(18px,min(var(--preferred-size),calc((var(--length) - 48px - var(--dock-count) * 9px) / var(--steps))));
+ --extent:calc(var(--icon) + 32px);--reserve:var(--extent);--grow:calc(var(--icon) * (var(--magnify) - 1));
+ --slot:calc(var(--icon) + 9px);
+ --dock-shadow:0 7px 22px #04172838,0 1px 2px #05122235,inset 0 1px 2px #fff5;
+ --glass:light-dark(#e2f1ffab,#162939c4);--glass-edge:light-dark(#ffffff94,#d9edff59)
+}
+.desktop:not([data-dock=bottom]){--length:calc(100vh - var(--top))}
+.desktop[data-autohide=true]{--reserve:0px}
+.window-area{min-width:0}
+.desktop-items{position:absolute;inset:0;container:workstation / size;pointer-events:none}
+.desktop-items button{pointer-events:auto}
+/* Keep shortcuts reachable beside a revealed Dock without moving any windows. */
+[data-autohide=true][data-dock=left] .desktop-items{left:var(--extent)}
+[data-autohide=true][data-dock=right] .desktop-items{right:var(--extent)}
+[data-autohide=true][data-dock=bottom] .desktop-items{bottom:var(--extent)}
+[data-dock=bottom] .window-area{margin-bottom:var(--reserve)}
+[data-dock=left] .window-area{margin-left:var(--reserve)}
+[data-dock=right] .window-area{margin-right:var(--reserve)}
+.topbar{background:light-dark(#e9f5ffb0,#0c2339b0);backdrop-filter:blur(26px) saturate(150%)}
+.topbar button[aria-expanded=true],.topbar .desktop-link[aria-pressed=true]{background:var(--edge)}
+.top-menu,.desktop-pop{max-height:calc(100vh - var(--top) - 14px);overflow:auto;min-width:208px;
+ background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(26px) saturate(160%);box-shadow:0 12px 30px #00142832,0 0 0 1px var(--edge),inset 0 1px #fff3}
+.desktop-pop{z-index:110}
+.top-menu.pop>button,.desktop-pop>button{min-height:29px;flex:none;font-weight:400;padding:4px 10px}
+:is(.top-menu.pop,.desktop-pop)>button:is(:hover,:focus-visible):enabled{background:var(--on);color:white;outline:none}
+:is(.top-menu,.desktop-pop) button:is(:hover,:focus-visible) :is(kbd,small){color:#fffd}
+.window-menu.pop hr{width:100%}
+@media(max-width:880px){.topbar .running-top,.topbar .reconnect-top{max-width:135px;text-overflow:ellipsis}.topbar time{display:none}}
+
+/* Desktop selection is independent of the pointer and the window stack. */
+.desktop-apps,.folders{position:absolute;top:clamp(8px,3cqh,27px);display:grid;justify-items:center;gap:clamp(1px,1.25cqh,14px) 7px}
+.desktop-apps{left:17px;grid-auto-flow:column;grid-template-rows:repeat(4,auto)}
+.folders{right:17px}
+[data-item=desktop]{position:relative;width:95px;flex-direction:column;color:white;letter-spacing:.015em;font-size:13px;font-weight:550;
+ padding:10px 1px 7px;gap:8px;cursor:default;text-shadow:0 1px 5px #081c31ed,0 1px 2px #081c31bf;border-radius:12px}
+.desktop-apps .mark{width:57px;height:57px}
+.icon-label{border-radius:5px;padding:1px 5px;line-height:19px}
+[data-item=desktop]:hover .icon-label{background:#08253340}
+[data-item=desktop][aria-pressed=true] .icon-label{background:var(--on);text-shadow:0 1px 2px #0c399048}
+[data-item=desktop][aria-pressed=true]::before{content:"";position:absolute;inset:3px 12px 30px;border-radius:14px;background:#0a27475e;box-shadow:inset 0 0 0 1px #fff5}
+[data-item=desktop]:focus-visible{outline:2px solid #d6edffcc}
+[data-item=desktop]:active:enabled{transform:none}
+@container workstation (max-width:1050px){
+ .desktop-apps{left:6px;column-gap:1px}.folders{right:4px}
+}
+@container workstation (max-width:865px){
+ [data-item=desktop]{width:77px;font-size:12px}
+ [data-item=desktop][aria-pressed=true]::before{left:4px;right:4px}
+}
+@container workstation (max-height:525px){
+ .desktop-apps,.folders{gap:3px 1px}
+ [data-item=desktop]{padding:6px 1px;gap:5px}
+ .desktop-apps .mark{width:45px;height:45px}
+ [data-item=desktop][aria-pressed=true]::before{inset:1px calc(50% - 28px) 27px;border-radius:11px}
+}
+@media(max-height:670px){
+ .welcome{max-height:98%;overflow:auto;padding:22px;top:50%}.welcome>img{width:52px;height:52px}
+}
+@container workstation (max-height:380px){
+ [data-item=desktop]{font-size:11px;gap:3px;padding:4px 1px}
+ .desktop-apps .mark{width:38px;height:38px}
+ [data-item=desktop][aria-pressed=true]::before{inset:0 calc(50% - 24px) 24px}
+ .folders .folder-art{width:44px;height:35px}
+ .make-card{gap:10px;padding:14px}.make-composer textarea{height:58px}
+}
+@container workstation (max-width:700px){
+ .make-home{inset:6px 85px 6px 163px}.make-card{padding:14px}
+ .make-action,.make-home .make-history{gap:3px}.make-hint{flex-wrap:wrap;gap:0}
+ .make-composer .bar{gap:4px;flex-wrap:wrap}
+}
+
+/* Position the reveal strip independently of the moving glass so crossing
+   the gap between the screen edge and icons never dismisses the Dock. */
+.dock-area{position:absolute;z-index:90;display:flex;justify-content:center;pointer-events:none}
+.dock-edge,.dock-track{pointer-events:auto}
+.dock-edge{position:absolute}
+.dock{position:relative;display:flex;align-items:center;border:1px solid var(--glass-edge);padding:7px 8px 11px;
+ border-radius:calc(var(--icon) * .36 + 6px);background:var(--glass);box-shadow:var(--dock-shadow);
+ backdrop-filter:blur(25px) saturate(155%);touch-action:none;--leading:0px;--trailing:0px;
+ transition:transform .22s cubic-bezier(.2,.76,.35,1),margin .16s ease-out}
+/* Keep the divider and its hit area together. Expand away from the divider
+   by balancing the enlarged slot with a margin on the opposite edge. */
+.dock:not(.adjusting):has(button:hover:enabled:not(:last-child)),
+.dock:not(.adjusting,:has(button:hover:enabled)):has(button:focus-visible:not(:last-child)){--trailing:var(--grow)}
+.dock:not(.adjusting):has(button:hover:enabled:last-child),
+.dock:not(.adjusting,:has(button:hover:enabled)):has(button:focus-visible:last-child){--leading:var(--grow)}
+[data-dock=bottom] .dock-area{bottom:0;left:0;right:0;--hide:translateY(115%)}
+[data-dock=bottom] .dock-edge{bottom:0;height:4px;width:100%}
+[data-dock=bottom] .dock-track{padding-bottom:6px}
+[data-dock=bottom] .dock{margin:0 var(--trailing) 0 var(--leading)}
+.desktop:not([data-dock=bottom]) .dock-area{top:var(--top);bottom:0;flex-direction:column}
+.desktop:not([data-dock=bottom]) .dock-edge{width:4px;height:100%}
+.desktop:not([data-dock=bottom]) .dock{flex-direction:column;padding:8px 7px;margin:var(--leading) 0 var(--trailing)}
+[data-dock=left] .dock-area{left:0;--hide:translateX(-115%)}
+[data-dock=left] .dock-edge{left:0}
+[data-dock=left] .dock-track{padding-left:6px}
+[data-dock=right] .dock-area{right:0;--hide:translateX(115%)}
+[data-dock=right] .dock-edge{right:0}
+[data-dock=right] .dock-track{padding-right:6px}
+.dock-area.concealed:not(:has(:focus-visible)) .dock-track{pointer-events:none}
+.dock-area.concealed:not(:has(:focus-visible)) .dock{transform:var(--hide)}
+.dock button{--extra:0px;--zoom:1;position:relative;border-radius:23%;width:calc(var(--slot) + var(--extra));height:var(--icon);
+ transition:width .16s ease-out,height .16s ease-out,transform .16s ease-out;cursor:default}
+.dock button:active:enabled{transform:none}
+.dock button:active .mark{filter:brightness(.78)}
+.dock button.held{z-index:4;transition:none;opacity:.84;cursor:grabbing}
+.dock button.held .mark{filter:drop-shadow(0 6px 6px #01132544)}
+.dock .mark{width:var(--icon);height:var(--icon);transform-origin:bottom center;transform:scale(var(--zoom));transition:transform .16s ease-out}
+.dock .running-dot{position:absolute;width:4px;height:4px;border-radius:50%;background:light-dark(#0c2540,#ecf6ff);bottom:-8px}
+.dock button.active .running-dot{background:light-dark(#004bb1,#90dfff);box-shadow:0 0 0 1px #ffffff40}
+.dock .badge{top:-5px;right:0;box-shadow:0 1px 3px #09152944;pointer-events:none}
+.dock-divider{display:grid;place-items:center;width:15px;height:var(--icon);cursor:ns-resize}
+.dock-divider::before{content:"";height:94%;width:1px;background:light-dark(#12243555,#cee4ff5c)}
+.dock-divider:hover::before,.dock-divider:focus-visible::before{background:var(--accent);width:2px}
+.dock-label{position:absolute;display:none;pointer-events:none;bottom:calc(100% + var(--grow) + 15px);
+ background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(20px);color:var(--text);
+ font-size:12px;font-weight:500;line-height:20px;padding:4px 10px;border-radius:8px;box-shadow:0 2px 12px #08182933,0 0 0 1px var(--edge)}
+/* Neighbors can grow into their padding without moving the active button
+   out from under the pointer. Only one button widens at a time. */
+.dock:not(.adjusting) button:has(+button:hover:enabled),.dock:not(.adjusting) button:hover:enabled+button{
+ --zoom:calc(1 + (var(--magnify) - 1) * .3)}
+.dock:not(.adjusting) button:hover:enabled,
+.dock:not(.adjusting,:has(button:hover:enabled)) button:focus-visible{--extra:var(--grow);--zoom:var(--magnify);z-index:3}
+.dock:not(.adjusting) button:is(:hover,:focus-visible):enabled .dock-label{display:block}
+.desktop:not([data-dock=bottom]) .dock button{width:var(--icon);height:calc(var(--slot) + var(--extra))}
+.desktop:not([data-dock=bottom]) .dock-divider{width:var(--icon);height:15px;cursor:ew-resize}
+.desktop:not([data-dock=bottom]) .dock-divider::before{height:1px;width:94%}
+.desktop:not([data-dock=bottom]) .dock-divider:is(:hover,:focus-visible)::before{height:2px}
+.desktop:not([data-dock=bottom]) .dock-label{bottom:auto}
+[data-dock=left] .dock-label{left:calc(100% + var(--grow) + 15px)}
+[data-dock=right] .dock-label{right:calc(100% + var(--grow) + 15px)}
+[data-dock=left] .dock .mark{transform-origin:left center}
+[data-dock=right] .dock .mark{transform-origin:right center}
+[data-dock=left] .running-dot{bottom:auto;left:-6px}
+[data-dock=right] .running-dot{bottom:auto;right:-6px}
+
+/* Native-style preference controls and resize handles. */
+.settings-layout>.settings-side{overflow-y:auto}
+.settings-side button{flex-shrink:0}
+.desk-option,.desk-range{font-size:13px;min-height:29px;cursor:default}
+.desk-option [role=switch]{flex:none;justify-content:flex-start;width:36px;height:21px;padding:2px;background:light-dark(#ccd1da,#586070);border-radius:20px;transition:background .15s}
+.desk-option [aria-checked=true]{background:var(--on)}
+.desk-option [role=switch]::before{content:"";display:block;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #10203048;transition:transform .15s}
+.desk-option [aria-checked=true]::before{transform:translateX(15px)}
+.desk-range{display:grid;grid-template-columns:minmax(90px,1fr) minmax(120px,55%) 54px;gap:12px;align-items:center}
+.desk-range input{margin:0;width:100%}
+.desk-range input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.desk-range output{text-align:right;font-variant-numeric:tabular-nums;color:var(--soft)}
+.resize-edge{position:absolute;touch-action:none}
+.resize-edge:is(.n,.s){left:11px;right:11px;height:5px;cursor:ns-resize}
+.resize-edge:is(.w,.e){top:11px;bottom:11px;width:5px;cursor:ew-resize}
+.resize-edge:is(.nw,.ne,.sw,.se){width:12px;height:12px;cursor:nwse-resize}
+.resize-edge:is(.ne,.sw){cursor:nesw-resize}
+.resize-edge:is(.w,.nw,.sw){left:0}.resize-edge:is(.e,.ne,.se){right:0}
+.resize-edge:is(.n,.nw,.ne){top:0}.resize-edge:is(.s,.sw,.se){bottom:0}
+.frame:focus{outline:none}
+.dock.adjusting,.dock.adjusting button{transition-property:transform}
+.dock.adjusting button.held{transition:none}
+@media(prefers-reduced-motion:reduce){.dock,.dock button,.dock .mark{transition:none}}
+.window-switcher{position:absolute;z-index:115;place-self:center;display:flex;gap:5px;padding:10px;
+ max-width:calc(100vw - 32px);background:color-mix(in srgb,var(--card) 85%,transparent);
+ border:1px solid var(--glass-edge);box-shadow:var(--dock-shadow);backdrop-filter:blur(26px);border-radius:24px;pointer-events:none}
+.window-switcher>div{display:grid;justify-items:center;min-width:0;flex:1;gap:6px;border-radius:16px;
+ width:clamp(51px,8vw,92px);padding:10px 2px 6px;font-size:clamp(10px,1.2vw,12px);white-space:nowrap}
+.window-switcher [aria-current=true]{background:var(--edge);box-shadow:inset 0 0 0 1px var(--edge)}
+.window-switcher .mark{width:min(6vw,60px);height:min(6vw,60px)}
